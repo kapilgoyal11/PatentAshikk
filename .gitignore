@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PatentScout: never commit data, indexes or caches (CLAUDE.md section 9)
+data/
+*.faiss
+checkpoints.db
+checkpoints.db-*
+.hf_cache/
