@@ -1,0 +1,13 @@
+{
+  "case_id": "FIXCASE1",
+  "domain": "electronics",
+  "owner": "fixture",
+  "patent_id": "FIXP9001",
+  "filing_date": "2021-01-01",
+  "title": "Fake smart battery pack with adaptive thermal management",
+  "abstract": "A synthetic fixture case describing a fake battery pack that watches cell temperature, cuts power when it gets too hot, estimates remaining charge, and keeps cells balanced while charging.",
+  "plain_english_rewrite": "Our battery pack watches the temperature of every cell with small sensors. When any cell gets hotter than a set limit, a cutoff circuit disconnects the pack so nothing overheats. The pack also estimates how much charge is left by measuring voltage and current, and while charging it balances the cells so they all fill evenly.",
+  "examiner_cited_ids_in_collection": ["FIX0001", "FIX0003", "FIX0007"],
+  "examiner_cited_outside_count": 2,
+  "notes": "Synthetic fixture case for offline tests. Not a real patent."
+}

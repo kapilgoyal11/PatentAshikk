@@ -1,0 +1,135 @@
+[
+  {
+    "patent_id": "FIX0001",
+    "title": "Fake battery module with thermal cutoff",
+    "abstract": "A synthetic test patent describing a fake battery module that disconnects its cell stack when a temperature limit is exceeded.",
+    "claims": [
+      {"number": 1, "text": "A fake battery module comprising a thermal cutoff circuit connected to a cell stack."},
+      {"number": 2, "text": "The fake battery module of claim 1, wherein the thermal cutoff circuit opens above a preset temperature."}
+    ],
+    "filing_date": "2015-03-10",
+    "grant_date": "2017-01-17",
+    "cpc_codes": ["H02J 7/00"]
+  },
+  {
+    "patent_id": "FIX0002",
+    "title": "Fake lithium cell electrode coating",
+    "abstract": "A synthetic test patent describing a fake electrode with a silicon coating on a copper current collector.",
+    "claims": [
+      {"number": 1, "text": "A fake electrode comprising a silicon coating applied to a copper current collector."}
+    ],
+    "filing_date": "2014-07-22",
+    "grant_date": "2016-05-03",
+    "cpc_codes": ["H01M 4/04"]
+  },
+  {
+    "patent_id": "FIX0003",
+    "title": "Fake battery state-of-charge estimator",
+    "abstract": "A synthetic test patent describing a fake estimator that computes state of charge from cell measurements.",
+    "claims": [
+      {"number": 1, "text": "A fake estimator configured to compute state of charge from measured cell voltage and current."}
+    ],
+    "filing_date": "2016-02-14",
+    "grant_date": "2018-09-11",
+    "cpc_codes": ["G01R 31/36"]
+  },
+  {
+    "patent_id": "FIX0004",
+    "title": "Fake implantable battery housing",
+    "abstract": "A synthetic test patent describing a fake hermetic housing for an implantable battery.",
+    "claims": [
+      {"number": 1, "text": "A fake implantable housing comprising a titanium shell enclosing a battery cell."}
+    ],
+    "filing_date": "2013-11-05",
+    "grant_date": "2015-12-01",
+    "cpc_codes": ["A61N 1/378"]
+  },
+  {
+    "patent_id": "FIX0005",
+    "title": "Fake solid electrolyte layer",
+    "abstract": "A synthetic test patent describing a fake solid electrolyte layer between electrodes.",
+    "claims": [
+      {"number": 1, "text": "A fake cell comprising a solid electrolyte layer disposed between an anode and a cathode."}
+    ],
+    "filing_date": "2017-06-30",
+    "grant_date": "2019-04-16",
+    "cpc_codes": ["H01M 10/0562"]
+  },
+  {
+    "patent_id": "FIX0006",
+    "title": "Fake charging controller with current taper",
+    "abstract": "A synthetic test patent describing a fake charging controller that tapers current near full charge.",
+    "claims": [
+      {"number": 1, "text": "A fake charging controller configured to reduce charging current as cell voltage approaches a limit."}
+    ],
+    "filing_date": "2012-04-18",
+    "grant_date": "2014-02-25",
+    "cpc_codes": ["H02J 7/00"]
+  },
+  {
+    "patent_id": "FIX0007",
+    "title": "Fake cell balancing circuit",
+    "abstract": "A synthetic test patent describing a fake circuit that equalizes charge across series cells.",
+    "claims": [
+      {"number": 1, "text": "A fake balancing circuit configured to equalize charge among series-connected cells during charging."}
+    ],
+    "filing_date": "2018-09-03",
+    "grant_date": "2020-10-20",
+    "cpc_codes": ["H02J 7/0014"]
+  },
+  {
+    "patent_id": "FIX0008",
+    "title": "Fake separator membrane",
+    "abstract": "A synthetic test patent describing a fake porous separator membrane for battery cells.",
+    "claims": [
+      {"number": 1, "text": "A fake separator comprising a porous polymer membrane positioned between electrodes."}
+    ],
+    "filing_date": "2015-12-09",
+    "grant_date": "2017-08-29",
+    "cpc_codes": ["H01M 50/40"]
+  },
+  {
+    "patent_id": "FIX0009",
+    "title": "Fake wearable battery strap",
+    "abstract": "A synthetic test patent describing a fake flexible battery integrated into a wearable strap.",
+    "claims": [
+      {"number": 1, "text": "A fake wearable strap comprising a flexible battery laminated into the strap body."}
+    ],
+    "filing_date": "2019-01-28",
+    "grant_date": "2021-03-09",
+    "cpc_codes": ["A61N 1/378"]
+  },
+  {
+    "patent_id": "FIX0010",
+    "title": "Fake fast-charge preheater",
+    "abstract": "A synthetic test patent describing a fake preheater that warms cells before fast charging.",
+    "claims": [
+      {"number": 1, "text": "A fake preheater configured to warm a battery cell to a target temperature before fast charging."}
+    ],
+    "filing_date": "2020-06-01",
+    "grant_date": "2022-04-12",
+    "cpc_codes": ["H01M 10/44"]
+  },
+  {
+    "patent_id": "FIX0011",
+    "title": "Fake sodium-ion cathode",
+    "abstract": "A synthetic test patent describing a fake layered cathode for sodium-ion cells. Filed after the fixture cutoff date on purpose.",
+    "claims": [
+      {"number": 1, "text": "A fake cathode comprising a layered sodium transition-metal oxide."}
+    ],
+    "filing_date": "2021-03-15",
+    "grant_date": "2023-01-24",
+    "cpc_codes": ["H01M 4/505"]
+  },
+  {
+    "patent_id": "FIX0012",
+    "title": "Fake wireless charging pad for implants",
+    "abstract": "A synthetic test patent describing a fake inductive charging pad for implanted batteries. Filed after the fixture cutoff date on purpose.",
+    "claims": [
+      {"number": 1, "text": "A fake charging pad configured to transfer power inductively to an implanted battery."}
+    ],
+    "filing_date": "2022-07-01",
+    "grant_date": "2024-05-07",
+    "cpc_codes": ["A61N 1/378"]
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "FIXCASE1": {
+    "examiner_cited_ids_in_collection": ["FIX0001", "FIX0003", "FIX0007"],
+    "examiner_cited_outside_count": 2
+  },
+  "FIXCASE2": {
+    "examiner_cited_ids_in_collection": ["FIX0005"],
+    "examiner_cited_outside_count": 0
+  }
+}

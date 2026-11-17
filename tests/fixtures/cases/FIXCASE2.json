@@ -1,0 +1,13 @@
+{
+  "case_id": "FIXCASE2",
+  "domain": "chemistry",
+  "owner": "fixture",
+  "patent_id": "FIXP9002",
+  "filing_date": "2021-01-01",
+  "title": "Fake improved battery",
+  "abstract": "A synthetic fixture case with a deliberately vague description, used to exercise the early-stop route.",
+  "plain_english_rewrite": "A better battery that lasts much longer.",
+  "examiner_cited_ids_in_collection": ["FIX0005"],
+  "examiner_cited_outside_count": 0,
+  "notes": "Deliberately vague on purpose: the Feature Parser should trigger the early stop."
+}
