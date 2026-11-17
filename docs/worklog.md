@@ -15,3 +15,5 @@ One dated line per pull request, under your own name. Append only.
 ## Karan
 
 ## Hamdan
+
+- 2026-11-17: Quote checker and Comparison agent (Stage 1): D12 quote matching; one model call per top candidate with every quote verified in code, one re-ask, unverified quotes dropped as not_verified; invalid-output retry; D11b early stop; markdown table renderer; untrusted text through safety.py; 31 offline tests.
