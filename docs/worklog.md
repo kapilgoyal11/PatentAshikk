@@ -12,6 +12,8 @@ One dated line per pull request, under your own name. Append only.
 
 ## Ishaan
 
+- 2026-11-17: Feature Parser (Stage 1): real agent replacing the stub; model call through llm.py with three prompt files; invention text fenced by safety.py; D9 limits and vague-input early stop enforced in code; invalid output retried once then recorded (D10); try script for three real-model examples; 20 offline tests.
+
 ## Karan
 
 ## Hamdan
