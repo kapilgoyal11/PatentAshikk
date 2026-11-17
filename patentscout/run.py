@@ -101,7 +101,9 @@ def main(argv: list[str] | None = None) -> int:
             notes=args.notes,
             timestamp=datetime.now(timezone.utc),
         )
-        graph.update_state(thread, {"review": decision}, as_node="gate")
+        graph.update_state(
+            thread, {"review": decision.model_dump(mode="json")}, as_node="gate"
+        )
         values = graph.invoke(None, thread)
     elif paused:
         logger.info("Case %s is saved and paused; reusing saved results.", testcase.case_id)

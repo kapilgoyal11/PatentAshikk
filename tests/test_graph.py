@@ -52,14 +52,14 @@ def _thread(case_id: str) -> dict:
     return {"configurable": {"thread_id": case_id}}
 
 
-def _decision() -> ReviewDecision:
-    """A canned approval decision."""
+def _decision() -> dict:
+    """A canned approval decision as checkpoint-safe plain data."""
     return ReviewDecision(
         reviewer="tester",
         decision="approve",
         notes="",
         timestamp=datetime.now(timezone.utc),
-    )
+    ).model_dump(mode="json")
 
 
 def test_end_to_end_stub_run_pauses_for_review(
