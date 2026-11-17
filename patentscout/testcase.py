@@ -22,6 +22,8 @@ Domain = Literal["chemistry", "electronics", "medical", "challenge"]
 class TestCase(BaseModel):
     """One test patent treated as a new invention."""
 
+    __test__ = False  # not a pytest class, despite the name
+
     case_id: str
     domain: Domain
     owner: str
