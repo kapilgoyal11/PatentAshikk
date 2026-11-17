@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import functools
 import json
+import re
 from pathlib import Path
 
 import pytest
 
+from patentscout.agents import feature_parser
 from patentscout.config import Config
+from patentscout.llm import LLMClient
 from patentscout.state import PatentRecord
 from patentscout.testcase import TestCase, load_testcase
 
@@ -43,3 +47,36 @@ def fixcase1() -> TestCase:
 def fixcase2() -> TestCase:
     """The deliberately vague fixture case."""
     return load_testcase(FIXTURES_DIR / "cases" / "FIXCASE2.json")
+
+
+@pytest.fixture()
+def fake_feature_parser(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run the real Feature Parser on a fake model, so whole-graph tests stay offline.
+
+    Added by Ishaan's Feature Parser stage: the fake model makes one feature
+    per sentence of at least five words, and calls the input vague when
+    fewer than three such sentences exist.
+    """
+
+    def responder(agent: str, system: str, user: str) -> str:
+        """Answer one Feature Parser prompt from the fenced invention text."""
+        text = re.search(r">>>\n(.*)\n<<<END UNTRUSTED>>>", user, re.S).group(1)
+        sentences = [s.strip() for s in re.split(r"[.;]\s*", text) if s.strip()]
+        features = [
+            {"text": s, "search_terms": [w.lower() for w in s.split()[:4]]}
+            for s in sentences
+            if len(s.split()) >= 5
+        ]
+        if len(features) < 3:
+            return json.dumps(
+                {"too_vague": True, "vague_reason": "no concrete parts named", "features": []}
+            )
+        return json.dumps({"too_vague": False, "vague_reason": "", "features": features})
+
+    config = Config(fake_llm=True)
+    llm = LLMClient(config, fake_responder=responder)
+    monkeypatch.setattr(
+        feature_parser,
+        "run",
+        functools.partial(feature_parser.run, llm=llm, config=config),
+    )
