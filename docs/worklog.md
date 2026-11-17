@@ -14,4 +14,6 @@ One dated line per pull request, under your own name. Append only.
 
 ## Karan
 
+- 2026-11-17: Citation checker (Stage 1): per-statement checks (has a citation, patent exists, every quote verified by the quote checker) and the citation accuracy number; 10 offline tests.
+
 ## Hamdan
