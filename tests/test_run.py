@@ -11,7 +11,7 @@ from patentscout.graph import build_graph
 from patentscout.run import _checkpointer
 from patentscout.state import CaseState
 
-pytestmark = pytest.mark.usefixtures("fake_feature_parser")
+pytestmark = pytest.mark.usefixtures("fake_feature_parser", "fake_comparison")
 
 CASE1 = str(
     Path(__file__).resolve().parent / "fixtures" / "cases" / "FIXCASE1.json"
