@@ -14,6 +14,8 @@ One dated line per pull request, under your own name. Append only.
 
 ## Albarrak
 
+- 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
+
 ## Ishaan
 
 - 2026-11-17: Feature Parser (Stage 1): real agent replacing the stub; model call through llm.py with three prompt files; invention text fenced by safety.py; D9 limits and vague-input early stop enforced in code; invalid output retried once then recorded (D10); try script for three real-model examples; 20 offline tests.
