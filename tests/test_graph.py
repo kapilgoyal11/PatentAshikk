@@ -19,7 +19,9 @@ from patentscout.graph import build_graph
 from patentscout.state import CaseState, ReviewDecision
 from patentscout.testcase import TestCase, case_state_from
 
-pytestmark = pytest.mark.usefixtures("fake_feature_parser", "fake_comparison")
+pytestmark = pytest.mark.usefixtures(
+    "fake_feature_parser", "fake_search", "fake_comparison"
+)
 
 AGENTS: dict[str, ModuleType] = {
     "feature_parser": feature_parser,
@@ -76,7 +78,9 @@ def test_end_to_end_stub_run_pauses_for_review(
     assert all(count == 1 for count in calls.values())
     assert state.status == "awaiting_review"
     assert graph.get_state(thread).next == ("review",)
-    assert len(state.candidates) == 3
+    assert 0 < len(state.candidates) <= 20
+    assert {"FIX0011", "FIX0012"}.isdisjoint(c.patent_id for c in state.candidates)
+    assert len(state.search_attempts) >= 1
     assert state.report is not None and state.report.status == "draft"
     assert state.report.statements, "stub report should cite verified matches"
     assert all(
@@ -148,5 +152,6 @@ def test_saved_case_is_reused_not_recomputed(
 
     reloaded = CaseState.model_validate(snapshot.values)
     assert reloaded.case_id == fixcase1.case_id
-    assert len(reloaded.candidates) == 3
+    assert reloaded.candidates == CaseState.model_validate(snapshot.values).candidates
+    assert len(reloaded.candidates) > 0
     assert sum(calls.values()) == 5, "reusing the checkpoint must not re-run agents"

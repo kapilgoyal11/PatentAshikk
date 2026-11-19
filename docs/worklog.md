@@ -10,6 +10,8 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-19: Fix llm.py: removed the temperature parameter that the Anthropic API now rejects (found by Ishaan); added a real-mode test that checks every request argument against the pinned SDK; amended D6.
 
+- 2026-11-19: Search (Stage 2): BM25 + FAISS index build, keyword/meaning-based/combined retrieval with the date filter in code, Search agent with coverage self-check and at most two query rewrites, keyword baseline with no model, cost test script that writes docs/model_choice.md; 75 offline tests.
+
 ## Albarrak
 
 ## Ishaan
