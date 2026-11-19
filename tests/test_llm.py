@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import inspect
+from types import SimpleNamespace
+
 import pytest
 
 from patentscout.config import Config
-from patentscout.llm import PROMPTS_DIR, LLMClient, read_prompt
+from patentscout.llm import PROMPTS_DIR, LLMClient, LLMError, read_prompt
 
 
 def _fake_config(prices: dict | None = None) -> Config:
@@ -56,3 +59,66 @@ def test_read_prompt_reads_prompts_dir(tmp_path, monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr("patentscout.llm.PROMPTS_DIR", tmp_path)
     assert read_prompt("search_query") == "prompt body"
     assert PROMPTS_DIR.name == "prompts"
+
+
+class _FakeMessages:
+    """Records messages.create calls; fails the first `failures` times."""
+
+    def __init__(self, failures: int) -> None:
+        self.failures = failures
+        self.calls: list[dict] = []
+
+    def create(self, **kwargs):
+        """Record the request and return a minimal SDK-shaped message."""
+        import anthropic
+
+        self.calls.append(kwargs)
+        if len(self.calls) <= self.failures:
+            raise anthropic.APIConnectionError(request=None)
+        block = SimpleNamespace(type="text", text="real answer")
+        usage = SimpleNamespace(input_tokens=11, output_tokens=3)
+        return SimpleNamespace(content=[block], usage=usage)
+
+
+def _patch_sdk(monkeypatch: pytest.MonkeyPatch, failures: int) -> _FakeMessages:
+    """Replace anthropic.Anthropic with a client whose messages are recorded."""
+    import anthropic
+
+    messages = _FakeMessages(failures)
+    monkeypatch.setattr(
+        anthropic, "Anthropic", lambda **kwargs: SimpleNamespace(messages=messages)
+    )
+    return messages
+
+
+def test_real_mode_request_matches_installed_sdk(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real mode sends only arguments the pinned SDK accepts, and no sampling."""
+    from anthropic.resources.messages import Messages
+
+    messages = _patch_sdk(monkeypatch, failures=0)
+    client = LLMClient(Config(fake_llm=False, anthropic_api_key="test-key"))
+    text, usage = client.complete("search", "system text", "user text")
+
+    assert text == "real answer"
+    assert (usage.input_tokens, usage.output_tokens) == (11, 3)
+    request = messages.calls[0]
+    accepted = set(inspect.signature(Messages.create).parameters) - {"self"}
+    assert set(request) <= accepted, set(request) - accepted
+    assert {"temperature", "top_p", "top_k"}.isdisjoint(request)
+    assert request["model"] == "claude-haiku-5-5"
+    assert request["system"] == "system text"
+
+
+def test_real_mode_retries_once_then_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    """One retry after an API error (D10); a second failure raises LLMError."""
+    recovered = _patch_sdk(monkeypatch, failures=1)
+    client = LLMClient(Config(fake_llm=False, anthropic_api_key="test-key"))
+    assert client.complete("search", "s", "u")[0] == "real answer"
+    assert len(recovered.calls) == 2
+
+    failing = _patch_sdk(monkeypatch, failures=5)
+    with pytest.raises(LLMError):
+        client.complete("search", "s", "u")
+    assert len(failing.calls) == 2
