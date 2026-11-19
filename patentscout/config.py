@@ -57,7 +57,6 @@ class Config:
 
     # Model provider (D6)
     model: str = "claude-haiku-5-5"
-    temperature: float = 0.0
     fake_llm: bool = False
     anthropic_api_key: str = ""
     model_prices: dict[str, dict[str, float]] = field(default_factory=dict)
@@ -110,7 +109,6 @@ def load_config(env_file: str | os.PathLike[str] | None = ".env") -> Config:
         load_dotenv(env_file, override=False)
     return Config(
         model=os.environ.get("PATENTSCOUT_MODEL", "claude-haiku-5-5"),
-        temperature=_env_float("PATENTSCOUT_TEMPERATURE", 0.0),
         fake_llm=os.environ.get("PATENTSCOUT_FAKE_LLM", "0") == "1",
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY", ""),
         model_prices=_env_prices("PATENTSCOUT_MODEL_PRICES"),
