@@ -35,7 +35,7 @@ from patentscout.state import Claim, PatentRecord
 
 logger = logging.getLogger(__name__)
 
-COLLECTION_FILE = "collection.parquet"
+COLLECTION_FILE = "collection.parquet"  # same name as retrieval.COLLECTION_FILE
 CITATIONS_FILE = "examiner_citations.parquet"
 MANIFEST_FILE = "manifest.json"
 EARLIEST_PATENT_DATE = date(1790, 7, 31)  # first U.S. patent; anything earlier is a typo
@@ -206,21 +206,23 @@ def read_claims(raw_dir: Path, meta: pd.DataFrame, log: BuildLog) -> dict[str, l
     years = sorted({grant.year for grant in meta["grant_date"]})
     ids = set(meta.index)
     for year in years:
+        dropped: Counter = Counter()
         for chunk in log.read(raw_dir, sources.claims_table(year)):
             kept = chunk[chunk["patent_id"].isin(ids)]
             numbers = _claim_numbers(kept)
-            log.exclude("claim row with no usable claim number", numbers.isna().sum())
+            dropped["claim row with no usable claim number"] += int(numbers.isna().sum())
             for patent_id, number, text in zip(kept["patent_id"], numbers, kept["claim_text"]):
                 if pd.isna(number):
                     continue  # counted above
                 text = " ".join(text.split())
                 if not text:
-                    log.exclude("empty claim text", 1)
-                    continue
-                if int(number) in claims[patent_id]:
-                    log.exclude("repeated claim number", 1)
-                    continue
-                claims[patent_id][int(number)] = text
+                    dropped["empty claim text"] += 1
+                elif int(number) in claims[patent_id]:
+                    dropped["repeated claim number"] += 1
+                else:
+                    claims[patent_id][int(number)] = text
+        for reason, count in dropped.items():
+            log.exclude(reason, count)
     return {
         patent_id: [Claim(number=n, text=t) for n, t in sorted(by_number.items())]
         for patent_id, by_number in claims.items()
@@ -259,11 +261,6 @@ def write_collection(records: list[PatentRecord], path: Path) -> None:
     rows = [record.model_dump() for record in records]
     table = pa.Table.from_pylist(rows, schema=_COLLECTION_SCHEMA)
     pq.write_table(table, path)
-
-
-def read_collection(path: Path) -> list[PatentRecord]:
-    """Read collection.parquet back into PatentRecords."""
-    return [PatentRecord.model_validate(row) for row in pq.read_table(path).to_pylist()]
 
 
 @dataclass

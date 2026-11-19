@@ -18,9 +18,9 @@ from patentscout.data_pipeline.build import (
     MANIFEST_FILE,
     BuildResult,
     build,
-    read_collection,
 )
 from patentscout.testcase import load_testcase
+from patentscout.tools.retrieval import load_collection
 
 import scripts.build_collection as build_script
 import scripts.new_testcase as new_testcase
@@ -56,7 +56,7 @@ def _read_csv(path: Path) -> list[dict[str, str]]:
 def test_collection_scope(built: tuple[BuildResult, Path, Path]) -> None:
     """Only in-scope, utility, 2001+, not withdrawn patents with a sane filing date are kept."""
     result, data_dir, _ = built
-    ids = [record.patent_id for record in read_collection(data_dir / COLLECTION_FILE)]
+    ids = [record.patent_id for record in load_collection(data_dir / COLLECTION_FILE)]
     assert ids == ["TST0001", "TST0002", "TST0003", "TST0004", "TST0005", "TST0011", "TST0012", "TST0013"]
     excluded = result.manifest["excluded"]
     assert excluded["not a utility patent"] == 1  # TST0006
@@ -68,7 +68,7 @@ def test_collection_scope(built: tuple[BuildResult, Path, Path]) -> None:
 def test_records_carry_d2_text_and_codes(built: tuple[BuildResult, Path, Path]) -> None:
     """Title, abstract and claims are kept; claims are ordered, de-duplicated and non-empty."""
     _, data_dir, _ = built
-    records = {r.patent_id: r for r in read_collection(data_dir / COLLECTION_FILE)}
+    records = {r.patent_id: r for r in load_collection(data_dir / COLLECTION_FILE)}
     first = records["TST0001"]
     assert [c.number for c in first.claims] == [1, 2]
     assert first.claims[0].text.startswith("A fake electrode stack")
