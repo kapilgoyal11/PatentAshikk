@@ -78,7 +78,11 @@ class LLMClient:
     def _real_complete(
         self, system: str, user: str, max_tokens: int
     ) -> tuple[str, int, int]:
-        """Call the Anthropic API with the configured timeout and one retry."""
+        """Call the Anthropic API with the configured timeout and one retry.
+
+        No sampling parameters are sent: API version 2026-10-21 rejects
+        temperature, top_p and top_k with a 400, even at default values (D6).
+        """
         import anthropic
 
         client = anthropic.Anthropic(
@@ -92,7 +96,6 @@ class LLMClient:
                 message = client.messages.create(
                     model=self.config.model,
                     max_tokens=max_tokens,
-                    temperature=self.config.temperature,
                     system=system,
                     messages=[{"role": "user", "content": user}],
                 )
