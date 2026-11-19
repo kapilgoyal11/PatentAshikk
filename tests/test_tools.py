@@ -1,55 +1,11 @@
-"""Tool tests: date cutoff, quote verification, citations, overlap check."""
+"""Tool tests: quote verification, citations, overlap check (retrieval: test_retrieval.py)."""
 
 from __future__ import annotations
 
-from datetime import date
-
-from patentscout.config import Config
 from patentscout.state import Citation, PatentRecord
 from patentscout.tools.citation_checker import check_citation
 from patentscout.tools.overlap_check import is_flagged, overlap_fraction
 from patentscout.tools.quote_checker import check_quote
-from patentscout.tools.retrieval import Retriever
-
-CUTOFF = date(2021, 1, 1)
-
-
-def test_date_filter_never_leaks_late_patents(
-    config: Config, collection: list[PatentRecord]
-) -> None:
-    """No search method returns a patent filed on or after the cutoff (rule 6.2)."""
-    retriever = Retriever(config, collection)
-    late_ids = {p.patent_id for p in collection if p.filing_date >= CUTOFF}
-    assert late_ids == {"FIX0011", "FIX0012"}
-    for method in (
-        retriever.keyword_search,
-        retriever.semantic_search,
-        retriever.combined_search,
-    ):
-        results = method("fake battery charging cathode implants", CUTOFF, 20)
-        assert results, "expected fixture hits"
-        assert late_ids.isdisjoint({c.patent_id for c in results})
-
-
-def test_date_filter_excludes_filing_on_cutoff_day(
-    config: Config, collection: list[PatentRecord]
-) -> None:
-    """A patent filed exactly on the cutoff date is excluded (strictly before)."""
-    retriever = Retriever(config, collection)
-    results = retriever.keyword_search(
-        "fake preheater fast charging", date(2020, 6, 1), 20
-    )
-    assert "FIX0010" not in {c.patent_id for c in results}
-
-
-def test_retrieval_ranks_are_sequential(
-    config: Config, collection: list[PatentRecord]
-) -> None:
-    """Results come back ranked 1..n with scores from code, not the model."""
-    retriever = Retriever(config, collection)
-    results = retriever.combined_search("fake battery", CUTOFF, 5)
-    assert [c.rank for c in results] == list(range(1, len(results) + 1))
-    assert all(c.score > 0 for c in results)
 
 
 def test_quote_checker_accepts_real_quote(
