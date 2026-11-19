@@ -19,6 +19,8 @@ from patentscout.graph import build_graph
 from patentscout.state import CaseState, ReviewDecision
 from patentscout.testcase import TestCase, case_state_from
 
+pytestmark = pytest.mark.usefixtures("fake_comparison")
+
 AGENTS: dict[str, ModuleType] = {
     "feature_parser": feature_parser,
     "search": search,
