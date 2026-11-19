@@ -1,0 +1,7 @@
+"patent_id"	"claim_sequence"	"claim_text"	"dependent"	"claim_number"	"exemplary"
+"TST0001"	1	"The fake stack of claim 1, wherein the layer is ceramic."	""	"00002"	"1"
+"TST0001"	0	"A fake electrode stack comprising a thermal layer."	""	"00001"	"1"
+"TST0001"	2	"A duplicate claim number that must be dropped."	""	"00002"	"1"
+"TST0001"	3	"   "	""	"00003"	"1"
+"TST0011"	0	"A fake pack that balances vehicle cells."	""	"00001"	"1"
+"TST0012"	0	"A fake electrolyte comprising an additive."	""	"00001"	"1"
