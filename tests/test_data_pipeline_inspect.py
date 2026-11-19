@@ -132,6 +132,17 @@ def test_script_runs_both_commands(raw_dir: Path, capsys: pytest.CaptureFixture[
     assert "cited by examiner" in capsys.readouterr().out
 
 
+def test_malformed_rows_are_counted_not_fatal(tmp_path: Path) -> None:
+    """Rows with the wrong field count are skipped and counted; quoted newlines survive."""
+    _write(
+        tmp_path / "t.tsv",
+        'a\tb\n1\t2\n3\t4\t5\n6\t"multi\nline"\n7\t8\t9\t10\n11\t12\n',
+    )
+    summary = describe_table(tmp_path / "t.tsv")
+    assert summary.rows == 3
+    assert summary.bad_rows == 2
+
+
 def test_read_columns(raw_dir: Path) -> None:
     """The header is read without loading the data."""
     assert read_columns(raw_dir / "pat.tsv") == ["pid", "gdate"]

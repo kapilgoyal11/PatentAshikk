@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from patentscout.data_pipeline.raw_files import iter_chunks, read_columns, table_name
+from patentscout.data_pipeline.raw_files import BadRows, iter_chunks, read_columns, table_name
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +36,7 @@ class TableSummary:
     file: str
     columns: list[str]
     rows: int
+    bad_rows: int = 0
     sample: dict[str, str] = field(default_factory=dict)
 
 
@@ -52,17 +53,21 @@ def _sample_value(column: str, value: str) -> str:
 def describe_table(path: Path) -> TableSummary:
     """Read a table's header, count its rows and keep one shortened sample row."""
     columns = read_columns(path)
-    rows = 0
+    bad = BadRows()
+    rows = sum(len(chunk) for chunk in iter_chunks(path, usecols=columns[:1], bad_rows=bad))
     sample: dict[str, str] = {}
-    for chunk in iter_chunks(path, usecols=columns[:1]):
-        rows += len(chunk)
-    for chunk in iter_chunks(path, chunk_rows=1):
+    for chunk in iter_chunks(path, block_bytes=1 << 20):
         if len(chunk):
             first = chunk.iloc[0]
             sample = {column: _sample_value(column, first[column]) for column in columns}
-        break
+            break
     return TableSummary(
-        name=table_name(path), file=path.name, columns=columns, rows=rows, sample=sample
+        name=table_name(path),
+        file=path.name,
+        columns=columns,
+        rows=rows,
+        bad_rows=bad.count,
+        sample=sample,
     )
 
 

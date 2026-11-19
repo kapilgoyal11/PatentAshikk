@@ -49,7 +49,7 @@ def run_tables(raw_dir: Path) -> int:
     """Print columns, row count and a sample row for every table in raw_dir."""
     tables = list_tables(raw_dir)
     if not tables:
-        print(f"No .tsv/.csv (optionally .zip/.gz) files found in {raw_dir}")
+        print(f"No .tsv/.csv (optionally .zip) files found in {raw_dir}")
         return 1
     print(f"Raw folder: {raw_dir.resolve()}")
     print(f"{len(tables)} table file(s)\n")
@@ -57,7 +57,7 @@ def run_tables(raw_dir: Path) -> int:
         size_mb = path.stat().st_size / 1e6
         print(f"== {path.name}  ({size_mb:,.1f} MB on disk)", flush=True)
         summary = describe_table(path)
-        print(f"   rows: {summary.rows:,}")
+        print(f"   rows: {summary.rows:,}   malformed rows skipped: {summary.bad_rows:,}")
         for column in summary.columns:
             print(f"   - {column}: {summary.sample.get(column, '')}")
         print(flush=True)
