@@ -1,39 +1,235 @@
-"""Search agent. Owner: Kapil (real build: Stage 2).
+"""Search agent. Owner: Kapil.
 
-STUB with the final signature. Returns canned fixture candidates. Stage 2
-runs one query per feature through `tools.retrieval`, self-checks feature
-coverage, and rewrites weak queries at most twice (D10), recording every
-pass as a SearchAttempt.
+From the proposal (section 5.1): one query per feature, top 20 candidates,
+then a self-check of whether every feature has candidates. Weak features get
+a model-rewritten query and are searched again, at most
+`config.search_max_retries` times (D10). Every pass is recorded as a
+SearchAttempt.
+
+How it works:
+1. Each feature's query (its search terms, or its text if it has none) runs
+   through combined keyword + meaning-based search with the date filter.
+2. The per-feature result lists are fused into one top-k list by reciprocal
+   rank fusion, in code. A candidate's `matched_feature_ids` are the features
+   whose own list contained it.
+3. Self-check: a feature is uncovered when none of the final top-k came from
+   its query. Only uncovered features are rewritten and searched again.
+4. A feature still uncovered after all retries triggers the early stop:
+   evidence unclear (D11b).
+
+The model only rewrites query words. Retrieval, scoring, fusion, ranking and
+the coverage check are code (CLAUDE.md section 6.1).
 """
 
 from __future__ import annotations
 
-from patentscout.state import Candidate, CaseState, SearchAttempt
+import json
+import logging
+from datetime import datetime, timezone
+from string import Template
+from typing import Any, Optional, Sequence
 
-_CANNED = [
-    ("FIX0001", 0.92),
-    ("FIX0003", 0.81),
-    ("FIX0007", 0.74),
-]
+from pydantic import BaseModel, ValidationError
+
+from patentscout.config import Config, load_config
+from patentscout.llm import LLMClient, LLMError, read_prompt
+from patentscout.safety import wrap_untrusted
+from patentscout.state import (
+    Candidate,
+    CaseError,
+    CaseState,
+    EarlyStop,
+    Feature,
+    SearchAttempt,
+    UsageRecord,
+)
+from patentscout.tools.retrieval import (
+    IndexMismatchError,
+    Retriever,
+    reciprocal_rank_fusion,
+)
+
+logger = logging.getLogger(__name__)
+
+AGENT = "search"
+_SOURCE = "invention features"
 
 
-def run(state: CaseState) -> CaseState:
-    """Fill `candidates` and `search_attempts` with canned fixture output."""
-    candidates = [
-        Candidate(
-            patent_id=pid,
-            rank=i + 1,
-            score=score,
-            matched_feature_ids=[f.feature_id for f in state.features[:1]],
-            method="combined",
+class _Rewrite(BaseModel):
+    """One rewritten query from the model."""
+
+    feature_id: str
+    query: str
+
+
+class _RewriteAnswer(BaseModel):
+    """The model's full rewrite answer."""
+
+    queries: list[_Rewrite]
+
+
+def initial_query(feature: Feature) -> str:
+    """The first query for a feature: its search terms, else its text."""
+    terms = " ".join(t.strip() for t in feature.search_terms if t.strip())
+    return terms or feature.text
+
+
+def parse_rewrites(text: str, expected_ids: Sequence[str]) -> dict[str, str]:
+    """Parse and check the model's rewrite JSON; raise ValueError if unusable."""
+    body = text.strip()
+    if body.startswith("```"):
+        body = body.strip("`").removeprefix("json").strip()
+    try:
+        answer = _RewriteAnswer.model_validate(json.loads(body))
+    except (json.JSONDecodeError, ValidationError) as error:
+        raise ValueError(f"not valid JSON in the required format ({error})") from error
+    rewrites = {r.feature_id: r.query.strip() for r in answer.queries}
+    missing = [fid for fid in expected_ids if not rewrites.get(fid)]
+    if missing:
+        raise ValueError(f"missing or empty query for {', '.join(missing)}")
+    extra = sorted(set(rewrites) - set(expected_ids))
+    if extra:
+        raise ValueError(f"queries for features that were not asked for: {', '.join(extra)}")
+    return {fid: rewrites[fid] for fid in expected_ids}
+
+
+def fuse_feature_results(
+    per_feature: dict[str, list[Candidate]], feature_order: Sequence[str], config: Config
+) -> list[Candidate]:
+    """Fuse each feature's ranked results into one top-k candidate list."""
+    ordered = [fid for fid in feature_order if fid in per_feature]
+    ranked_ids = [[c.patent_id for c in per_feature[fid]] for fid in ordered]
+    fused = reciprocal_rank_fusion(ranked_ids, [1.0] * len(ranked_ids), config.rrf_k)
+    candidates = []
+    for rank, (patent_id, score) in enumerate(fused[: config.top_k], start=1):
+        matched = [fid for fid, ids in zip(ordered, ranked_ids) if patent_id in ids]
+        candidates.append(
+            Candidate(
+                patent_id=patent_id,
+                rank=rank,
+                score=score,
+                matched_feature_ids=matched,
+                method="combined",
+            )
         )
-        for i, (pid, score) in enumerate(_CANNED)
-    ]
-    attempt = SearchAttempt(
-        attempt=1,
-        queries=[" ".join(f.search_terms) for f in state.features],
-        features_uncovered=[],
+    return candidates
+
+
+def uncovered_features(candidates: Sequence[Candidate], feature_order: Sequence[str]) -> list[str]:
+    """Features that no final candidate came from (the self-check)."""
+    covered = {fid for c in candidates for fid in c.matched_feature_ids}
+    return [fid for fid in feature_order if fid not in covered]
+
+
+def _ask_rewrites(
+    llm: LLMClient,
+    config: Config,
+    features: dict[str, Feature],
+    queries: dict[str, str],
+    feature_ids: list[str],
+) -> tuple[Optional[dict[str, str]], list[UsageRecord], str]:
+    """Ask the model to rewrite weak queries; retry invalid output once (D10)."""
+    listing = "\n".join(
+        f"{fid}: {features[fid].text}\n   previous query: {queries[fid]}" for fid in feature_ids
     )
+    system = read_prompt("search_rewrite")
+    user = Template(read_prompt("search_rewrite_user")).substitute(
+        features=wrap_untrusted(listing, _SOURCE), feature_ids=", ".join(feature_ids)
+    )
+    retry = Template(read_prompt("search_rewrite_retry"))
+    usage: list[UsageRecord] = []
+    prompt, problem = user, ""
+    for attempt in range(1 + config.invalid_output_retries):
+        try:
+            text, record = llm.complete(AGENT, system, prompt)
+        except LLMError as error:
+            return None, usage, f"Query rewrite model call failed: {error}"
+        usage.append(record)
+        try:
+            return parse_rewrites(text, feature_ids), usage, ""
+        except ValueError as error:
+            problem = str(error)
+            logger.info("Search: invalid rewrite output on attempt %d: %s", attempt + 1, problem)
+            prompt = f"{user}\n\n{retry.substitute(problem=problem)}"
+    return None, usage, f"Query rewrite output invalid after retry: {problem}"
+
+
+def _error(message: str) -> CaseError:
+    """A Search error stamped now."""
+    return CaseError(agent=AGENT, message=message, timestamp=datetime.now(timezone.utc))
+
+
+def _failed(state: CaseState, message: str) -> CaseState:
+    """Record a Search failure and send the case to the reviewer."""
+    logger.warning("Search failed on case %s: %s", state.case_id, message)
     return state.model_copy(
-        update={"candidates": candidates, "search_attempts": [attempt]}
+        update={"errors": state.errors + [_error(message)], "status": "needs_review"}
     )
+
+
+def run(
+    state: CaseState,
+    *,
+    llm: Optional[LLMClient] = None,
+    retriever: Optional[Retriever] = None,
+    config: Optional[Config] = None,
+) -> CaseState:
+    """Fill `candidates` and `search_attempts`; early-stop if a feature stays uncovered."""
+    config = config or load_config()
+    if not state.features:
+        return _failed(state, "Search received no features to search for.")
+    try:
+        retriever = retriever or Retriever.load(config)
+    except (FileNotFoundError, IndexMismatchError) as error:
+        return _failed(state, f"Search index unavailable: {error}")
+
+    features = {f.feature_id: f for f in state.features}
+    order = [f.feature_id for f in state.features]
+    queries = {fid: initial_query(features[fid]) for fid in order}
+    per_feature: dict[str, list[Candidate]] = {}
+    attempts: list[SearchAttempt] = []
+    usage: list[UsageRecord] = []
+    errors: list[CaseError] = []
+    to_search = list(order)
+
+    for attempt in range(1, config.search_max_retries + 2):
+        for fid in to_search:
+            per_feature[fid] = retriever.combined_search(
+                queries[fid], state.cutoff_date, config.top_k
+            )
+        candidates = fuse_feature_results(per_feature, order, config)
+        uncovered = uncovered_features(candidates, order)
+        attempts.append(
+            SearchAttempt(
+                attempt=attempt,
+                queries=[f"{fid}: {queries[fid]}" for fid in to_search],
+                features_uncovered=uncovered,
+            )
+        )
+        if not uncovered or attempt > config.search_max_retries:
+            break
+        llm = llm or LLMClient(config)
+        rewrites, records, problem = _ask_rewrites(llm, config, features, queries, uncovered)
+        usage.extend(records)
+        if rewrites is None:
+            errors.append(_error(problem))
+            break
+        queries.update(rewrites)
+        to_search = uncovered
+
+    updates: dict[str, Any] = {
+        "candidates": candidates,
+        "search_attempts": attempts,
+        "usage": state.usage + usage,
+        "errors": state.errors + errors,
+    }
+    if uncovered:
+        retries_used = len(attempts) - 1
+        updates["early_stop"] = EarlyStop(
+            triggered=True,
+            reason=(
+                f"Evidence unclear: no candidate patent for feature(s) "
+                f"{', '.join(uncovered)} after {retries_used} query rewrite(s) (D11b)."
+            ),
+        )
+    return state.model_copy(update=updates)
