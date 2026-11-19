@@ -129,7 +129,12 @@ def iter_chunks(
                 quoted_strings_can_be_null=False,
             ),
         )
-        for batch in reader:
-            yield batch.to_pandas()
+        try:
+            for batch in reader:
+                yield batch.to_pandas()
+        finally:
+            # Stop pyarrow's read-ahead thread before the file closes; a caller
+            # that stops early would otherwise deadlock on exit.
+            reader.close()
     if counter.count:
         logger.warning("%s: skipped %d malformed row(s)", path.name, counter.count)
