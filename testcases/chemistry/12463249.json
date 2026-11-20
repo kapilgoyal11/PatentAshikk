@@ -1,0 +1,17 @@
+{
+  "case_id": "12463249",
+  "domain": "chemistry",
+  "owner": "Karan",
+  "patent_id": "12463249",
+  "filing_date": "2024-03-26",
+  "title": "All solid-state lithium-ion battery incorporating electrolyte-infiltrated composite electrodes",
+  "abstract": "Electrolyte-infiltrated composite electrode includes an electrolyte component consisting of a polymer matrix with ceramic nanoparticles embedded in the matrix to form a networking structure of electrolyte. Suitable ceramic nanoparticles have the basic formula Li7La3Zr2O12 (LLZO) and its derivatives such as AlxLi7-xLa3Zr2-y-zTayNbzO12 where x ranges from 0 to 0.85, y ranges from 0 to 0.50 and z ranges from 0 to 0.75, wherein at least one of x, y and z is not equal to 0. The networking structure of the electrolyte establishes an effective lithium-ion transport pathway in the electrode and strengthens the contact between electrode layer and solid-state electrolyte resulting in higher lithium-ion electrochemical cell's cycling stability and longer battery life. Sold-state electrolytes incorporating the ceramic particles demonstrate improved performance. Large dimensional electrolyte-infiltrated composite electrode sheets can be used in all solid-state lithium electrochemical pouch cells which can be assembled into battery packs.",
+  "plain_english_rewrite": "I'm designing the electrodes for a battery that uses a solid electrolyte instead of a liquid one. The electrode is filled with an electrolyte made of a flexible plastic-like polymer with tiny ceramic particles mixed in. The ceramic is a lithium-lanthanum-zirconium oxide, with small amounts of other elements such as aluminum, tantalum or niobium swapped in. Inside the polymer, the particles link up into a connected network. That gives lithium ions an easy path through the electrode and keeps the electrode in close contact with the solid electrolyte layer, so the battery should last longer over many charge cycles. The electrodes can be made as large sheets and used in solid-state lithium pouch cells that go into battery packs.",
+  "examiner_cited_ids_in_collection": [
+    "11631890",
+    "11888162",
+    "11955595"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}
