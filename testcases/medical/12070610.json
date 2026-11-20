@@ -1,0 +1,19 @@
+{
+  "case_id": "12070610",
+  "domain": "medical",
+  "owner": "Hamdan",
+  "patent_id": "12070610",
+  "filing_date": "2023-02-14",
+  "title": "Low profile head-located neurostimulator",
+  "abstract": "A method for subcutaneously treating pain in a patient includes first providing a neurostimulator with an IPG body and at least a primary, a secondary, and a tertiary integral lead with electrodes disposed thereon. A primary incision is opened to expose the subcutaneous region below the dermis in a selected portion of the body. A pocket is then opened for the IPG through the primary incision and the integral leads are inserted through the primary incision and routed subcutaneously to desired nerve regions along desired paths. The IPG is disposed in the pocket through the primary incision. The primary incision is then closed and the IPG and the electrodes activated to provide localized stimulation to the desired nerve regions and at least three of the nerves associated therewith to achieve a desired pain reduction response from the patient.",
+  "plain_english_rewrite": "My invention is a device that reduces pain by transmitting electric signals to the nerve. This tool consists of the pulse generator and three wires with electrodes attached to them. It is necessary to cut a small hole into the skin so that the pulse generator can be placed beneath the skin. The wires are guided to the selected nerves. After all essential arrangements have been made, the pulse generator is able to transmit electric pulses to stimulate at least three nerves.",
+  "examiner_cited_ids_in_collection": [
+    "10258805",
+    "8812113",
+    "9042991",
+    "9884190",
+    "9974968"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}
