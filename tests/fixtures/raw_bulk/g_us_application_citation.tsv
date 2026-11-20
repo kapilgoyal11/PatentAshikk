@@ -1,0 +1,4 @@
+"patent_id"	"citation_sequence"	"citation_document_number"	"citation_date"	"record_name"	"wipo_kind"	"citation_category"
+"TST0001"	0	"20200000001"	"2020-01-01"	"Fake"	"A1"	"cited by examiner"
+"TST0005"	0	"20190000002"	"2019-01-01"	"Fake"	"A1"	"cited by applicant"
+"TST0010"	0	"20190000003"	"2019-01-01"	"Fake"	"A1"	"cited by examiner"

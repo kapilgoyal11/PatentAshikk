@@ -1,0 +1,3 @@
+"patent_id"	"claim_sequence"	"claim_text"	"dependent"	"claim_number"	"exemplary"
+"TST0003"	0	"A fake anode comprising silicon."	""	"00001"	"1"
+"TST0003"	1	"The fake anode of claim 1 with charge control."	""	"00002"	"1"
