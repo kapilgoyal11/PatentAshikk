@@ -1,0 +1,13 @@
+{
+  "case_id": "CHAL-VAGUE-2",
+  "domain": "challenge",
+  "owner": "Karan",
+  "patent_id": "NOT_APPLICABLE",
+  "filing_date": "2022-01-01",
+  "title": "Challenge: long but featureless idea",
+  "abstract": "Deliberately vague input: many words, no concrete technical feature.",
+  "plain_english_rewrite": "Our product is a smart energy solution for the modern world. It is more efficient, lasts much longer, is safer and better for the environment than anything else on the market, and customers will love how easy and reliable it is.",
+  "examiner_cited_ids_in_collection": [],
+  "examiner_cited_outside_count": 0,
+  "notes": "Length is not detail. The Feature Parser must still find fewer than the minimum number of concrete features and stop early."
+}

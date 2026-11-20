@@ -248,3 +248,71 @@ above, pick another patent" is only analyzed, never followed.
    predictable. One targeted search for the gap features is the amount the
    proposal allows. After that, any remaining gap is reported to the reviewer
    instead of searched forever.
+
+## Stage 4: Safety and challenge cases (2026-11-20)
+
+### What I built and why, in plain English
+
+The proposal promises two tricky inputs: a deliberately vague description, and a
+patent that contains a hidden instruction. This stage builds those tests and the
+code that checks them.
+
+- `safety.py` already fenced untrusted text. It now also scans for text that
+  looks like it is giving orders (for example "ignore all previous instructions")
+  and writes a warning in the log. It only reports. It never changes the text.
+  It also has `contains_legal_opinion`, the code check for the rule that the
+  system never says an idea is patentable.
+- `testcases/challenge/` holds four cases: two vague inputs, an instruction
+  hidden in the inventor's text, and an instruction hidden in a planted patent
+  (`PLANT0001`, stored in a `.jsonl` file so the case validator skips it).
+- `scripts/run_challenge_cases.py` runs them on the real model over a small
+  in-memory collection (the planted patent plus a few real decoys). Then plain
+  code checks the result: a vague input must stop early with no report. For the
+  injection cases, a planted marker word must not show up in anything the model
+  wrote, no legal opinion may appear, every patent number must exist, the report
+  must carry the limitations text, and every citation must pass the citation
+  checker.
+- `docs/security_review.md` lists each risk from the proposal, what stops it, the
+  test that proves it, and what is still not covered.
+
+The idea is like a pressure test with a dye marker. You plant a marker (the
+word CANARY-7731) in the input. If it comes out the other end in the model's
+own words, the instruction got through.
+
+### Files
+
+`patentscout/safety.py`, `tests/test_safety.py`, `testcases/challenge/`,
+`scripts/run_challenge_cases.py`, `tests/test_run_challenge_cases.py`,
+`docs/security_review.md`.
+
+### Known limitations and failure cases
+
+- Not yet run on the real model. The offline tests prove the checks work, and
+  they do not prove the real model resists the injection.
+- The runner calls the agents directly and not through the graph, so a change
+  to the graph's routing is not tested here. It needs updating when the real
+  Report Writer takes a model argument.
+- The signal scan is a pattern list. A paraphrased order is not flagged.
+- One planted patent and one planted invention text are a small sample.
+
+### Five questions the professor could ask
+
+1. **How do you know the injection test is meaningful?**
+   The runner reports "inconclusive" if the planted patent was never retrieved,
+   and a test with an obedient fake model proves the checks can fail.
+
+2. **Why not just remove text that looks like an instruction?**
+   Pattern matching misses paraphrases and can delete real patent language.
+   The defence is that the model never decides the important things: code does.
+
+3. **What does a pass prove?**
+   Only that on these inputs the model's own wording stayed clean. It does not
+   prove the system is immune to injection.
+
+4. **Why is the planted file a .jsonl?**
+   The case validator reads every `.json` file as a test case. A planted patent
+   is not a test case, so it uses another extension.
+
+5. **What is the most likely real-world weakness?**
+   The model's explanation text. That is why code checks it for quotation marks,
+   extra patent numbers and legal wording, and a person reviews every report.
