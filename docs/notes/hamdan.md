@@ -150,3 +150,34 @@ Tests pass a fake model and the fixture patents instead, through the optional
    That usually means the candidates or the features are poor, so a table
    built from what's left would mislead. The case goes straight to the human
    reviewer, with the reason written in plain words.
+
+## Stage 2: Medical test cases, first batch (2026-11-20)
+
+I chose 3 of the 30 medical candidates for the version-one batch (D13). I
+read only each patent's abstract and wrote every plain-English rewrite
+myself; I never saw claim text. Claude created the case files with
+`scripts/new_testcase.py` and put my rewrites in unchanged. The only edit
+was a typo I asked for in case 12059569: "implemented" became "implanted".
+
+How I chose: I left out the one candidate with an examiner-cited patent
+filed after it (Search can never return that one), and I avoided picking
+two patents from the same family. From the five most-cited usable
+candidates I picked three with different topics and no shared examiner
+citations, and whose abstracts I could explain in my own words.
+
+| Case | Topic | Examiner-cited in collection | Why |
+|---|---|---|---|
+| 12143776 | Hearing-aid processor with a removable battery and static-discharge protection | 7 (18 more outside the collection) | Second-highest answer key; a wearable, not an implant, so it widens the medical set |
+| 11938327 | External antenna held in place on the body to power an implant | 6 (none outside) | Cleanest answer key: every cited patent is in the collection |
+| 12059569 | Implant reports errors through its charging coil | 5 (none outside) | Different job from the other two: error signalling, not power |
+
+Things to know when reading the results:
+- 12059569 cites an earlier patent from its own family, 11607553, which
+  has the same title. Search will probably find that one easily, so this
+  case is a little easier than the others.
+- 12143776 has 18 examiner citations outside the collection (mostly
+  hearing-aid patents outside the battery classes). Recall counts only the
+  7 inside, as the proposal defines it.
+- The word-overlap check against the claims has not run yet; it needs the
+  built collection. My rewrites share 26 to 35 percent of their distinctive
+  words with the abstracts. If the claims check flags one, I rewrite it.
