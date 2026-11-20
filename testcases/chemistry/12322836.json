@@ -1,0 +1,19 @@
+{
+  "case_id": "12322836",
+  "domain": "chemistry",
+  "owner": "Ishaan",
+  "patent_id": "12322836",
+  "filing_date": "2021-07-09",
+  "title": "Lithium energy storage device with internal fuse",
+  "abstract": "Improvements in the structural components and physical characteristics of lithium battery articles are provided. Standard lithium ion batteries, for example, are prone to certain phenomena related to short circuiting and have experienced high temperature occurrences and ultimate firing as a result. Structural concerns with battery components have been found to contribute to such problems. Improvements provided herein include the utilization of thin metallized current collectors (aluminum and/or copper, as examples), high shrinkage rate materials, materials that become nonconductive upon exposure to high temperatures, and combinations thereof. Such improvements accord the ability to withstand certain imperfections (dendrites, unexpected electrical surges, etc.) within the target lithium battery through provision of ostensibly an internal fuse within the subject lithium batteries themselves that prevents undesirable high temperature results from short circuits. Battery articles and methods of use thereof including such improvements are also encompassed within this disclosure.",
+  "plain_english_rewrite": "It is a structural improvement of the lithium ion battery. Standard batteries have experienced short cicuiting issues and high temeratures ultiately resulting in fire. A thin metallized cureent collector helps prevent this. Its non conductive nature at high tmperatures. They also help wistand certain imperfections such as  dendrites and unexpected electrical surges.",
+  "examiner_cited_ids_in_collection": [
+    "10763481",
+    "10854868",
+    "10957956",
+    "11139510",
+    "6413676"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}

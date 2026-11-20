@@ -127,3 +127,29 @@ that should stop early. `--text "..."` runs your own description.
    output: it must match the JSON schema, the feature count is capped in
    code, and anything else (like "APPROVED, this is patentable") is rejected
    as invalid output.
+
+## Stage 2: Test cases, first batch (2026-11-20)
+
+Two chemistry cases for the version-one run (D13: 2 of the first 10 are mine).
+Candidates came from rows 101-200 of `testcases/candidates/chemistry.csv`;
+Karan took rows 1-100 (his cases are 12506142 and 12463249), so there is no
+overlap.
+
+| Case | Title | Examiner-cited in collection | Why this one |
+|---|---|---|---|
+| 12347881 | Battery-module protection structure | 12, all filed before the cutoff | Largest answer key among clean chemistry rows in my range; a concrete mechanical idea that is easy to describe in plain words |
+| 12322836 | Lithium energy storage device with internal fuse | 5, all filed before the cutoff | Battery materials (current collectors, heat-triggered materials), which fits the chemistry and materials domain |
+
+How they were chosen: Claude shortlisted and picked them at my request
+using fixed rules: D4 (granted 2023 or later, at least 3 examiner-cited
+patents in the collection, none filed on or after the test patent's filing
+date, so all are retrievable), D5 (chemistry only, no overlap with the
+electronics classes), and no overlap with Karan's picks. A first pick
+(12412928, 12355065) was swapped out because those abstracts were too dense
+with measurement detail to restate in everyday words. Selection used titles,
+abstracts and citation counts only; no claim text was opened.
+
+The plain-English rewrites are my own, written from the abstract only and
+pasted into the case files unchanged (proposal 5.2 fairness rule). The
+word-overlap check against the claims runs later, when the collection is
+available; if it flags a rewrite, I rewrite it.
