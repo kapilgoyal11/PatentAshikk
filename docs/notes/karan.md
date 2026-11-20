@@ -96,3 +96,62 @@ Writer calls it. The new functions are built on the same logic.
    collection itself is complete. Those are the reasons for the human review
    step and for saying in every report that missing results do not prove
    novelty.
+
+## Stage 2: Chemistry test cases (2026-11-19)
+
+### What I built and why, in plain English
+
+A test case is a real patent that the system should be able to find evidence
+for. Each case has the patent, the patents its examiner cited (the answer key),
+and a plain-English description of the invention that stands in for what an
+inventor would type. I made two chemistry cases from the first 100 rows of the
+chemistry candidate list:
+
+- **12506142**: a way to recover lithium from used lithium-ion batteries by
+  dissolving the impure lithium hydroxide in a simple alcohol.
+- **12463249**: electrodes for a solid-state battery that are filled with a
+  polymer and ceramic electrolyte, so lithium ions move through easily.
+
+I created the case files with `scripts/new_testcase.py`, which prints only the
+abstract. The rewrites were drafted with Claude from the abstract alone. Neither
+of us opened the patent claims, so the rewrite cannot copy claim wording
+(proposal section 5.2). I set `owner` to my name because the candidate list
+leaves it blank, and `scripts/validate_testcases.py` accepts both files.
+
+### Known limitations
+
+- The word-overlap check against the claims needs the built collection, so it
+  has not run on these two cases yet. It runs in the evaluation stage.
+- Two cases are a very small sample. They test that the pipeline works on
+  chemistry, not how well it works in general.
+- Both rewrites are in one style. Real inventors write in many styles, so a
+  case set with one writer is easier than the real world.
+- I picked these two by title and abstract, not at random, so they may be
+  easier or harder than the average chemistry patent.
+
+### Five likely questions
+
+1. **Why does the writer only see the abstract?**
+   If the writer saw the claims, the description could copy their wording, and
+   the system would find the patent too easily. The abstract is the public
+   summary an inventor could realistically write from.
+
+2. **What is the answer key?**
+   The patents the examiner cited when granting the test patent, limited to
+   granted U.S. patents that are in our collection (decision D3).
+
+3. **How did you choose the patents?**
+   From the first 100 rows of the chemistry candidate list, which Ishaan and I
+   split. Every row already has at least three examiner citations in the
+   collection (decision D4). I chose two different kinds of idea: a chemical
+   process and a battery material.
+
+4. **How do you know the rewrite is fair?**
+   A word-overlap check compares it to the claim text and flags it if more than
+   40 percent of its distinctive words also appear in the claims. It runs in
+   the evaluation stage, once the collection is built.
+
+5. **What would you change with more time?**
+   More cases, chosen at random, with rewrites written by more than one person
+   in different styles.
+

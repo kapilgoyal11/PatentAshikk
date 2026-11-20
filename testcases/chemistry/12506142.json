@@ -1,0 +1,17 @@
+{
+  "case_id": "12506142",
+  "domain": "chemistry",
+  "owner": "Karan",
+  "patent_id": "12506142",
+  "filing_date": "2020-11-17",
+  "title": "Process for the purification of lithium salts",
+  "abstract": "A process for the recovery of lithium from waste lithium ion batteries or parts thereof is disclosed. The process comprising the steps of A) providing a crude lithium hydroxide as a solid, which contains fluoride; and (B) dissolving the crude lithium hydroxide solid with a lower alcohol such as methanol or ethanol provides good separation of lithium in high purity.",
+  "plain_english_rewrite": "I'm working on recycling lithium from used lithium-ion batteries. Once the batteries have been processed, the lithium ends up as a rough, impure solid of lithium hydroxide that still has fluoride mixed in. My idea is to dissolve that solid in a simple alcohol, such as methanol or ethanol. This separates the lithium from the impurities, so the lithium can be recovered at high purity and reused.",
+  "examiner_cited_ids_in_collection": [
+    "10741872",
+    "10763503",
+    "11444281"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}
