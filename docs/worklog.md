@@ -28,3 +28,5 @@ One dated line per pull request, under your own name. Append only.
 ## Hamdan
 
 - 2026-11-17: Quote checker and Comparison agent (Stage 1): D12 quote matching; one model call per top candidate with every quote verified in code, one re-ask, unverified quotes dropped as not_verified; invalid-output retry; D11b early stop; markdown table renderer; untrusted text through safety.py; 31 offline tests.
+
+- 2026-11-20: Test cases (Stage 2, first batch per D13): 3 medical cases (12143776, 11938327, 12059569) created with new_testcase.py; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
