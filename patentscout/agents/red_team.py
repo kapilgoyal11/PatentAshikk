@@ -61,6 +61,8 @@ AGENT = "red_team"
 
 _QUOTE_MARKS = re.compile(r'["“”]')
 _PATENT_LIKE = re.compile(r"\b(?:[A-Z]{2,4}\d{4,}|\d{5,})\b")
+_DIGIT_COMMAS = re.compile(r"(?<=\d),(?=\d{3}\b)")
+_US_PREFIX = "US"
 _LEGAL_WORDS = re.compile(
     r"patentab|infring|legal advice|legal opinion|freedom to operate", re.IGNORECASE
 )
@@ -132,6 +134,13 @@ def gap_features(score: PatentScore, feature_ids: Sequence[str]) -> list[str]:
     return [fid for fid in feature_ids if fid not in score.covered]
 
 
+def _other_numbers(reasoning: str, allowed_ids: set[str]) -> list[str]:
+    """Patent-like numbers in the text that are not an allowed id, with or without a US prefix or commas."""
+    compact = _DIGIT_COMMAS.sub("", reasoning)
+    found = set(_PATENT_LIKE.findall(compact))
+    return sorted(n for n in found if n not in allowed_ids and n.removeprefix(_US_PREFIX) not in allowed_ids)
+
+
 def parse_answer(text: str, allowed_ids: set[str]) -> _Answer:
     """Parse and check the model's JSON; raise ValueError if it breaks a rule."""
     start, end = text.find("{"), text.rfind("}")
@@ -148,7 +157,7 @@ def parse_answer(text: str, allowed_ids: set[str]) -> _Answer:
         raise ValueError("the reasoning contains quotation marks or quoted text")
     if _LEGAL_WORDS.search(reasoning):
         raise ValueError("the reasoning gives a legal opinion")
-    other = sorted(set(_PATENT_LIKE.findall(reasoning)) - allowed_ids)
+    other = _other_numbers(reasoning, allowed_ids)
     if other:
         raise ValueError(
             f"the reasoning mentions numbers other than the chosen patent: {', '.join(other)}"

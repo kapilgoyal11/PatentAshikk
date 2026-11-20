@@ -184,6 +184,30 @@ def test_parse_answer_rejects_rule_breaking_text(text: str) -> None:
         red_team.parse_answer(text, {"FIX0001"})
 
 
+@pytest.mark.parametrize(
+    "reasoning",
+    [
+        "Patent US12506142 covers F1.",
+        "Patent US 12506142 covers F1.",
+        "Patent 12,506,142 covers F1.",
+        "Patent US 12,506,142 covers F1.",
+    ],
+)
+def test_parse_answer_accepts_the_chosen_number_written_in_common_ways(reasoning: str) -> None:
+    """A US prefix, a space or thousands commas on the chosen patent are not a different patent."""
+    assert red_team.parse_answer(reply(reasoning), {"12506142"}).reasoning == reasoning
+
+
+@pytest.mark.parametrize(
+    "reasoning",
+    ["Patent US12463249 is closer.", "Patent 12,463,249 is closer.", "Patent US 12,463,249 is closer."],
+)
+def test_parse_answer_rejects_another_number_in_any_format(reasoning: str) -> None:
+    """Another patent is still caught when it is written with a prefix or commas."""
+    with pytest.raises(ValueError):
+        red_team.parse_answer(reply(reasoning), {"12506142"})
+
+
 def test_parse_answer_accepts_plain_reasoning() -> None:
     """A rule-abiding answer parses, with the extra search request."""
     text = "Here you go: " + reply(extra={"feature_ids": ["F3"], "query": "cell balancing circuit"})
@@ -395,8 +419,8 @@ def test_extra_search_with_unavailable_index_records_error(
     assert any("index unavailable" in e.message for e in result.errors)
 
 
-def test_extra_search_finding_nothing_new_is_not_counted(collection_by_id: dict, collection: list) -> None:
-    """If every hit is already a candidate, nothing is added and no comparison runs."""
+def test_extra_search_finding_nothing_new_still_spends_the_search(collection_by_id: dict, collection: list) -> None:
+    """If every hit is already a candidate, nothing is added and no comparison runs, but the search was used."""
     retriever = Retriever(Config(), collection, embedder=fake_embedder)
     state = make_state(base_matches(), candidate_ids=tuple(p.patent_id for p in collection))
     request = {"feature_ids": ["F3"], "query": "fake balancing circuit"}
@@ -404,6 +428,7 @@ def test_extra_search_finding_nothing_new_is_not_counted(collection_by_id: dict,
     result = run_with(state, model, retriever, collection_by_id)
     assert model.comparison_calls == 0
     assert len(result.candidates) == len(collection)
+    assert result.red_team.extra_search_used
 
 
 def test_prompt_injection_in_evidence_is_fenced_and_not_obeyed(collection_by_id: dict) -> None:
