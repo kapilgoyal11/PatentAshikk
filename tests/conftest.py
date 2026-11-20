@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from patentscout.agents import comparison, feature_parser, search
+from patentscout.agents import comparison, feature_parser, red_team, search
 from patentscout.config import Config
 from patentscout.llm import LLMClient
 from patentscout.state import PatentRecord
@@ -163,3 +163,30 @@ def fake_search(monkeypatch: pytest.MonkeyPatch, collection: list[PatentRecord])
         "run",
         functools.partial(search.run, llm=llm, retriever=retriever, config=config),
     )
+
+
+@pytest.fixture()
+def fake_red_team(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run the real Red Team agent on a fake model, so whole-graph tests stay offline.
+
+    Added by Karan's Red Team stage: the fake model gives a short plain
+    explanation and never asks for an extra search.
+    """
+
+    def responder(agent: str, system: str, user: str) -> str:
+        """Answer one Red Team prompt with a rule-abiding explanation."""
+        return json.dumps(
+            {
+                "reasoning": "This patent has the most verified claim support for the listed features.",
+                "extra_search": None,
+            }
+        )
+
+    config = Config(fake_llm=True)
+    llm = LLMClient(config, fake_responder=responder)
+    monkeypatch.setattr(
+        red_team,
+        "run",
+        functools.partial(red_team.run, llm=llm, config=config),
+    )
+
