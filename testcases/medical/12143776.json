@@ -1,0 +1,21 @@
+{
+  "case_id": "12143776",
+  "domain": "medical",
+  "owner": "Hamdan",
+  "patent_id": "12143776",
+  "filing_date": "2021-08-27",
+  "title": "External device of prosthesis connector",
+  "abstract": "An external device of a prosthesis, including an electronics component, which can be a sound processor of a hearing prosthesis, and a power component, which can be a battery, the power component being removably attached to the electronics component, wherein the BTE device is configured with electrostatic discharge protection between the electronics component and the power component.",
+  "plain_english_rewrite": "My invention is the hearing prosthetic device worn behind the ear that protects the electronics from static electric discharge. There are both a sound processor and a removable battery that the user can detach from the processor. Once the battery has been connected to the processor, the system provides protection against static electric discharge between the battery and the electronic components.",
+  "examiner_cited_ids_in_collection": [
+    "7157808",
+    "7638898",
+    "7660633",
+    "8515544",
+    "8965019",
+    "9071896",
+    "9832577"
+  ],
+  "examiner_cited_outside_count": 18,
+  "notes": ""
+}

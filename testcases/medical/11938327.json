@@ -1,0 +1,20 @@
+{
+  "case_id": "11938327",
+  "domain": "medical",
+  "owner": "Hamdan",
+  "patent_id": "11938327",
+  "filing_date": "2021-09-29",
+  "title": "Devices and methods for positioning external devices in relation to implanted devices",
+  "abstract": "A stimulation system for a patient is provided. The system comprises: at least one implantable device comprising at least one implantable antenna; and an external device comprising at least one external antenna, wherein the at least one external antenna transfers power to the at least one implantable antenna. The at least one implantable device delivers therapy to the patient. A patient attachment device or body covering positions the at least one external antenna relative to the patient.",
+  "plain_english_rewrite": "My invention is the medical stimulation system which allows conducting the therapy on the patients with implanted devices. The system consists of an implanted device integrated with the antenna as well as an external antenna fixed by the body attachment. As soon as the external antenna is in correct position, the external antenna starts transferring the energy to the implanted one.",
+  "examiner_cited_ids_in_collection": [
+    "10682521",
+    "11260236",
+    "6275737",
+    "7925357",
+    "8626297",
+    "9254393"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}

@@ -150,3 +150,74 @@ Tests pass a fake model and the fixture patents instead, through the optional
    That usually means the candidates or the features are poor, so a table
    built from what's left would mislead. The case goes straight to the human
    reviewer, with the reason written in plain words.
+
+## Stage 2: Medical test cases, first batch (2026-11-20)
+
+I chose 3 of the 30 medical candidates for the version-one batch (D13). I
+read only each patent's abstract and wrote every plain-English rewrite
+myself; I never saw claim text. Claude created the case files with
+`scripts/new_testcase.py` and put my rewrites in unchanged. The only edit
+was a typo I asked for in case 12059569: "implemented" became "implanted".
+
+How I chose: I left out the one candidate with an examiner-cited patent
+filed after it (Search can never return that one), and I avoided picking
+two patents from the same family. From the five most-cited usable
+candidates I picked three with different topics and no shared examiner
+citations, and whose abstracts I could explain in my own words.
+
+| Case | Topic | Examiner-cited in collection | Why |
+|---|---|---|---|
+| 12143776 | Hearing-aid processor with a removable battery and static-discharge protection | 7 (18 more outside the collection) | Second-highest answer key; a wearable, not an implant, so it widens the medical set |
+| 11938327 | External antenna held in place on the body to power an implant | 6 (none outside) | Cleanest answer key: every cited patent is in the collection |
+| 12059569 | Implant reports errors through its charging coil | 5 (none outside) | Different job from the other two: error signalling, not power |
+
+Things to know when reading the results:
+- 12059569 cites an earlier patent from its own family, 11607553, which
+  has the same title. Search will probably find that one easily, so this
+  case is a little easier than the others.
+- 12143776 has 18 examiner citations outside the collection (mostly
+  hearing-aid patents outside the battery classes). Recall counts only the
+  7 inside, as the proposal defines it.
+- The word-overlap check against the claims has not run yet; it needs the
+  built collection. My rewrites share 26 to 31 percent of their distinctive
+  words with the abstracts. If the claims check flags one, I rewrite it.
+- Revision before any evaluation run (2026-11-20): I rewrote 12143776 to
+  add where it is worn, that the user can detach the battery, and where the
+  protection sits; I added to 12059569 what the external charger does with
+  the error. 11938327 is unchanged. No results existed yet, so nothing was
+  tuned to a score.
+
+## Stage 2: Medical test cases, second batch (2026-11-20)
+
+I chose the remaining 7 of my 10 medical cases. As before, I read only each
+abstract and wrote every rewrite myself; Claude created the case files with
+`scripts/new_testcase.py` and inserted my text unchanged.
+
+How I chose: from the 27 remaining candidates I left out the one with an
+examiner-cited patent filed after it, the earlier family member of my case
+12059569 (it sits in that case's answer key), and at most one of each
+same-title pair. Then I balanced device types, so the set is not only
+chargers, and kept the most-cited patent available (11770016, 10 cited).
+None of the 10 cases shares an examiner-cited patent with another, or with
+any teammate's case.
+
+| Case | Topic | Examiner-cited in collection |
+|---|---|---|
+| 11770016 | Estimating an implant's casing temperature to limit tissue heating while charging | 10 (8 outside) |
+| 12070610 | Surgical method placing a neurostimulator with three leads under the skin for pain | 5 |
+| 12308665 | Bendable wireless charger that corrects its output when bent | 4 |
+| 11938331 | Power and data sent through the skin in alternating time slots | 4 |
+| 11992688 | Device inside the heart that makes electricity from the heartbeat | 3 |
+| 11925812 | Leadless left-ventricle pacing timed by sensed heart signals (LBBB) | 3 |
+| 11590351 | Spinal cord stimulator with programmable electrodes and a phone app | 3 |
+
+All 10 medical cases together have 50 examiner-cited patents in the
+collection. Device types covered: wearable, implant power and positioning,
+error signalling, charging heat safety, charger hardware, power and data
+links, two stimulators and two heart devices.
+
+My first drafts of these 7 used patent wording ("comprises", "a plurality
+of") and three shared over 40 percent of their distinctive words with the
+abstract. I rewrote all 7 in everyday words before committing. The final
+rewrites share 20 to 36 percent of their distinctive words with the
+abstracts. The claims-based overlap check still runs in the evaluation.

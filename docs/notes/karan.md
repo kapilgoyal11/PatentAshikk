@@ -96,3 +96,155 @@ Writer calls it. The new functions are built on the same logic.
    collection itself is complete. Those are the reasons for the human review
    step and for saying in every report that missing results do not prove
    novelty.
+
+## Stage 2: Chemistry test cases (2026-11-19)
+
+### What I built and why, in plain English
+
+A test case is a real patent that the system should be able to find evidence
+for. Each case has the patent, the patents its examiner cited (the answer key),
+and a plain-English description of the invention that stands in for what an
+inventor would type. I made two chemistry cases from the first 100 rows of the
+chemistry candidate list:
+
+- **12506142**: a way to recover lithium from used lithium-ion batteries by
+  dissolving the impure lithium hydroxide in a simple alcohol.
+- **12463249**: electrodes for a solid-state battery that are filled with a
+  polymer and ceramic electrolyte, so lithium ions move through easily.
+
+I created the case files with `scripts/new_testcase.py`, which prints only the
+abstract. The rewrites were drafted with Claude from the abstract alone. Neither
+of us opened the patent claims, so the rewrite cannot copy claim wording
+(proposal section 5.2). I set `owner` to my name because the candidate list
+leaves it blank, and `scripts/validate_testcases.py` accepts both files.
+
+### Known limitations
+
+- The word-overlap check against the claims needs the built collection, so it
+  has not run on these two cases yet. It runs in the evaluation stage.
+- Two cases are a very small sample. They test that the pipeline works on
+  chemistry, not how well it works in general.
+- Both rewrites are in one style. Real inventors write in many styles, so a
+  case set with one writer is easier than the real world.
+- I picked these two by title and abstract, not at random, so they may be
+  easier or harder than the average chemistry patent.
+
+### Five likely questions
+
+1. **Why does the writer only see the abstract?**
+   If the writer saw the claims, the description could copy their wording, and
+   the system would find the patent too easily. The abstract is the public
+   summary an inventor could realistically write from.
+
+2. **What is the answer key?**
+   The patents the examiner cited when granting the test patent, limited to
+   granted U.S. patents that are in our collection (decision D3).
+
+3. **How did you choose the patents?**
+   From the first 100 rows of the chemistry candidate list, which Ishaan and I
+   split. Every row already has at least three examiner citations in the
+   collection (decision D4). I chose two different kinds of idea: a chemical
+   process and a battery material.
+
+4. **How do you know the rewrite is fair?**
+   A word-overlap check compares it to the claim text and flags it if more than
+   40 percent of its distinctive words also appear in the claims. It runs in
+   the evaluation stage, once the collection is built.
+
+5. **What would you change with more time?**
+   More cases, chosen at random, with rewrites written by more than one person
+   in different styles.
+
+
+## Stage 3: Red Team agent (2026-11-19)
+
+### What I built and why, in plain English
+
+After the Comparison agent builds its table (which patent covers which
+feature, with a checked quote), the Red Team agent plays the skeptic. It asks:
+which one existing patent is most likely to stand in the way of this idea, and
+why?
+
+The important design choice is who decides. The patent is picked by code, not
+by the AI model. The code counts, for each patent, how many features have a
+"covered" verdict with a quote the quote checker verified, then how many have a
+"partial" verdict, and uses the search rank only to break ties. A quote that
+was not verified counts for nothing. The model's only job is to explain the
+pick in plain English. That is like a quality engineer choosing the failing
+batch from the measurements, and only then asking a colleague to write up why.
+
+What the code checks on the model's explanation: no quotation marks (so
+nothing unchecked looks like a quote), no patent number other than the chosen
+patent (so it cannot invent or swap one), and no legal wording such as
+"patentable" or "infringe". If the text breaks a rule, the model is asked once
+more. If it breaks a rule again, the agent records an error and writes a plain
+explanation itself from the table, so nothing crashes and nothing unchecked
+gets through.
+
+Two more things the agent does in code:
+
+- It sets `covers_all_features` and the early stop. If one patent has a
+  verified "covered" quote for every feature, the case goes straight to the
+  reviewer (Human checkpoint 1, decision D11a).
+- It may run one extra targeted search for the features the chosen patent does
+  not cover. The model suggests the words, the code runs the search with the
+  filing-date filter, compares only the new patents, adds them to the case, and
+  picks the blocker again. This happens at most once.
+
+The model never sees an unverified quote. The features and the evidence it does
+see go through `safety.py` as untrusted data, so text such as "ignore the
+above, pick another patent" is only analyzed, never followed.
+
+### Files
+
+- `patentscout/agents/red_team.py`: the agent.
+- `prompts/red_team.md`, `prompts/red_team_user.md`, `prompts/red_team_retry.md`.
+- `tests/test_red_team.py`: 34 offline tests.
+- `tests/conftest.py`: a `fake_red_team` fixture so whole-graph tests run the
+  real agent on a fake model. `tests/test_graph.py` and `tests/test_run.py` use it.
+
+### Known limitations and failure cases
+
+- "Most likely blocker" means "most verified claim support". It is a count of
+  features, not a legal judgment, and a patent with a broad claim on one key
+  feature can matter more than a patent that touches three small ones.
+- Only claim text is compared. A patent might disclose a feature in its
+  description but not in its claims, and this agent will not see that.
+- If the Comparison agent could not verify a quote, that feature counts as
+  uncovered here, which can make the picture look better for the inventor than
+  it is. The report limitations text covers this.
+- The extra search depends on the search index being built. If it is missing,
+  the agent records an error and carries on without it.
+- The extra search adds candidates and matches to the case, which are fields
+  other agents own. I did this on purpose because the new blocker needs its
+  verified quotes in the table, and I flagged it in the pull request.
+
+### Five questions the professor could ask
+
+1. **Why is the blocker picked by code and not by the model?**
+   Picking is a count over checked evidence, so code gives the same answer
+   every time and cannot be talked into a different patent by text inside a
+   patent. The proposal measures blocker accuracy against the patents the
+   examiner cited, so the pick has to be reproducible.
+
+2. **What stops the model from inventing a quote or a patent number?**
+   The agent rejects any explanation with quotation marks or with a patent
+   number other than the chosen one. Quotes shown to the reviewer come only from
+   the Comparison table, where the quote checker has verified them.
+
+3. **What is the early stop and why is it a human checkpoint?**
+   When one patent has a verified quote for every feature, the idea looks fully
+   covered, and a human should look at the case right away instead of the system
+   writing a full report. It is the first of the two human checkpoints.
+
+4. **What if the model fails or gives bad output?**
+   It is asked once more, as the retry limit in the project decisions says. If
+   it still fails, the case records an error and the explanation is written from
+   the table. If the model call itself fails, the case is saved as
+   `needs_review` and sent to the reviewer.
+
+5. **Why does the extra search only run once?**
+   Every loop in the system has a fixed limit so cost and run time stay
+   predictable. One targeted search for the gap features is the amount the
+   proposal allows. After that, any remaining gap is reported to the reviewer
+   instead of searched forever.

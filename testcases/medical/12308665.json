@@ -1,0 +1,18 @@
+{
+  "case_id": "12308665",
+  "domain": "medical",
+  "owner": "Hamdan",
+  "patent_id": "12308665",
+  "filing_date": "2021-08-04",
+  "title": "Flexible recharger with integrated electronics",
+  "abstract": "A wireless power transfer system in which the driver and control circuitry are located within the electromagnetic field of the power transmission antenna, e.g., a charging coil. The power transfer system may be contained in a flexible housing, which change shape using one or more hinges, be formed of a conformable material and so on. Changes in the relative location of the antenna and the circuitry may cause interference in the circuitry and loading of the antenna, which in turn may impact the electromagnetic field output by the antenna. The wireless power system may include sensors that provide an indication of an amount of deformation of the system. The driver circuitry of this disclosure may receive an indication of the relative location of the circuitry to the antenna and compensate for changes in the output electromagnetic field caused by changes in the relative location.",
+  "plain_english_rewrite": "My invention is a flexible charger that works without wires and can bend while charging the device. The charger is equipped with a coil, sensors, and electric controls located within the magnetic field of the coil. When the charger bends, the sensors identify changes in its shape that may affect the power being transferred. The electric controls then adjust the charging field to make up for these changes.",
+  "examiner_cited_ids_in_collection": [
+    "10940251",
+    "8406893",
+    "9079043",
+    "9805863"
+  ],
+  "examiner_cited_outside_count": 2,
+  "notes": ""
+}
