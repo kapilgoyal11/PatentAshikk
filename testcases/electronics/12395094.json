@@ -1,0 +1,19 @@
+{
+  "case_id": "12395094",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12395094",
+  "filing_date": "2023-04-21",
+  "title": "Multi-ratio switched capacitor converter and method of operation thereof",
+  "abstract": "The present disclosure provides for a multi-ratio switched capacitor power converter. The converter may include one or more power switching networks supporting a plurality of power conversion modes and characterised in that: an input terminal connected to an input power source and an associated input capacitance, an output terminal connected to a load and an associated output capacitance to obtain a desired output voltage or output load current regulation; and a switching network with one or more arrangements of switches. The one or more arrangements can be of at least twelve, ten or nine switches to provide for a multi ratio, multi mode power conversion system that addresses the problems faced by existing power converters.",
+  "plain_english_rewrite": "Switched-capacitor converters are compact and efficient, but most are built around a single fixed conversion ratio. When the input voltage or the load moves away from that design point, efficiency drops and regulation suffers. I designed a switched-capacitor converter that can change its ratio. The input connects to the source and its input capacitance, the output connects to the load and its output capacitance, and between them sits a switching network built from one or more arrangements of switches. We've laid it out in versions with twelve, ten, or nine switches. Driving those switches in different patterns gives several conversion ratios and operating modes from one piece of hardware. The converter can pick the mode that best suits the conditions at the time, to hit the target output voltage or regulate the load current, instead of being stuck with one ratio.",
+  "examiner_cited_ids_in_collection": [
+    "11290027",
+    "11532987",
+    "11621638",
+    "11742756",
+    "11777396"
+  ],
+  "examiner_cited_outside_count": 2,
+  "notes": ""
+}

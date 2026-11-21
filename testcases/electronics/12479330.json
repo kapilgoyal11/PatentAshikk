@@ -1,0 +1,21 @@
+{
+  "case_id": "12479330",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12479330",
+  "filing_date": "2022-12-01",
+  "title": "Flexible vehicle charging",
+  "abstract": "An apparatus and method for charging an electrified vehicle through a charge port selectively configures a plurality of battery packs including battery packs having a voltage N with a plurality of controllable switches into one of several charging configurations which may include presenting the charge port with voltage N, 2N or 3N.",
+  "plain_english_rewrite": "Chargers don't all run at the same voltage. Some public stations are 400 V class, newer ones are 800 V class, and the car doesn't get to choose which one it pulls up to. Rather than building the vehicle around one voltage and adding a DC-DC converter for everything else, I made the battery itself reconfigurable. The pack is several modules, each at voltage N, connected through a network of controllable switches. When the car plugs in, we set the switches to match the charger. All modules in parallel present N at the charge port, two strings in series present 2N, and three in series present 3N. The car fits itself to whatever charger it finds and charges at that charger's native voltage, with no bulky conversion stage in the middle.",
+  "examiner_cited_ids_in_collection": [
+    "10675991",
+    "10897145",
+    "11108251",
+    "11135894",
+    "11336101",
+    "11362524",
+    "9496735"
+  ],
+  "examiner_cited_outside_count": 1,
+  "notes": ""
+}
