@@ -1,0 +1,17 @@
+{
+  "case_id": "11925812",
+  "domain": "medical",
+  "owner": "Hamdan",
+  "patent_id": "11925812",
+  "filing_date": "2022-02-08",
+  "title": "Devices, systems, and methods for cardiac resynchronization therapy",
+  "abstract": "The present technology generally includes devices, systems, and methods for providing electrical stimulation to the left ventricle of a human heart in a patient suffering from Left Bundle Branch Block (LBBB). In particular, the present technology includes an implantable receiver-stimulator and an implantable controller-transmitter for leadless electrical stimulation of the heart. The receiver-stimulator can include one or more sensors capable of detecting the electrical conduction of the heart and the receiver-stimulator can be configured to pace the stimulation of the left ventricle based off the sensed electrical conduction to achieve synchronization of the left and right ventricles.",
+  "plain_english_rewrite": "My invention is a device for stimulation of the heart, allowing the left and right ventricles of the heart to beat at the same time in patients with Left Bundle Branch Block. The device contains a receiver that has been implanted into the body and delivers electrical impulses, a controller for sending signals, and sensors for monitoring activity in the heart. The role of the sensors is to detect the electric signals emitted by the heart and determine when stimulation is needed. The controller then sends energy wirelessly to the receiver, which stimulates the left ventricle without the need for pacing wires.",
+  "examiner_cited_ids_in_collection": [
+    "7558631",
+    "7610092",
+    "8315701"
+  ],
+  "examiner_cited_outside_count": 1,
+  "notes": ""
+}

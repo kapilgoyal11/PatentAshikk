@@ -186,3 +186,38 @@ Things to know when reading the results:
   protection sits; I added to 12059569 what the external charger does with
   the error. 11938327 is unchanged. No results existed yet, so nothing was
   tuned to a score.
+
+## Stage 2: Medical test cases, second batch (2026-11-20)
+
+I chose the remaining 7 of my 10 medical cases. As before, I read only each
+abstract and wrote every rewrite myself; Claude created the case files with
+`scripts/new_testcase.py` and inserted my text unchanged.
+
+How I chose: from the 27 remaining candidates I left out the one with an
+examiner-cited patent filed after it, the earlier family member of my case
+12059569 (it sits in that case's answer key), and at most one of each
+same-title pair. Then I balanced device types, so the set is not only
+chargers, and kept the most-cited patent available (11770016, 10 cited).
+None of the 10 cases shares an examiner-cited patent with another, or with
+any teammate's case.
+
+| Case | Topic | Examiner-cited in collection |
+|---|---|---|
+| 11770016 | Estimating an implant's casing temperature to limit tissue heating while charging | 10 (8 outside) |
+| 12070610 | Surgical method placing a neurostimulator with three leads under the skin for pain | 5 |
+| 12308665 | Bendable wireless charger that corrects its output when bent | 4 |
+| 11938331 | Power and data sent through the skin in alternating time slots | 4 |
+| 11992688 | Device inside the heart that makes electricity from the heartbeat | 3 |
+| 11925812 | Leadless left-ventricle pacing timed by sensed heart signals (LBBB) | 3 |
+| 11590351 | Spinal cord stimulator with programmable electrodes and a phone app | 3 |
+
+All 10 medical cases together have 50 examiner-cited patents in the
+collection. Device types covered: wearable, implant power and positioning,
+error signalling, charging heat safety, charger hardware, power and data
+links, two stimulators and two heart devices.
+
+My first drafts of these 7 used patent wording ("comprises", "a plurality
+of") and three shared over 40 percent of their distinctive words with the
+abstract. I rewrote all 7 in everyday words before committing. The final
+rewrites share 20 to 36 percent of their distinctive words with the
+abstracts. The claims-based overlap check still runs in the evaluation.

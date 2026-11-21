@@ -1,0 +1,18 @@
+{
+  "case_id": "11938331",
+  "domain": "medical",
+  "owner": "Hamdan",
+  "patent_id": "11938331",
+  "filing_date": "2020-01-10",
+  "title": "Interleaving power and data in a transcutaneous communication link",
+  "abstract": "The present invention is related to an implantable medical device. The medical device comprises an implantable component having a receiver unit; an external charging module having a power transmitter unit; and a data module having a data transmitter unit. The units are configured to establish a transcutaneous communication link over which data and power is transmitted on a single frequency channel via a time interleaving scheme comprising successive frames each divided into at least two time slots, and wherein one or more of the time slots in each frame is allocated to the data transmitter unit, and wherein one or more of the time slots in each frame is allocated to the power transmitter unit, and wherein data and power are transmitted by the transmitter units during their allotted time slots.",
+  "plain_english_rewrite": "My invention is a wireless technology that transmits energy and data through the skin to a medical device implanted inside the body. The technology has a receiver that takes the signals inside the body and two external transmitters for sending energy and data separately. The technology divides the signals into time slots ensuring that energy and data can be sent through the same channel, but not at the same time.",
+  "examiner_cited_ids_in_collection": [
+    "10556116",
+    "6308101",
+    "6591139",
+    "9889307"
+  ],
+  "examiner_cited_outside_count": 1,
+  "notes": ""
+}
