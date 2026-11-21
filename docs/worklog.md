@@ -15,7 +15,7 @@ One dated line per pull request, under your own name. Append only.
 ## Albarrak
 
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
-- 2026-11-20: Test cases (Stage 2, first batch per D13): 3 electronics cases (12434596, 12512692, 12500435) created with new_testcase.py; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
+- 2026-11-20: Test cases (Stage 2, first batch per D13): 3 electronics cases (12479330, 12422494, 12395094) created with new_testcase.py, replacing my first three picks after Kapil's review; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
 
 ## Ishaan
 
