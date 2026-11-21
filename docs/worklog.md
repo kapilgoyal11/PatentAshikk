@@ -19,6 +19,7 @@ One dated line per pull request, under your own name. Append only.
 ## Ishaan
 
 - 2026-11-17: Feature Parser (Stage 1): real agent replacing the stub; model call through llm.py with three prompt files; invention text fenced by safety.py; D9 limits and vague-input early stop enforced in code; invalid output retried once then recorded (D10); try script for three real-model examples; 20 offline tests.
+- 2026-11-20: Test cases (Stage 2, first batch, D13): 2 chemistry cases, 12347881 and 12322836, from candidate rows 101-200; rewrites written by me from the abstracts only; validate_testcases passes.
 
 ## Karan
 
@@ -32,3 +33,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-17: Quote checker and Comparison agent (Stage 1): D12 quote matching; one model call per top candidate with every quote verified in code, one re-ask, unverified quotes dropped as not_verified; invalid-output retry; D11b early stop; markdown table renderer; untrusted text through safety.py; 31 offline tests.
 
 - 2026-11-20: Test cases (Stage 2, first batch per D13): 3 medical cases (12143776, 11938327, 12059569) created with new_testcase.py; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
+
+- 2026-11-20: Test cases (Stage 2): revised my own rewrites for 12143776 and 12059569 before any evaluation run, adding detail from the abstracts; 11938327 unchanged; validate_testcases.py passes.
+
+- 2026-11-20: Test cases (Stage 2, second batch): 7 more medical cases (11770016, 12070610, 12308665, 11938331, 11992688, 11925812, 11590351) created with new_testcase.py; plain-English rewrites written by me from the abstracts only; all 10 medical cases done; validate_testcases.py passes.

@@ -1,0 +1,24 @@
+{
+  "case_id": "11770016",
+  "domain": "medical",
+  "owner": "Hamdan",
+  "patent_id": "11770016",
+  "filing_date": "2021-04-02",
+  "title": "Medical device temperature estimation",
+  "abstract": "Devices, systems, and techniques for monitoring the temperature of a device used to charge a rechargeable power source are disclosed. Implantable medical devices may include a rechargeable power source that can be transcutaneously charged. The temperature of an external charging device and/or an implantable medical device may be monitored to control the temperature exposure to patient tissue during a charging session used to recharge the rechargeable power source. In one example, a temperature sensor may sense a temperature of an internal portion of a device, wherein the housing of the device is not directly thermally coupled to the temperature sensor. A temperature for the housing of the device may then be estimated based on the sensed temperature provided by the non-thermally coupled temperature sensor. A processor may then control charging of the rechargeable power source based on the determined temperature for the housing.",
+  "plain_english_rewrite": "My invention is a medical charging apparatus that avoids the overheating of patients' tissues when recharging. It consists of a temperature sensing device, a processor and a rechargeable battery. The temperature sensing device measures the temperature of the inside of the device and passes it to the processor, which estimates the heat condition of the outer casing of the device. Depending on this estimation, the device alters the charging process so that the tissue is not heated excessively.",
+  "examiner_cited_ids_in_collection": [
+    "10258804",
+    "10554069",
+    "10971943",
+    "11394226",
+    "8335569",
+    "8554322",
+    "9225190",
+    "9227076",
+    "9653935",
+    "9929584"
+  ],
+  "examiner_cited_outside_count": 8,
+  "notes": ""
+}

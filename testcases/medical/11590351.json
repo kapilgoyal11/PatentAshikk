@@ -1,0 +1,17 @@
+{
+  "case_id": "11590351",
+  "domain": "medical",
+  "owner": "Hamdan",
+  "patent_id": "11590351",
+  "filing_date": "2019-04-22",
+  "title": "Spinal cord stimulator system",
+  "abstract": "Spinal cord stimulation (SCS) system having a recharging system with self alignment, a system for mapping current fields using a completely wireless system, multiple independent electrode stimulation outsource, and control through software on a Smartphone/mobile device and tablet hardware during trial and permanent implants. SCS system can include multiple electrodes, multiple, independently programmable, stimulation channels within an implantable pulse generator (IPG) providing concurrent, but unique stimulation fields. SCS system can include a replenishable power source, rechargeable using transcutaneous power transmissions between antenna coil pairs. An external charger unit, having its own rechargeable battery, can charge the IPG replenishable power source. A real-time clock can provide an auto-run schedule for daily stimulation. A bi-directional telemetry link informs the patient or clinician the status of the system, including the state of charge of the IPG battery. Other processing circuitry in current IPG allows electrode impedance measurements to be made.",
+  "plain_english_rewrite": "My invention is a device that stimulates the spinal cord and relieves pain through the use of impulses. It consists of a pulse generator and a number of electrodes as well as a rechargeable battery and a mobile application for phones. The electrodes can be programmed separately to provide different types of stimulation at the same time. The battery can also be charged wirelessly via skin and the application for the cell phone allows making changes in the settings.",
+  "examiner_cited_ids_in_collection": [
+    "10016602",
+    "10265526",
+    "7177690"
+  ],
+  "examiner_cited_outside_count": 1,
+  "notes": ""
+}
