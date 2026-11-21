@@ -179,5 +179,10 @@ Things to know when reading the results:
   hearing-aid patents outside the battery classes). Recall counts only the
   7 inside, as the proposal defines it.
 - The word-overlap check against the claims has not run yet; it needs the
-  built collection. My rewrites share 26 to 35 percent of their distinctive
+  built collection. My rewrites share 26 to 31 percent of their distinctive
   words with the abstracts. If the claims check flags one, I rewrite it.
+- Revision before any evaluation run (2026-11-20): I rewrote 12143776 to
+  add where it is worn, that the user can detach the battery, and where the
+  protection sits; I added to 12059569 what the external charger does with
+  the error. 11938327 is unchanged. No results existed yet, so nothing was
+  tuned to a score.
