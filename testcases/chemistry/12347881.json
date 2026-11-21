@@ -6,7 +6,7 @@
   "filing_date": "2022-10-24",
   "title": "Battery-module protection structure",
   "abstract": "A battery-module protection structure is configured to protect a battery module accommodated within a vehicle frame of a vehicle from an external impact. The battery-module protection structure includes a rail disposed within the vehicle frame, a pedestal securing the battery module and secured to the rail by using a securing member, and the vehicle frame serving as a housing of the battery module. The pedestal is configured such that, in a case where the vehicle receives the external impact and the securing member breaks, the pedestal moves in an inner direction of the vehicle along the rail while securing the battery module.",
-  "plain_english_rewrite": "It is a battery protection device. It essentially protects the device from external impact. It has rail protection as well that serves as a secondary form of protection in case the securing member was to break",
+  "plain_english_rewrite": "Crash-protection mounting for vehicle battery modules\n\nThis patent covers a way to keep a vehicle's battery from being crushed in a collision. The battery module sits inside the vehicle frame, which also serves as its housing. It's mounted on a pedestal bolted to a rail running along the inside of the frame. In a crash, if the bolts break, the pedestal doesn't fall loose. It slides along the rail toward the vehicle's interior and carries the battery with it. The idea is to move the battery away from the impact zone instead of letting it be crushed or punctured.",
   "examiner_cited_ids_in_collection": [
     "10266045",
     "10272949",
