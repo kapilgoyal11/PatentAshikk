@@ -1,0 +1,17 @@
+{
+  "case_id": "12327849",
+  "domain": "chemistry",
+  "owner": "Ishaan",
+  "patent_id": "12327849",
+  "filing_date": "2023-07-14",
+  "title": "Battery cooling device",
+  "abstract": "A battery cooling device, including a plurality of coolers to cool a battery using insulating oil, includes: a communication pipe to connect the plurality of coolers to each other, the communication pipe allowing the insulating oil to flow therethrough; a water level sensor provided in a vertical portion of the communication pipe, the vertical portion extending in a vertical direction, and detects a water level in the vertical portion; a shutdown valve provided in the communication pipe; and a control device configured to control the shutdown valve. Further, the control device closes the shutdown valve when the water level sensor detects a water level rise equal to or greater than a predetermined value.",
+  "plain_english_rewrite": "Oil-immersion battery cooling with a leak safeguard\n\nThis patent covers a battery cooling system that uses insulating oil. Several coolers, each cooling a battery, are linked by a shared pipe so oil can flow between them. A water level sensor sits in a vertical section of that pipe. If it detects the water level rising past a set threshold, a control unit closes a shutdown valve in the pipe. The point is presumably to catch water getting into the oil circuit, which could cause shorts, and to stop it spreading between coolers.",
+  "examiner_cited_ids_in_collection": [
+    "11688902",
+    "8703318",
+    "9570729"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}

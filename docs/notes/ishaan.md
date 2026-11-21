@@ -153,3 +153,17 @@ The plain-English rewrites are my own, written from the abstract only and
 pasted into the case files unchanged (proposal 5.2 fairness rule). The
 word-overlap check against the claims runs later, when the collection is
 available; if it flags a rewrite, I rewrite it.
+
+### Second batch (2026-11-21)
+
+| Case | Title | Examiner-cited in collection | Why this one |
+|---|---|---|---|
+| 12327849 | Battery cooling device | 3, all filed before the cutoff | Oil-cooling system with a water sensor and shutdown valve; a concrete setup with clear parts |
+| 12355112 | Reserve battery with fast voltage rise time | 3, all filed before the cutoff | Electrochemistry: a battery that stays inactive until an impact releases the electrolyte |
+| 12327850 | Battery module and battery pack including the same | 5, all filed before the cutoff | Thermal management with a heat-conducting resin layer; different from the oil cooler |
+
+Chosen the same way as the first batch (Claude shortlisted and picked at my
+request, using D4, D5, no overlap with Karan, abstracts and counts only).
+Row 140 was skipped because its abstract is nearly identical to 12322836.
+All 5 of my chemistry cases are now done. Rewrites are my own, from the
+abstracts only, pasted in unchanged.

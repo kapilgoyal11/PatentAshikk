@@ -1,0 +1,19 @@
+{
+  "case_id": "12327850",
+  "domain": "chemistry",
+  "owner": "Ishaan",
+  "patent_id": "12327850",
+  "filing_date": "2021-01-11",
+  "title": "Battery module and battery pack including the same",
+  "abstract": "A battery module according to an embodiment of the present disclosure includes: a battery cell stack in which a plurality of battery cells are stacked; a module frame for housing the battery cell stack; and a first thermal conductive resin layer located between the battery cell stack and the bottom portion of the module frame, wherein the bottom portion includes a first region, a second region and a third region, the third region is located between the first region and the second region, which are separated from each other, a first thermal conductive resin layer is formed on the first region and the second region, and at least one through hole is formed in the third region.",
+  "plain_english_rewrite": "Battery module with a patterned thermal resin layer\n\nThis is a battery module: a stack of cells sits in a frame, with thermal conductive resin between the stack and the frame's bottom to carry heat out. The bottom has three regions. Two separated regions carry the resin, and the region between them has at least one through hole instead. The abstract doesn't say why, but this likely helps with resin application, air or gas escape, or inspection, while the resin still handles heat transfer.",
+  "examiner_cited_ids_in_collection": [
+    "11476512",
+    "11594776",
+    "11652248",
+    "12230819",
+    "9236585"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}
