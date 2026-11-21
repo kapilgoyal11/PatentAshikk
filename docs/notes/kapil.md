@@ -232,3 +232,150 @@ offline instead of in a demo.
    the 60-run evaluation cost. I compare that with output quality from the
    saved runs, record the choice in `docs/model_choice.md`, and set the D16
    cap from the projection. Stage 3's harness stops a run at that cap.
+
+## Stage 3: Evaluation harness and single-model baseline (2026-11-21)
+
+### What I built and why, in plain English
+
+The proposal's central claim is a comparison: is PatentScout better than plain
+keyword search (is AI needed at all?) and better than one AI model doing
+everything (are several agents needed?). Stage 3 is the machinery that makes
+that comparison fair and checkable.
+
+**The single-model baseline** (`baselines/single_model.py`) gives one model
+the same tools PatentScout's agents use and asks it to do the whole job. The
+model replies in JSON, one action at a time:
+- `search` uses the same combined search, with the same date filter;
+- `read_claims` reads a patent's claims, the same collection access the
+  Comparison agent has (without it, the model could not quote anything);
+- `check_quote` uses the same quote checker;
+- `final` gives its features, top 20, quotes, likely blocker and report.
+
+The loop is capped at 10 steps (config), and the last step must be the final
+answer. Code, not the model, runs every tool. Afterwards, code throws out any
+patent number that isn't in the collection or was filed after the cutoff, and
+records each one as an error. So "the model invented a patent" is counted,
+not silently passed through.
+
+**The runner** (`eval/runner.py`) runs every test case twice, once on the
+patent's own claims and once on the plain-English rewrite, on all three
+systems. The cutoff is always the test patent's filing date, so the test
+patent itself can never be found. That's tested end to end.
+- **Saving and reuse:** every run is saved the moment it finishes, so a crash
+  or the budget cap loses nothing. Rerunning the same run id reuses finished
+  runs and retries failed ones.
+- **Budget stop (D16):** the cap is checked before each new run. With no cap
+  set, nothing runs at all.
+- **Run record:** each run id records the git commit and the full config
+  (minus the API key), so any number in the report can be traced to exactly
+  the code and settings that produced it.
+
+**The measures** (`eval/measures.py`) are each a plain function of a saved
+run, matching the proposal's table one for one:
+- recall in the top 20, plus the count of cited patents outside the
+  collection;
+- hit rate;
+- quote accuracy, re-checked here rather than trusting the agent's own flag;
+- blocker accuracy;
+- citation accuracy, through Karan's checker;
+- time and cost per run.
+
+Two decisions you approved shape the numbers:
+1. PatentScout's recall counts Search's ranks 1–20 only. Patents the Red
+   Team's extra search adds are reported in a separate column.
+2. A run that names no blocker counts as a miss.
+
+Where a measure doesn't apply, it says "n/a" instead of a number. Keyword
+search has no quotes, blocker or report. The Report Writer is still a stub,
+so citation accuracy for PatentScout waits. It turns on by itself when
+Siddharth's real agent replaces the stub, with no harness change.
+
+**The human-judged measures** (`eval/sheets.py`):
+- **Feature-match accuracy:** a seeded sample of 15 matches per domain.
+- **Valid misses:** up to 5 found-but-not-cited patents per case.
+
+Both are exported as CSV sheets, one per case owner (the four sheets Stage 4
+expects), and read back into the report once they're labelled. Siddharth's
+usefulness ratings are read from `results/usefulness_ratings.csv`. The sheets
+quote patent text, so they live in DATA_DIR, outside git.
+
+**The two honesty checks:**
+- The memorization check (proposal 5.5) asks the model, with no tools, to
+  name prior art from memory, and counts how often it names a real cited
+  patent.
+- The overlap check runs every rewrite against its patent's full claims.
+
+**The report** (`eval/report.py`) writes `results/<run id>/`:
+- per-case and per-domain CSVs;
+- `summary.md`, with every section the proposal asks for, plus a list of
+  every failed, skipped or incomplete run.
+
+### Known limitations and failure cases
+
+- **Never run against the real model here.** Everything is tested offline
+  with fake models and fixtures. The first real run on your machine is its
+  first true test: start with `--cases` on 2–3 cases.
+- **Single-model cost grows each step.** `llm.py` takes one message, so the
+  whole transcript is resent every step. The 10-step cap bounds it. The cost
+  test should include this baseline before you set D16.
+- **The budget check is between runs.** One run can overshoot the cap; the
+  cap stops the next one. A run that crashes records cost 0 even if it made
+  model calls first.
+- **Citation accuracy depends on a docstring.** It detects the stub through
+  the word "STUB" in `report_writer.py`'s docstring. Siddharth's real version
+  must not contain that word in its first docstring (it naturally won't).
+- **The ratings file format is my proposal:** `case_id, rater, rater_type,
+  rating, comments`. Siddharth should use it or tell me his.
+- **The memorization check can't see cited patents outside the collection**,
+  because we only know those by count, not number.
+- **Examiner citations are an incomplete answer key.** A "miss" may be a good
+  patent the examiner didn't cite, which is exactly what the valid-misses
+  sheet measures.
+- **No sampling control.** Model output varies between fresh run ids. Reuse
+  keeps one run id stable, but a new run id will give slightly different
+  numbers.
+- **A shared retriever is swapped in during PatentScout runs.** To avoid
+  reloading the index 60 times, the harness temporarily gives the Search and
+  Red Team agents the already-loaded retriever, and restores them after each
+  run.
+- **Hamdan's `load_patents` fails on an empty list.** The harness guards
+  against it; his own agent already does.
+
+### Five questions the professor could ask, with answers
+
+1. **How do you know the multi-agent design is worth it, rather than one
+   good prompt?** That's exactly what the single-model baseline tests. Same
+   collection, same search tool, same date cutoff, same quote checker, scored
+   by the same code. The only difference is one model doing everything versus
+   specialized agents with checks between them. If PatentScout doesn't beat
+   it, the report says so. The summary shows every system side by side, per
+   case and per domain.
+
+2. **How do you stop the answer leaking into the search?** Three layers.
+   - The cutoff is the test patent's own filing date, applied in code before
+     ranking. Search can never return the test patent or anything filed
+     later, and the end-to-end test checks it.
+   - Rewrites are written from the abstract only, and the overlap check flags
+     any that copy claim wording.
+   - A model may still *remember* patents, so the memorization check asks it
+     with no tools and reports how often it names a cited one.
+
+3. **Why report both a mean recall and a pooled recall?** Mean recall gives
+   every case equal weight. Pooled recall counts every cited patent equally,
+   so a case with 60 cited patents dominates it. Showing both makes it
+   obvious when one unusual case drives the average. I also count patents
+   found only by the Red Team's extra search separately, so "top 20" means
+   Search's top 20 for every system.
+
+4. **What stops the harness from making up a number when a measure doesn't
+   fit?** Every measure returns "none" when it doesn't apply, and the report
+   writes "n/a". Keyword search has no quotes or blocker, so those are n/a
+   for it. An agent that's still a stub isn't scored. A hand-checked measure
+   with no labels yet says "not labelled yet". Nothing is estimated or filled
+   in.
+
+5. **How do you keep costs and results under control?** A budget cap from
+   the cost test is checked before every run. Without one, nothing runs. Every
+   run is saved, so rerunning resumes rather than repaying. Each run id
+   records the git commit and config, so a number in the report can be traced
+   to the exact code and settings behind it.

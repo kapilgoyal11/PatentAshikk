@@ -12,6 +12,8 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-19: Search (Stage 2): BM25 + FAISS index build, keyword/meaning-based/combined retrieval with the date filter in code, Search agent with coverage self-check and at most two query rewrites, keyword baseline with no model, cost test script that writes docs/model_choice.md; 75 offline tests.
 
+- 2026-11-21: Evaluation harness (Stage 3): single-model baseline with a capped JSON tool loop; runner for every case x both phrasings x three systems with saved, reusable runs, run id, config and git commit, and the D16 budget stop; every section 5.2 measure in code with n/a where it does not apply; per-case and per-domain results; hand-check sheets and ratings read-back; memorization check; rewrite overlap check against claims; 58 new offline tests.
+
 ## Albarrak
 
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
