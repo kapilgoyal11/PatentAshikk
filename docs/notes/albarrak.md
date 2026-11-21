@@ -173,3 +173,28 @@ Things my teammates should know when picking test cases:
    download date; the manifest stores each file's SHA-256, so they can check
    they have the same bytes; and the build is deterministic (a test builds
    twice and compares the outputs byte for byte).
+
+## Stage 2: Test cases, first batch (2026-11-20)
+
+### Which patents I chose and why
+
+The first batch is 3 electronics cases (decision D13):
+
+| patent_id | Title | Examiner-cited in collection | Cited outside |
+|---|---|---|---|
+| 12434596 | Method for charging traction battery and battery management system | 61 | 1 |
+| 12512692 | Supercapacitor control circuit and method for intelligently identifying starting mode of vehicle | 57 | 9 |
+| 12500435 | Battery control apparatus and battery control method | 30 | 4 |
+
+I took the top 3 rows of `testcases/candidates/electronics.csv` after two
+filters. First, every examiner-cited patent in the collection was filed
+before the test patent (the `examiner_cited_in_collection_filed_on_or_after_filing_date`
+column is 0), because search filters on filing date and can never return a
+cited patent filed later. Second, no teammate had already picked the patent.
+I then sorted by how many examiner-cited patents are in the collection, high
+to low. More cited patents gives recall in the top 20 more answers to find,
+so one lucky or unlucky hit moves the score less.
+
+12434596 and 12500435 are also in the chemistry candidate list, so the
+chemistry owners should not pick them. I wrote each rewrite myself from the
+abstract only, without reading the claims.
