@@ -173,3 +173,40 @@ Things my teammates should know when picking test cases:
    download date; the manifest stores each file's SHA-256, so they can check
    they have the same bytes; and the build is deterministic (a test builds
    twice and compares the outputs byte for byte).
+
+## Stage 2: Test cases, first batch (2026-11-21)
+
+### Which patents I chose and why
+
+The first batch is 3 electronics cases (decision D13):
+
+| patent_id | Title | Examiner-cited in collection | Cited outside |
+|---|---|---|---|
+| 12479330 | Flexible vehicle charging | 7 | 1 |
+| 12422494 | Method for controlling battery power interface converter with ultra-wideband EIS measurement function | 5 | 1 |
+| 12395094 | Multi-ratio switched capacitor converter and method of operation thereof | 5 | 2 |
+
+How I chose them, from `testcases/candidates/electronics.csv`:
+
+1. Every examiner-cited patent in the collection was filed before the test
+   patent (the `examiner_cited_in_collection_filed_on_or_after_filing_date`
+   column is 0). Search filters on filing date, so it could never return a
+   cited patent filed later.
+2. The patent is in electronics only (`other_domains` empty), so it cannot
+   also become a chemistry case, and no teammate had picked it.
+3. 4 to 10 examiner-cited patents in the collection. Recall in the top 20 can
+   never be above 20 divided by that count, so a case with many cited patents
+   has a lower ceiling. A case with only 3 can score only 0, 33, 67 or 100%.
+4. At most 3 cited patents outside the collection, so the answer key is
+   close to the examiner's full list.
+5. Clearly about battery electronics, and one from each of three areas:
+   charging control (12479330), battery measurement and monitoring
+   (12422494), and power-conversion hardware (12395094).
+
+My first picks were the top 3 rows by examiner-cited count (12434596,
+12512692, 12500435). Kapil pointed out in review that with 61, 57 and 30
+cited patents their recall could never pass 33%, 35% and 67%, two of them shared 5
+cited patents, and two were also in the chemistry list. I replaced all three.
+
+I wrote each rewrite myself from the abstract only, without reading the
+claims.

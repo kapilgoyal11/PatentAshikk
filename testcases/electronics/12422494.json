@@ -1,0 +1,19 @@
+{
+  "case_id": "12422494",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12422494",
+  "filing_date": "2024-01-25",
+  "title": "Method for controlling battery power interface converter with ultra-wideband EIS measurement function",
+  "abstract": "The present disclosure is a method for controlling a battery power interface converter with an ultra-wideband EIS measurement function. According to the present disclosure, a discrete pulse control method based on discrete pulse modulation is adopted, which, by generating two discrete duty ratio signals and according to a relationship between a battery charging current and a reference current, selects an appropriate duty ratio signal from the two discrete duty ratio signals to generate a control pulse signal to act on the battery power interface converter. The method of the present disclosure achieves accurate tracking of the output current of the power interface converter to DC charging or ultra-wideband hybrid reference current. A battery charging control system can achieve a normal constant-current charging function while operating in a constant-current charging mode and the ultra-wideband EIS of a battery accurate measurement function in an EIS measurement mode.",
+  "plain_english_rewrite": "Electrochemical impedance spectroscopy tells you a lot about a battery's internal state, but it normally needs a separate lab instrument. I wanted the charging converter to do it as a side job. The difficulty is getting the converter's output current to follow a reference that can be steady DC or a mix of DC with excitation signals over a very wide frequency range. My control scheme uses discrete pulse modulation. The controller keeps two fixed duty-ratio signals ready, and each cycle it compares the actual charging current with the reference and picks whichever duty ratio pushes the current the right way. That choice becomes the gate pulse for the converter. Because the decision is made pulse by pulse, the current tracks the reference closely even at high frequencies. The same hardware runs in two modes: normal constant-current charging, and an EIS mode where it injects the wideband current and measures the battery's impedance accurately.",
+  "examiner_cited_ids_in_collection": [
+    "10361455",
+    "11275121",
+    "11609274",
+    "11719755",
+    "12176497"
+  ],
+  "examiner_cited_outside_count": 1,
+  "notes": ""
+}
