@@ -443,6 +443,16 @@ def test_reads_claims_from_collection_parquet(tmp_path: Path, collection: list) 
     assert find(result, "FIX0003", "F2").quote_verified
 
 
+def test_load_patents_with_no_ids_returns_empty(
+    tmp_path: Path, collection: list
+) -> None:
+    """An empty id list returns an empty dict instead of a pyarrow error."""
+    table = pa.Table.from_pylist([p.model_dump() for p in collection])
+    pq.write_table(table, tmp_path / "collection.parquet")
+
+    assert comparison.load_patents(Config(data_dir=tmp_path), []) == {}
+
+
 def test_missing_collection_file_raises_clear_error(tmp_path: Path) -> None:
     """No collection file is a loud failure; the graph guard sends it to review."""
     config = Config(fake_llm=True, data_dir=tmp_path)
