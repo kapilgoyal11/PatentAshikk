@@ -12,6 +12,8 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-19: Search (Stage 2): BM25 + FAISS index build, keyword/meaning-based/combined retrieval with the date filter in code, Search agent with coverage self-check and at most two query rewrites, keyword baseline with no model, cost test script that writes docs/model_choice.md; 75 offline tests.
 
+- 2026-11-21: Evaluation harness (Stage 3): single-model baseline with a capped JSON tool loop; runner for every case x both phrasings x three systems with saved, reusable runs, run id, config and git commit, and the D16 budget stop; every section 5.2 measure in code with n/a where it does not apply; per-case and per-domain results; hand-check sheets and ratings read-back; memorization check; rewrite overlap check against claims; 58 new offline tests.
+
 ## Albarrak
 
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
@@ -27,6 +29,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-17: Citation checker (Stage 1): per-statement checks (has a citation, patent exists, every quote verified by the quote checker) and the citation accuracy number; 10 offline tests.
 - 2026-11-19: Test cases (Stage 2): two chemistry cases, 12506142 and 12463249, picked from the first 100 candidate rows; plain-English rewrites written from the abstract only.
 - 2026-11-19: Red Team agent (Stage 3): blocker chosen in code from verified quotes, model only explains; reasoning checked for quotes, other patent numbers and legal wording with one retry; covers_all_features and early stop (D11a); one bounded extra search; 34 offline tests.
+- 2026-11-20: Safety and challenge cases (Stage 4): signal scan and legal-opinion check in safety.py, 4 challenge cases (2 vague, 2 injection) with a planted patent, run_challenge_cases.py with code checks, security review doc; 35 offline tests. Not yet run on the real model.
 
 ## Hamdan
 
@@ -37,3 +40,5 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-20: Test cases (Stage 2): revised my own rewrites for 12143776 and 12059569 before any evaluation run, adding detail from the abstracts; 11938327 unchanged; validate_testcases.py passes.
 
 - 2026-11-20: Test cases (Stage 2, second batch): 7 more medical cases (11770016, 12070610, 12308665, 11938331, 11992688, 11925812, 11590351) created with new_testcase.py; plain-English rewrites written by me from the abstracts only; all 10 medical cases done; validate_testcases.py passes.
+
+- 2026-11-21: Fix (reported by Kapil): load_patents in comparison.py returns {} for an empty id list instead of crashing with a pyarrow ArrowTypeError; 1 new offline test.

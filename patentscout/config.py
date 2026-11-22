@@ -91,6 +91,12 @@ class Config:
     # Budget cap per evaluation run (D16); 0 means not yet set
     budget_cap_usd: float = 0.0
 
+    # Evaluation (proposal section 5.2)
+    single_model_max_steps: int = 10
+    eval_feature_sample_per_domain: int = 15
+    eval_misses_per_case: int = 5
+    eval_sample_seed: int = 20261121
+
     def price_for(self, model: str) -> dict[str, float] | None:
         """Return the input/output prices for a model, or None if unknown."""
         entry = self.model_prices.get(model)
@@ -130,4 +136,8 @@ def load_config(env_file: str | os.PathLike[str] | None = ".env") -> Config:
         quote_fail_threshold=_env_float("PATENTSCOUT_QUOTE_FAIL_THRESHOLD", 0.5),
         overlap_threshold=_env_float("PATENTSCOUT_OVERLAP_THRESHOLD", 0.4),
         budget_cap_usd=_env_float("PATENTSCOUT_BUDGET_CAP_USD", 0.0),
+        single_model_max_steps=_env_int("PATENTSCOUT_SINGLE_MODEL_MAX_STEPS", 10),
+        eval_feature_sample_per_domain=_env_int("PATENTSCOUT_EVAL_FEATURE_SAMPLE_PER_DOMAIN", 15),
+        eval_misses_per_case=_env_int("PATENTSCOUT_EVAL_MISSES_PER_CASE", 5),
+        eval_sample_seed=_env_int("PATENTSCOUT_EVAL_SAMPLE_SEED", 20261121),
     )

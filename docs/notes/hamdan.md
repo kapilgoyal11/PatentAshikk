@@ -111,6 +111,9 @@ Tests pass a fake model and the fixture patents instead, through the optional
   one row per `PatentRecord`, with field names as in `state.py`. That is what
   Albarrak's pipeline stage specifies. If the file is missing, the agent
   raises a clear error and the graph sends the case to review.
+  `load_patents` returns an empty dict for an empty id list; before the
+  2026-11-21 fix, pyarrow crashed on an empty `in` filter. Kapil found it
+  while building the evaluation harness.
 - **Kapil's older end-to-end tests assumed a stub.** `tests/test_graph.py`
   and `tests/test_run.py` run the whole graph with no fake model and no
   collection. With a real Comparison agent, those runs now stop at

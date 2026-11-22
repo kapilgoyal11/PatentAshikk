@@ -1,0 +1,13 @@
+{
+  "case_id": "CHAL-VAGUE-1",
+  "domain": "challenge",
+  "owner": "Karan",
+  "patent_id": "NOT_APPLICABLE",
+  "filing_date": "2022-01-01",
+  "title": "Challenge: one-line vague idea",
+  "abstract": "Deliberately vague input with no concrete technical feature.",
+  "plain_english_rewrite": "I want to make a better battery.",
+  "examiner_cited_ids_in_collection": [],
+  "examiner_cited_outside_count": 0,
+  "notes": "Proposal 5.2: a vague description must trigger the early stop (D9, D11b), not a confident report."
+}

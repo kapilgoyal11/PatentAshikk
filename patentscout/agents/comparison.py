@@ -235,6 +235,8 @@ class _Comparer:
 
 def load_patents(config: Config, patent_ids: Sequence[str]) -> dict[str, PatentRecord]:
     """Read only the given patents from DATA_DIR/collection.parquet."""
+    if not patent_ids:
+        return {}
     path = config.data_dir / COLLECTION_FILE
     if not path.exists():
         raise FileNotFoundError(
