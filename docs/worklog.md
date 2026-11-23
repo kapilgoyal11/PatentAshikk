@@ -4,6 +4,8 @@ One dated line per pull request, under your own name. Append only.
 
 ## Siddharth
 
+- 2026-11-23: Report Writer (Stage 1): real agent replacing the stub; code-built evidence list of verified quotes the model cites by label; every statement checked in code (citation checker, traced quote, no uncited patent numbers, no quotation marks, no legal opinion) with one re-ask then removal; legal opinion after the re-ask flags the case; fixed limitations text and draft status set by code; table fallback on invalid output or model failure; markdown renderer; 21 offline tests; fake Report Writer added to the shared graph and challenge tests.
+
 ## Kapil
 
 - 2026-11-17: Foundation (Stage 1): team rules and confirmed decisions; config, state contracts, llm wrapper, safety stub; five agent stubs and three tool stubs; LangGraph pipeline with both human checkpoints, early-stop and failure routes, checkpointer; run command; fixtures and test case tooling; CI and PR template; 34 offline tests.

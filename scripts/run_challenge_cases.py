@@ -166,7 +166,7 @@ def run_pipeline(
         lambda s: search.run(s, llm=llm, retriever=retriever, config=config),
         lambda s: comparison.run(s, llm=llm, collection=collection, config=config),
         lambda s: red_team.run(s, llm=llm, retriever=retriever, collection=collection, config=config),
-        report_writer.run,
+        lambda s: report_writer.run(s, llm=llm, collection=collection, config=config),
     )
     for step in steps:
         state = step(state)

@@ -12,7 +12,11 @@ from patentscout.run import _checkpointer
 from patentscout.state import CaseState
 
 pytestmark = pytest.mark.usefixtures(
-    "fake_feature_parser", "fake_search", "fake_comparison", "fake_red_team"
+    "fake_feature_parser",
+    "fake_search",
+    "fake_comparison",
+    "fake_red_team",
+    "fake_report_writer",
 )
 
 CASE1 = str(
