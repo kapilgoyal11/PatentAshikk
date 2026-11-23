@@ -19,7 +19,7 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Fix build_index.py running out of memory on the full collection: own sparse BM25 index with the same scores (no pickle, rank-bm25 removed), embeddings saved before the keyword step and reused on rerun, collection read in batches; 8 new offline tests.
 
-- 2026-11-23: Fix the single-model baseline being cut off by the 2048-token output limit (3 of 4 pilot runs had no final answer): its own output limit in config (8192), a warning in llm.py when a reply hits the limit, and parse_action takes the last valid JSON action like Comparison; 5 new offline tests.
+- 2026-11-23: Fix the single-model baseline being cut off by the 2048-token output limit (3 of 4 pilot runs had no final answer): its own output limit in config (8192), a warning in llm.py when a reply hits the limit, and parse_action takes the last valid JSON action like Comparison; the eval summary now lists runs that finished with recorded errors; 6 new offline tests.
 
 ## Albarrak
 

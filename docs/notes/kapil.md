@@ -438,6 +438,11 @@ What changed:
 3. `parse_action` now reads JSON objects one at a time and takes the last
    valid action, the same rule as Comparison's parser after Hamdan's fix.
    Both systems get equally forgiving parsing.
+4. The eval summary has a new section, "Runs that finished with recorded
+   errors". The pilot summary said "Failed, skipped or incomplete runs:
+   None" although 3 baseline runs had no answer: those runs finish (status
+   done) and score 0, so the old section never listed them. Now each such
+   run is listed with its error counts by agent and the first message.
 
 Likely questions:
 1. *Doesn't a bigger limit cost more?* Only for tokens actually written.
