@@ -19,6 +19,8 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Fix build_index.py running out of memory on the full collection: own sparse BM25 index with the same scores (no pickle, rank-bm25 removed), embeddings saved before the keyword step and reused on rerun, collection read in batches; 8 new offline tests.
 
+- 2026-11-23: Fix the single-model baseline being cut off by the 2048-token output limit (3 of 4 pilot runs had no final answer): its own output limit in config (8192), a warning in llm.py when a reply hits the limit, and parse_action takes the last valid JSON action like Comparison; 5 new offline tests.
+
 ## Albarrak
 
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
