@@ -1,0 +1,17 @@
+{
+  "case_id": "12355112",
+  "domain": "chemistry",
+  "owner": "Ishaan",
+  "patent_id": "12355112",
+  "filing_date": "2020-10-16",
+  "title": "Reserve battery with fast voltage rise time",
+  "abstract": "The present invention relates to a reserve battery allowing a voltage to quickly rise while being activated by an impact in a normal state in which electricity is not generated and, more specifically, to a reserve battery having a stacked electrode structure, the reserve battery improving the speed of an activation operation and generating a high voltage while being easily manufactured through a structure in which a main body case, instead of an ampoule of metal and glass materials, acts as an ampoule, a cover is attached through welding in a state of directly accommodating an electrolyte, and then a substrate having an anode and a cathode formed thereon is provided as a single layer or a plurality of layers, and a through film, which is broken by pressure and pushes the electrolyte toward the electrodes, is formed at the center of the cover.",
+  "plain_english_rewrite": "I made a reserve battery that produces no electricity until an impact activates it and its voltage quickly rises. Instead of a metal-and-glass ampoule, the main body case itself acts as the ampoule, holding the electrolyte directly under a welded cover. A substrate carrying an anode and cathode is provided as a single layer or several, giving a stacked electrode structure. A through film at the cover's center breaks under pressure and pushes the electrolyte toward the electrodes. It activates faster, generates high voltage, and is easy to manufacture.",
+  "examiner_cited_ids_in_collection": [
+    "10236516",
+    "8372531",
+    "8593104"
+  ],
+  "examiner_cited_outside_count": 1,
+  "notes": ""
+}
