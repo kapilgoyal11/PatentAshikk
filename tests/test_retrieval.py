@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import sys
 from dataclasses import replace
 from datetime import date
@@ -16,7 +17,9 @@ import pytest
 from patentscout.config import Config
 from patentscout.state import Claim, PatentRecord
 from patentscout.tools.retrieval import (
+    KEYWORD_FILE,
     IndexMismatchError,
+    KeywordIndex,
     Retriever,
     SearchIndex,
     embedding_text,
@@ -215,3 +218,70 @@ def test_sentence_transformer_embedder_plumbing(monkeypatch: pytest.MonkeyPatch)
     assert seen["kwargs"]["normalize_embeddings"] is True
     assert seen["kwargs"]["convert_to_numpy"] is True
     assert vectors.dtype == np.float32 and vectors.shape == (2, 3)
+
+
+def _okapi(tf: int, doc_len: int, avgdl: float, idf: float) -> float:
+    """One term's Okapi BM25 contribution, written out by hand (k1 1.5, b 0.75)."""
+    return idf * tf * 2.5 / (tf + 1.5 * (0.25 + 0.75 * doc_len / avgdl))
+
+
+def test_keyword_index_matches_hand_computed_bm25() -> None:
+    """Scores equal the Okapi formula, including the floor on negative idf."""
+    docs = ["cell cell anode", "cell cathode", "cell", "separator foil cell"]
+    index = KeywordIndex.build(docs)
+    avgdl = (3 + 2 + 1 + 3) / 4
+    idf_anode = math.log(4 - 1 + 0.5) - math.log(1 + 0.5)
+    all_idf = [
+        math.log(4 - df + 0.5) - math.log(df + 0.5) for df in (4, 1, 1, 1, 1)
+    ]  # cell, anode, cathode, separator, foil
+    cell_idf = 0.25 * sum(all_idf) / len(all_idf)  # "cell" is in every doc: floored
+    expected = [
+        _okapi(2, 3, avgdl, cell_idf) + _okapi(1, 3, avgdl, idf_anode),
+        _okapi(1, 2, avgdl, cell_idf),
+        _okapi(1, 1, avgdl, cell_idf),
+        _okapi(1, 3, avgdl, cell_idf),
+    ]
+    assert index.scores(["cell", "anode", "unknownword"]) == pytest.approx(expected)
+
+
+def test_keyword_index_repeated_query_token_counts_twice() -> None:
+    """A token repeated in the query adds its score again, as before."""
+    index = KeywordIndex.build(["anode cell", "cathode cell", "separator"])
+    once = index.scores(["anode"])
+    assert index.scores(["anode", "anode"]) == pytest.approx(2 * once)
+    assert not index.scores([]).any()
+
+
+def test_keyword_index_rejects_empty_corpus() -> None:
+    """No documents means no index."""
+    with pytest.raises(ValueError):
+        KeywordIndex.build([])
+
+
+def test_keyword_index_save_load_without_pickle(tmp_path: Path) -> None:
+    """The saved keyword index is plain arrays and loads back to the same scores."""
+    index = KeywordIndex.build(["anode cell", "cathode cell", "separator foil", ""])
+    path = tmp_path / "keyword.npz"
+    index.save(path)
+    with np.load(path, allow_pickle=False) as data:
+        assert all(data[name].dtype != object for name in data.files)
+    loaded = KeywordIndex.load(path)
+    assert loaded.vocab == index.vocab
+    query = ["cell", "foil", "anode"]
+    assert np.array_equal(loaded.scores(query), index.scores(query))
+
+
+def test_load_index_missing_keyword_file_raises(
+    tmp_path: Path, fixture_retriever: Retriever
+) -> None:
+    """An index folder from the old format (no keyword file) asks for a rebuild."""
+    fixture_retriever.index.save(tmp_path / "index")
+    (tmp_path / "index" / KEYWORD_FILE).unlink()
+    with pytest.raises(FileNotFoundError, match="build_index"):
+        Retriever.load(replace(Config(), data_dir=tmp_path), embedder=fake_embedder)
+
+
+def test_build_rejects_wrong_number_of_vectors(collection: list[PatentRecord]) -> None:
+    """Reused embeddings must have one row per patent."""
+    with pytest.raises(ValueError, match="one embedding per patent"):
+        SearchIndex.build(collection, fake_embedder, "m", vectors=np.zeros((1, 8), np.float32))
