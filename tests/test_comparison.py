@@ -478,3 +478,92 @@ def test_render_table_lists_features_and_escapes_pipes() -> None:
     assert "- F1: Cut power when a cell gets too hot" in table
     assert '| FIXPIPE | F1 | partial | 3 | "bus bar \\| joined" |' in table
     assert "| FIXPIPE | F2 | not covered | - | - |" in table
+
+
+IDS = ("F1", "F2", "F3")
+
+
+def test_parse_answer_with_a_second_object_after_a_blank_line() -> None:
+    """Two JSON objects separated by a blank line no longer fail as trailing characters."""
+    first = answer({"F1": ("covered", "first quote")})
+    second = answer({"F1": ("partial", "second quote")})
+
+    parsed = comparison.parse_answer(f"{first}\n\n{second}", IDS)
+
+    assert parsed["F1"].quote == "second quote"
+
+
+def test_parse_answer_takes_the_corrected_answer() -> None:
+    """The model's own correction after its first answer wins: the last valid object."""
+    first = answer({"F1": ("covered", "first quote"), "F2": ("partial", "x")})
+    corrected = answer({"F1": ("partial", "corrected quote")})
+    text = f"{first}\n\nWait, F2 is not in the claims. Corrected answer:\n{corrected}"
+
+    parsed = comparison.parse_answer(text, IDS)
+
+    assert parsed["F1"].quote == "corrected quote"
+    assert parsed["F2"].verdict == "not_covered"
+
+
+def test_parse_answer_skips_an_object_that_does_not_cover_every_feature() -> None:
+    """An incomplete first object is skipped and the complete one is used."""
+    partial = answer({"F1": ("covered", "a quote")}, ids=("F1", "F2"))
+    full = answer({"F1": ("covered", "a quote")})
+
+    parsed = comparison.parse_answer(f"{partial}\n\n{full}", IDS)
+
+    assert set(parsed) == set(IDS)
+
+
+def test_parse_answer_with_a_trailing_note_containing_braces() -> None:
+    """Text after the answer that contains {braces} is ignored."""
+    text = answer({"F2": ("partial", "a quote")}) + "\n\nNote: claim {3} is {unclear}."
+
+    parsed = comparison.parse_answer(text, IDS)
+
+    assert parsed["F2"].verdict == "partial"
+
+
+def test_parse_answer_with_a_fenced_json_answer() -> None:
+    """A ```json fenced answer is still parsed."""
+    text = "```json\n" + answer({"F3": ("covered", "a quote")}) + "\n```"
+
+    parsed = comparison.parse_answer(text, IDS)
+
+    assert parsed["F3"].verdict == "covered"
+
+
+def test_parse_answer_keeps_braces_inside_a_quote() -> None:
+    """A closing brace inside a quoted string does not end the object early."""
+    parsed = comparison.parse_answer(answer({"F1": ("covered", "a {bracketed} part")}), IDS)
+
+    assert parsed["F1"].quote == "a {bracketed} part"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "no json here",
+        "{not json} and {still not}",
+        '{"matches": "wrong type"}',
+        answer({}, ids=("F1", "F2")),
+    ],
+)
+def test_parse_answer_without_a_valid_object_raises(text: str) -> None:
+    """With no object that validates and covers every feature, it still raises ValueError."""
+    with pytest.raises(ValueError):
+        comparison.parse_answer(text, IDS)
+
+
+def test_second_object_in_model_output_no_longer_drops_the_patent(
+    collection_by_id: dict,
+) -> None:
+    """The real-index failure: answer, blank line, second object; the patent stays in."""
+    first = answer({"F1": ("covered", Q1)})
+    script = {("FIX0001", "first"): [f"{first}\n\n{first}"]}
+
+    result, model = run_with(script, collection_by_id, state=make_state(("FIX0001",)))
+
+    assert len(model.calls) == 1
+    assert not result.errors
+    assert find(result, "FIX0001", "F1").quote_verified
