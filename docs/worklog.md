@@ -30,6 +30,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-19: Test cases (Stage 2): two chemistry cases, 12506142 and 12463249, picked from the first 100 candidate rows; plain-English rewrites written from the abstract only.
 - 2026-11-19: Red Team agent (Stage 3): blocker chosen in code from verified quotes, model only explains; reasoning checked for quotes, other patent numbers and legal wording with one retry; covers_all_features and early stop (D11a); one bounded extra search; 34 offline tests.
 - 2026-11-20: Safety and challenge cases (Stage 4): signal scan and legal-opinion check in safety.py, 4 challenge cases (2 vague, 2 injection) with a planted patent, run_challenge_cases.py with code checks, security review doc; 35 offline tests. Not yet run on the real model.
+- 2026-11-22: Challenge cases run live once on the real model with 15 decoy patents: 4 of 4 passed; result added to docs/security_review.md.
 
 ## Hamdan
 
