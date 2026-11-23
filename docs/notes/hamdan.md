@@ -114,6 +114,17 @@ Tests pass a fake model and the fixture patents instead, through the optional
   `load_patents` returns an empty dict for an empty id list; before the
   2026-11-21 fix, pyarrow crashed on an empty `in` filter. Kapil found it
   while building the evaluation harness.
+- **Reading the model's JSON.** On the real index the model sometimes
+  wrote its JSON answer, a blank line, then a second object or a note with
+  braces in it. The old parser cut from the first `{` to the last `}`, got
+  two objects, failed twice and dropped the patent (6 patents in Kapil's
+  2-case cost test). Since the 2026-11-23 fix it reads JSON objects one at
+  a time and keeps only those that validate and cover every feature; text
+  around them is ignored. When there are two, it takes the last one:
+  Kapil's raw outputs showed Sonnet writing an answer, then "Wait ...
+  Corrected answer:" and a second object. Haiku never did this, but the
+  parser is safe on both. With no valid object it still raises, so the
+  retry and error path are unchanged.
 - **Kapil's older end-to-end tests assumed a stub.** `tests/test_graph.py`
   and `tests/test_run.py` run the whole graph with no fake model and no
   collection. With a real Comparison agent, those runs now stop at
