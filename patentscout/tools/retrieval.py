@@ -4,7 +4,9 @@ Owner: Kapil. Exact work only: tokenizing, BM25 scoring, embedding
 similarity, the filing-date filter and every ranking decision run here in
 code, never in the model (CLAUDE.md section 6.1).
 
-- Keyword search: BM25 over title, abstract and all claims (D2).
+- Keyword search: BM25 over title, abstract and all claims (D2), stored as a
+  sparse inverted index so the full collection fits in memory. Scores match
+  the Okapi BM25 used before (k1 1.5, b 0.75, idf floor 0.25 x mean idf).
 - Meaning-based search: FAISS inner product over normalized embeddings of
   title, abstract and first independent claim (D7).
 - Combined search: reciprocal rank fusion of the two, weights from config (D8).
@@ -16,17 +18,16 @@ from __future__ import annotations
 
 import json
 import logging
-import pickle
 import re
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Callable, Optional, Sequence
+from typing import Callable, Iterable, Optional, Sequence
 
 import faiss
 import numpy as np
 import pyarrow.parquet as pq
-from rank_bm25 import BM25Okapi
 
 from patentscout.config import Config
 from patentscout.state import Candidate, Claim, PatentRecord
@@ -39,9 +40,16 @@ Embedder = Callable[[list[str]], np.ndarray]
 COLLECTION_FILE = "collection.parquet"
 INDEX_DIRNAME = "index"
 META_FILE = "meta.json"
-BM25_FILE = "bm25.pkl"
+KEYWORD_FILE = "keyword.npz"
 FAISS_FILE = "semantic.faiss"
 EMBED_BATCH_SIZE = 64
+LOAD_BATCH_ROWS = 2000
+
+# Okapi BM25 constants. These are the algorithm's standard values (the same
+# defaults rank_bm25 used before this index replaced it), not tuning knobs.
+BM25_K1 = 1.5
+BM25_B = 0.75
+BM25_EPSILON = 0.25
 
 _TOKEN = re.compile(r"[a-z0-9]+")
 _DEPENDENT_CLAIM = re.compile(r"\bclaims?\s+\d+", re.IGNORECASE)
@@ -101,7 +109,10 @@ def load_collection(path: Path) -> list[PatentRecord]:
         raise FileNotFoundError(
             f"Collection not found at {path}. Build it with scripts/build_collection.py."
         )
-    return [PatentRecord.model_validate(row) for row in pq.read_table(path).to_pylist()]
+    records: list[PatentRecord] = []
+    for batch in pq.ParquetFile(path).iter_batches(batch_size=LOAD_BATCH_ROWS):
+        records.extend(PatentRecord.model_validate(row) for row in batch.to_pylist())
+    return records
 
 
 def reciprocal_rank_fusion(
@@ -116,36 +127,149 @@ def reciprocal_rank_fusion(
 
 
 @dataclass
+class KeywordIndex:
+    """Okapi BM25 over an inverted index: for each term, the documents and counts."""
+
+    vocab: dict[str, int]
+    offsets: np.ndarray  # int64, len(vocab) + 1; postings of term t are offsets[t]:offsets[t+1]
+    doc_ids: np.ndarray  # int32 document positions, ascending within each term
+    term_counts: np.ndarray  # int32 count of the term in that document
+    doc_lengths: np.ndarray  # int64 tokens per document
+    idf: np.ndarray  # float64 per term
+
+    @classmethod
+    def build(cls, texts: Iterable[str]) -> "KeywordIndex":
+        """Tokenize one text at a time and build the postings without keeping token lists."""
+        vocab: dict[str, int] = {}
+        term_chunks: list[np.ndarray] = []
+        count_chunks: list[np.ndarray] = []
+        lengths: list[int] = []
+        for text in texts:
+            counts = Counter(tokenize(text))
+            lengths.append(sum(counts.values()))
+            term_chunks.append(
+                np.fromiter(
+                    (vocab.setdefault(term, len(vocab)) for term in counts),
+                    dtype=np.int32,
+                    count=len(counts),
+                )
+            )
+            count_chunks.append(np.fromiter(counts.values(), dtype=np.int32, count=len(counts)))
+        if not lengths:
+            raise ValueError("Cannot build a keyword index over no documents")
+        terms = np.concatenate(term_chunks)
+        docs = np.repeat(
+            np.arange(len(lengths), dtype=np.int32), [chunk.size for chunk in term_chunks]
+        )
+        term_counts = np.concatenate(count_chunks)
+        del term_chunks, count_chunks
+        doc_freq = np.bincount(terms, minlength=len(vocab)).astype(np.int64)
+        order = np.argsort(terms, kind="stable")
+        del terms
+        docs = docs[order]
+        term_counts = term_counts[order]
+        del order
+        offsets = np.zeros(len(vocab) + 1, dtype=np.int64)
+        np.cumsum(doc_freq, out=offsets[1:])
+        doc_lengths = np.asarray(lengths, dtype=np.int64)
+        return cls(
+            vocab=vocab,
+            offsets=offsets,
+            doc_ids=docs,
+            term_counts=term_counts,
+            doc_lengths=doc_lengths,
+            idf=okapi_idf(doc_freq, doc_lengths.size),
+        )
+
+    def scores(self, tokens: Sequence[str]) -> np.ndarray:
+        """BM25 score of every document; a repeated query token counts each time."""
+        scores = np.zeros(self.doc_lengths.size, dtype=np.float64)
+        avgdl = self.doc_lengths.sum() / self.doc_lengths.size
+        for token in tokens:
+            term = self.vocab.get(token)
+            if term is None:
+                continue
+            start, end = self.offsets[term], self.offsets[term + 1]
+            docs = self.doc_ids[start:end]
+            freq = self.term_counts[start:end].astype(np.float64)
+            norm = BM25_K1 * (1 - BM25_B + BM25_B * self.doc_lengths[docs] / avgdl)
+            scores[docs] += self.idf[term] * (freq * (BM25_K1 + 1) / (freq + norm))
+        return scores
+
+    def save(self, path: Path) -> None:
+        """Write the index as plain arrays (no pickle)."""
+        terms = [""] * len(self.vocab)
+        for term, position in self.vocab.items():
+            terms[position] = term
+        np.savez(
+            path,
+            vocab=np.frombuffer("\n".join(terms).encode("utf-8"), dtype=np.uint8),
+            offsets=self.offsets,
+            doc_ids=self.doc_ids,
+            term_counts=self.term_counts,
+            doc_lengths=self.doc_lengths,
+            idf=self.idf,
+        )
+
+    @classmethod
+    def load(cls, path: Path) -> "KeywordIndex":
+        """Read an index written by `save`."""
+        with np.load(path, allow_pickle=False) as data:
+            terms = data["vocab"].tobytes().decode("utf-8").split("\n")
+            return cls(
+                vocab={term: position for position, term in enumerate(terms)},
+                offsets=data["offsets"],
+                doc_ids=data["doc_ids"],
+                term_counts=data["term_counts"],
+                doc_lengths=data["doc_lengths"],
+                idf=data["idf"],
+            )
+
+
+def okapi_idf(doc_freq: np.ndarray, corpus_size: int) -> np.ndarray:
+    """Okapi idf; negative values are floored at epsilon times the mean idf."""
+    idf = np.log(corpus_size - doc_freq + 0.5) - np.log(doc_freq + 0.5)
+    floor = BM25_EPSILON * (idf.sum() / idf.size) if idf.size else 0.0
+    return np.where(idf < 0, floor, idf)
+
+
+@dataclass
 class SearchIndex:
     """Both indexes plus the per-patent metadata the date filter needs."""
 
     patent_ids: list[str]
     filing_dates: np.ndarray  # datetime64[D], aligned with patent_ids
     id_order: np.ndarray  # rank of each patent_id in sorted order, for tie-breaks
-    bm25: BM25Okapi
+    keyword: KeywordIndex
     vectors: faiss.Index
     embedding_model: str
 
     @classmethod
     def build(
-        cls, patents: Sequence[PatentRecord], embedder: Embedder, embedding_model: str
+        cls,
+        patents: Sequence[PatentRecord],
+        embedder: Embedder,
+        embedding_model: str,
+        vectors: Optional[np.ndarray] = None,
     ) -> "SearchIndex":
-        """Build BM25 and FAISS indexes over the given patents."""
+        """Build BM25 and FAISS indexes; pass `vectors` to reuse saved embeddings."""
         if not patents:
             raise ValueError("Cannot build an index over an empty collection")
         ids = [p.patent_id for p in patents]
         if len(set(ids)) != len(ids):
             raise ValueError("Collection has duplicate patent_id values")
-        vectors = np.ascontiguousarray(
-            embedder([embedding_text(p) for p in patents]), dtype=np.float32
-        )
+        if vectors is None:
+            vectors = embedder([embedding_text(p) for p in patents])
+        vectors = np.ascontiguousarray(vectors, dtype=np.float32)
+        if vectors.shape[0] != len(ids):
+            raise ValueError("Need exactly one embedding per patent")
         index = faiss.IndexFlatIP(vectors.shape[1])
         index.add(vectors)
         return cls(
             patent_ids=ids,
             filing_dates=np.array([p.filing_date for p in patents], dtype="datetime64[D]"),
             id_order=np.argsort(np.argsort(np.array(ids, dtype=object))),
-            bm25=BM25Okapi([tokenize(keyword_text(p)) for p in patents]),
+            keyword=KeywordIndex.build(keyword_text(p) for p in patents),
             vectors=index,
             embedding_model=embedding_model,
         )
@@ -162,8 +286,7 @@ class SearchIndex:
             "built_at": datetime.now(timezone.utc).isoformat(),
         }
         (directory / META_FILE).write_text(json.dumps(meta), encoding="utf-8")
-        with open(directory / BM25_FILE, "wb") as handle:
-            pickle.dump(self.bm25, handle)
+        self.keyword.save(directory / KEYWORD_FILE)
         faiss.write_index(self.vectors, str(directory / FAISS_FILE))
 
     @classmethod
@@ -174,15 +297,17 @@ class SearchIndex:
             raise FileNotFoundError(
                 f"Search index not found at {directory}. Run scripts/build_index.py."
             )
+        if not (directory / KEYWORD_FILE).exists():
+            raise FileNotFoundError(
+                f"Keyword index {KEYWORD_FILE} missing in {directory}. Rerun scripts/build_index.py."
+            )
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         ids = meta["patent_ids"]
-        with open(directory / BM25_FILE, "rb") as handle:
-            bm25 = pickle.load(handle)
         return cls(
             patent_ids=ids,
             filing_dates=np.array(meta["filing_dates"], dtype="datetime64[D]"),
             id_order=np.argsort(np.argsort(np.array(ids, dtype=object))),
-            bm25=bm25,
+            keyword=KeywordIndex.load(directory / KEYWORD_FILE),
             vectors=faiss.read_index(str(directory / FAISS_FILE)),
             embedding_model=meta["embedding_model"],
         )
@@ -255,7 +380,7 @@ class Retriever:
         tokens = tokenize(query)
         if not tokens:
             return []
-        scores = np.asarray(self.index.bm25.get_scores(tokens), dtype=np.float64)
+        scores = self.index.keyword.scores(tokens)
         return self._ranked(scores, self._eligible(cutoff_date) & (scores > 0), top_k, "keyword")
 
     def semantic_search(self, query: str, cutoff_date: date, top_k: int) -> list[Candidate]:

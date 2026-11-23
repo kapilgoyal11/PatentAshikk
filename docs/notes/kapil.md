@@ -177,13 +177,20 @@ offline instead of in a demo.
 - **No query instruction for BGE.** bge-small recommends a prefix on short
   queries for retrieval. We don't use one (D7 doesn't say to). It's a
   possible improvement.
-- **Speed.** `rank_bm25` scores every document in Python. A full claim-text
-  query over ~100k patents may take a few seconds. That's fine for 60 runs,
-  but it would be slow for a live demo on the full collection.
-- **Memory.** `build_index.py` loads the whole collection at once. Large D1
-  collections may need several GB of RAM.
-- **Pickle.** The BM25 index is saved with pickle. That's safe only because
-  we load our own files from DATA_DIR. Never load an index someone sends you.
+- **Memory (fixed 2026-11-23).** The first real build on the full
+  128,999 patents ran out of memory (about 16 GB peak) after embedding:
+  `rank_bm25` kept every patent's token list and a word-count dictionary per
+  patent. The keyword index is now our own sparse inverted index in numpy
+  (`KeywordIndex`), built one patent at a time. The scores are the same
+  Okapi formula (matched `rank_bm25` to 1e-12 on a 5,000-document test, and
+  the top 20 was identical on 300 queries). At synthetic full scale it peaks
+  under 4 GB, loads in under a second and answers a query in about 10 ms.
+  Embeddings are saved to `vectors_cache.npz` right after they are computed,
+  so a later failure doesn't cost another 20 minutes. The whole collection
+  is still loaded into memory (in batches) for the build and the eval.
+- **No pickle.** The keyword index is saved as plain numpy arrays
+  (`keyword.npz`, loaded with `allow_pickle=False`), so loading it can't run
+  code. The `rank-bm25` dependency is gone.
 - **Model output varies.** With no temperature control, query rewrites
   differ between fresh runs. A rerun of a saved case reuses results, and
   retrieval itself is deterministic.
@@ -379,3 +386,36 @@ quote patent text, so they live in DATA_DIR, outside git.
    run is saved, so rerunning resumes rather than repaying. Each run id
    records the git commit and config, so a number in the report can be traced
    to the exact code and settings behind it.
+
+### Fix: lean keyword index (2026-11-23)
+
+What broke: `build_index.py` embedded all 128,999 patents (about 20 min on
+Kapil's Mac), then ran out of memory while building the BM25 index, before
+anything was saved.
+
+What changed, in plain English:
+1. `KeywordIndex` in `retrieval.py` stores, for each word, the list of
+   patents that contain it and how often. Nothing else. Scoring a query
+   touches only the patents that contain the query words.
+2. The build reads one patent's text at a time, counts its words, keeps the
+   counts and throws the text away.
+3. `build_index.py` writes the embeddings to disk the moment they exist. If
+   anything later fails, the rerun skips straight to the keyword step. The
+   cache is deleted after a full successful save.
+4. `load_collection` reads the parquet file in batches of 2,000 rows, so the
+   raw rows and the records are never both fully in memory.
+
+Likely questions:
+1. *Did search results change?* No. Same formula and constants (k1 1.5,
+   b 0.75, idf floor 0.25 x mean idf). Checked against the old library
+   before removing it.
+2. *Why write your own BM25 instead of another library?* CLAUDE.md asks
+   before any new dependency, and the inverted index is about 80 lines of
+   numpy. The formula is pinned by a hand-computed test.
+3. *Why not just buy more RAM or use a cloud machine?* The project must run
+   on a teammate's laptop. 16 GB for a keyword index over 129k documents was
+   a design flaw, not a hardware limit.
+4. *What if the old index folder is still there?* Loading it fails with a
+   message to rerun `build_index.py`; it is never used by mistake.
+5. *Is the embedding cache a risk of using stale vectors?* It is reused only
+   if the model name and the full list of patent ids match exactly.

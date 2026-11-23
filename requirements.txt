@@ -7,7 +7,6 @@ pydantic==2.13.5
 # Model provider (all calls go through patentscout/llm.py)
 anthropic==2.9.0
 # Search: keyword (BM25) and meaning-based (FAISS + local embeddings)
-rank-bm25==0.2.2
 faiss-cpu==1.16.0
 sentence-transformers==6.3.0
 # Collection files (collection.parquet)
