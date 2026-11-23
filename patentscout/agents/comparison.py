@@ -22,10 +22,11 @@ which is 4 with the D10 limits, so 80 for 20 candidates.
 
 from __future__ import annotations
 
+import json
 import logging
 from datetime import datetime, timezone
 from string import Template
-from typing import Literal, Mapping, Optional, Sequence
+from typing import Iterator, Literal, Mapping, Optional, Sequence
 
 import pyarrow.parquet as pq
 from pydantic import BaseModel
@@ -64,16 +65,44 @@ class _ModelAnswer(BaseModel):
     matches: list[_ModelMatch]
 
 
-def parse_answer(text: str, expected_ids: Sequence[str]) -> dict[str, _ModelMatch]:
-    """Parse the model's JSON answer; raise ValueError unless it covers exactly `expected_ids`."""
-    start, end = text.find("{"), text.rfind("}")
-    if start == -1 or end <= start:
-        raise ValueError("no JSON object in model output")
-    answer = _ModelAnswer.model_validate_json(text[start : end + 1])
+def _json_objects(text: str) -> Iterator[object]:
+    """Yield each JSON value that starts at a top-level '{' in the text, in order."""
+    decoder = json.JSONDecoder()
+    index = text.find("{")
+    while index != -1:
+        try:
+            value, end = decoder.raw_decode(text, index)
+        except json.JSONDecodeError:
+            index = text.find("{", index + 1)
+            continue
+        yield value
+        index = text.find("{", end)
+
+
+def _check_answer(value: object, expected_ids: Sequence[str]) -> dict[str, _ModelMatch]:
+    """Validate one JSON value as an answer covering exactly `expected_ids`."""
+    answer = _ModelAnswer.model_validate(value)
     ids = [match.feature_id for match in answer.matches]
     if len(ids) != len(set(ids)) or set(ids) != set(expected_ids):
         raise ValueError(f"expected features {sorted(expected_ids)}, got {ids}")
     return {match.feature_id: match for match in answer.matches}
+
+
+def parse_answer(text: str, expected_ids: Sequence[str]) -> dict[str, _ModelMatch]:
+    """Parse the model's answer from its last valid JSON object; raise ValueError if none.
+
+    The last one wins because a model may answer, then write a corrected answer.
+    """
+    valid: list[dict[str, _ModelMatch]] = []
+    problem = "no JSON object in model output"
+    for value in _json_objects(text):
+        try:
+            valid.append(_check_answer(value, expected_ids))
+        except ValueError as error:
+            problem = str(error)
+    if not valid:
+        raise ValueError(problem)
+    return valid[-1]
 
 
 def _quote_ok(match: _ModelMatch, patent: PatentRecord) -> bool:
