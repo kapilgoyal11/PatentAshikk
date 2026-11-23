@@ -114,6 +114,7 @@ def test_citation_accuracy_waits_for_the_real_report_writer(
     collection_by_id: dict, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """n/a while the Report Writer is a stub; measured once it is not, with no harness change."""
+    monkeypatch.setattr(report_writer, "__doc__", "Report Writer agent. STUB with the final signature.")
     assert is_stub(report_writer)
     state = _state(report=_report())
     assert measure_run(state, _case(["FIX0001"]), "patentscout", collection_by_id, 20, 1).citation_accuracy is None

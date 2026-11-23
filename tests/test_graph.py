@@ -20,7 +20,11 @@ from patentscout.state import CaseState, ReviewDecision
 from patentscout.testcase import TestCase, case_state_from
 
 pytestmark = pytest.mark.usefixtures(
-    "fake_feature_parser", "fake_search", "fake_comparison", "fake_red_team"
+    "fake_feature_parser",
+    "fake_search",
+    "fake_comparison",
+    "fake_red_team",
+    "fake_report_writer",
 )
 
 AGENTS: dict[str, ModuleType] = {

@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from patentscout.agents import comparison, feature_parser, red_team, search
+from patentscout.agents import comparison, feature_parser, red_team, report_writer, search
 from patentscout.config import Config
 from patentscout.llm import LLMClient
 from patentscout.state import PatentRecord
@@ -190,3 +190,33 @@ def fake_red_team(monkeypatch: pytest.MonkeyPatch) -> None:
         functools.partial(red_team.run, llm=llm, config=config),
     )
 
+
+
+@pytest.fixture()
+def fake_report_writer(
+    monkeypatch: pytest.MonkeyPatch, collection_by_id: dict[str, PatentRecord]
+) -> None:
+    """Run the real Report Writer on a fake model and the fixture patents.
+
+    Added by Siddharth's Report Writer stage so whole-graph tests stay offline:
+    the fake model writes one plain statement per evidence label it is offered.
+    """
+
+    def responder(agent: str, system: str, user: str) -> str:
+        """Answer one Report Writer prompt with one cited statement per label."""
+        labels = re.search(r"Labels you may cite: (.*)", user).group(1).split(", ")
+        statements = [
+            {"text": f"Evidence row {label} shows verified claim support.", "evidence": [label]}
+            for label in labels
+        ]
+        return json.dumps({"statements": statements})
+
+    config = Config(fake_llm=True)
+    llm = LLMClient(config, fake_responder=responder)
+    monkeypatch.setattr(
+        report_writer,
+        "run",
+        functools.partial(
+            report_writer.run, llm=llm, collection=collection_by_id, config=config
+        ),
+    )

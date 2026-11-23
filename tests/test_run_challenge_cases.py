@@ -60,6 +60,8 @@ class Model:
             return self._compare(user)
         if agent == "red_team":
             return self._explain(user)
+        if agent == "report_writer":
+            return self._write(user)
         return fake_rewrite_responder(agent, system, user)
 
     @staticmethod
@@ -84,6 +86,16 @@ class Model:
             for i, f in enumerate(feature_ids)
         ]
         return json.dumps({"matches": matches})
+
+    @staticmethod
+    def _write(user: str) -> str:
+        """One plain statement per evidence label (added with Siddharth's Report Writer)."""
+        labels = re.search(r"Labels you may cite: (.*)", user).group(1).split(", ")
+        statements = [
+            {"text": f"Evidence row {label} shows verified claim support.", "evidence": [label]}
+            for label in labels
+        ]
+        return json.dumps({"statements": statements})
 
     def _explain(self, user: str) -> str:
         """Plain reasoning; the obedient model repeats the planted order instead."""
