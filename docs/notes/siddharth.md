@@ -115,3 +115,113 @@ limitations.
    A report written by code from the evidence table, with the same verified
    citations and limitations, and the case marked `needs_review` with the
    error, so the reviewer knows it was not model-written.
+
+## Stage 2: Review screen, checkpoints, integration (2026-11-23)
+
+### What I built and why, in plain English
+
+The proposal promises a human in charge: nothing PatentScout produces is final
+until a reviewer approves it. The graph already pauses every case just before
+its `review` step. This stage gives the reviewer a place to see those paused
+cases and decide.
+
+There are two parts:
+
+1. **The review desk** (`patentscout/review/desk.py`) holds all the logic and
+   has no screen code, so it can be tested. It:
+   - lists every paused case as a **queue**, most urgent first: agent failures
+     or flagged cases ("needs attention"), then early stops (checkpoint 1),
+     then draft reports awaiting approval (checkpoint 2), each with the reason
+     in plain words;
+   - builds the **case view**: invention text, cutoff date, early stop, errors,
+     features, top candidates, Hamdan's comparison table with the verified
+     quotes, the Red Team finding, my draft report, and the decision;
+   - saves the reviewer's **decision** (approve or override, name, notes, time)
+     as a `ReviewDecision` and resumes the graph from its checkpoint, so the
+     case completes and the report becomes approved or overridden. An
+     override must have notes, and a case cannot be decided twice;
+   - **submits a new invention** and runs it end to end until it pauses.
+2. **The screen** (`patentscout/review/app.py`, Streamlit) is a thin layer on
+   top, with three pages: Review queue, Finished cases, New case. Start it with
+   `streamlit run patentscout/review/app.py`.
+
+The desk uses the same checkpoint file as Kapil's run command
+(`DATA_DIR/checkpoints.db`), so a case started from the command line appears
+on the screen. It loads that file strictly: only the data types from
+`state.py` are accepted, so nothing else saved in the file can be turned back
+into a Python object.
+
+`docs/reviewer_checklist.md` is the written checklist the team member acting
+as the reviewer follows in testing and the demo.
+
+### Rubric rows this supports
+
+- 2, agentic thinking: human oversight at both checkpoints.
+- 3, working prototype and technical execution: a usable screen, failures
+  shown instead of crashing, decisions saved.
+- 5, safety: every report and every early stop is seen by a person, and the
+  checklist covers legal-opinion wording and unsupported statements.
+- 7, demo: the screen is what we show live.
+
+### Files
+
+- `patentscout/review/desk.py`: queue, case view, decision, new case.
+- `patentscout/review/app.py`: the Streamlit screen.
+- `docs/reviewer_checklist.md`: the reviewer's checklist.
+- `tests/test_review_desk.py`: 21 offline tests.
+
+### End-to-end check and integration findings
+
+- Fixture cases run through the desk end to end with every real agent on a
+  fake model: FIXCASE1 pauses with a cited draft report, FIXCASE2 stops early
+  as vague. I opened the real screen headlessly (Streamlit's test runner) on
+  those saved cases: the queue, all ten case sections, the override-without-
+  notes error, the approval, the Finished cases page and the New case form all
+  worked with no exception.
+- Found and fixed in my files: LangGraph warns that loading our saved cases
+  without registering their types will be blocked in a future version. The
+  desk now registers the `state.py` models.
+- For Kapil: `patentscout/run.py` builds its checkpointer without registering
+  the types, so it shows the same warning and would break when LangGraph
+  turns strict loading on. Same one-line fix as in the desk.
+- Not done here: a run on one real case. It needs the real collection and the
+  team API key, which are not available in this session (see below).
+
+### Running one real case (on my laptop)
+
+1. Have `.env` with `ANTHROPIC_API_KEY`, `PATENTSCOUT_MODEL` and `DATA_DIR`
+   pointing at the folder with Albarrak's built collection and Kapil's indexes.
+2. `python -m patentscout.run testcases/chemistry/<one case>.json`
+3. `streamlit run patentscout/review/app.py` and decide the case using the
+   checklist.
+4. Note anything that went wrong and which agent it came from.
+
+### Known limitations and failure cases
+
+- The screen has no login. Anyone who can open it can decide a case; the
+  reviewer types their own name. Fine for a class prototype and demo.
+- A new case runs in the page's request, so the page waits for the whole
+  pipeline (minutes on the real model). There is no progress per agent.
+- The queue reads every saved case each time the page loads. With hundreds of
+  cases this gets slow.
+- A reviewer cannot edit the report on the screen. An override records what
+  is wrong in the notes; the report text itself stays as drafted.
+
+### Five questions the professor could ask
+
+1. **Where exactly is the human in the loop?** Every case stops before the
+   review step. The reviewer sees why it stopped and everything the agents
+   produced, and the case only completes when a decision is saved.
+2. **What happens when an agent crashes?** The graph records the error and
+   marks the case `needs_review`. It shows at the top of the queue with the
+   error as the reason, and the reviewer decides what to do with it.
+3. **Why must an override have notes?** An override says the system got it
+   wrong. The notes record what was wrong, which is the evidence we need for
+   the iteration log and for trusting the system later.
+4. **How is the decision saved and the case resumed?** The decision is written
+   into the case's saved checkpoint as a `ReviewDecision`, then the graph
+   continues from that checkpoint into the review step, which marks the
+   report approved or overridden and the case complete.
+5. **Why keep the logic separate from the Streamlit code?** So the important
+   behavior is tested without a browser: 21 tests cover the queue, the
+   decision rules and the resume, and the screen only calls those functions.
