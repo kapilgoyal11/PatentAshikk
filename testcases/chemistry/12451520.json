@@ -1,0 +1,17 @@
+{
+  "case_id": "12451520",
+  "domain": "chemistry",
+  "owner": "Karan",
+  "patent_id": "12451520",
+  "filing_date": "2022-06-30",
+  "title": "Electrolytic solution and fluoride ion battery",
+  "abstract": "The present disclosure provides an electrolytic solution having high reduction stability. An electrolytic solution, wherein the electrolytic solution is used in a fluoride ion battery, and the electrolytic solution includes a Li salt, a F salt, and a trialkyl phosphate.",
+  "plain_english_rewrite": "I'm developing the liquid electrolyte for a battery that works with fluoride ions instead of lithium ions. I make the liquid by dissolving two salts, a lithium salt and a fluoride salt, in a phosphate-based solvent called a trialkyl phosphate. The goal is a liquid that does not break down easily when it picks up electrons at the electrode, so the battery's electrolyte stays stable while it runs.",
+  "examiner_cited_ids_in_collection": [
+    "11489200",
+    "9954246",
+    "9991560"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}
