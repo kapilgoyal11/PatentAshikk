@@ -69,3 +69,5 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Fix (reported by Kapil from the v1 pilot): when no valid answer is found, parse_answer tries once more with one closing brace added, for Haiku answers cut off before their final }; the repaired answer must still fully validate and its quotes are still checked in code; 6 new offline tests.
 
 - 2026-11-23: Comparison prompts (Kapil's optional v1 follow-up): system, first-ask and re-ask prompts ask for the JSON only, with no reasoning before or after it, for shorter answers; 1 new offline test.
+
+- 2026-11-23: Test cases (v1 overlap fix): rewrote 12143776 myself from the abstract, in everyday words, after v1 flagged 46% claim overlap (limit 40%); abstract overlap 31% to 18%; validate_testcases.py passes.
