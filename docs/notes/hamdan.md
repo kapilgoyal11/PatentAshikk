@@ -133,6 +133,11 @@ Tests pass a fake model and the fixture patents instead, through the optional
   quote checker. It adds exactly one brace, so an answer cut off earlier,
   or a cut-off answer inside a ```` ```json ```` fence, still fails and is
   retried as before.
+- **JSON only.** After v1, all three Comparison prompts ask for the JSON
+  object only, with no reasoning, notes or corrections around it. This is
+  a request to the model, not a guarantee, so the two parser fixes above
+  stay in place. Kapil's raise of the output limit (#30) is what stops
+  long answers from being cut off; this change only makes answers shorter.
 - **Kapil's older end-to-end tests assumed a stub.** `tests/test_graph.py`
   and `tests/test_run.py` run the whole graph with no fake model and no
   collection. With a real Comparison agent, those runs now stop at
