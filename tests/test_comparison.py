@@ -567,3 +567,62 @@ def test_second_object_in_model_output_no_longer_drops_the_patent(
     assert len(model.calls) == 1
     assert not result.errors
     assert find(result, "FIX0001", "F1").quote_verified
+
+
+def test_parse_answer_repairs_a_missing_final_brace() -> None:
+    """An answer cut off before its last "}" is parsed once the brace is added."""
+    text = answer({"F1": ("covered", "a quote")})[:-1]
+
+    parsed = comparison.parse_answer(text, IDS)
+
+    assert parsed["F1"].quote == "a quote"
+
+
+def test_brace_repair_still_requires_every_feature() -> None:
+    """A repaired answer that does not cover every feature is still rejected."""
+    text = answer({}, ids=("F1", "F2"))[:-1]
+
+    with pytest.raises(ValueError):
+        comparison.parse_answer(text, IDS)
+
+
+def test_brace_repair_adds_only_one_brace() -> None:
+    """An answer missing more than its final "}" is not repaired."""
+    text = answer({"F1": ("covered", "a quote")})[:-2]
+
+    with pytest.raises(ValueError):
+        comparison.parse_answer(text, IDS)
+
+
+def test_brace_repair_is_not_used_when_a_valid_answer_exists() -> None:
+    """A complete answer followed by a cut-off one keeps the complete answer."""
+    complete = answer({"F1": ("covered", "complete quote")})
+    cut_off = answer({"F1": ("partial", "cut-off quote")})[:-1]
+
+    parsed = comparison.parse_answer(f"{complete}\n\n{cut_off}", IDS)
+
+    assert parsed["F1"].quote == "complete quote"
+
+
+def test_missing_final_brace_no_longer_drops_the_patent(collection_by_id: dict) -> None:
+    """The v1 pilot failure: a cut-off answer is repaired with no retry call."""
+    script = {("FIX0001", "first"): [answer({"F1": ("covered", Q1)})[:-1]]}
+
+    result, model = run_with(script, collection_by_id, state=make_state(("FIX0001",)))
+
+    assert len(model.calls) == 1
+    assert not result.errors
+    assert find(result, "FIX0001", "F1").quote_verified
+
+
+def test_repaired_answer_with_a_made_up_quote_ends_not_verified(
+    collection_by_id: dict,
+) -> None:
+    """The repair only fixes the JSON; its quotes are still checked in code."""
+    made_up = answer({"F1": ("covered", "a sentence that is in no claim")})[:-1]
+    script = {("FIX0001", "first"): [made_up], ("FIX0001", "reask"): [made_up]}
+
+    result, _ = run_with(script, collection_by_id, state=make_state(("FIX0001",)))
+
+    match = find(result, "FIX0001", "F1")
+    assert match.verdict == "not_verified" and match.quote is None

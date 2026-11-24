@@ -125,6 +125,14 @@ Tests pass a fake model and the fixture patents instead, through the optional
   Corrected answer:" and a second object. Haiku never did this, but the
   parser is safe on both. With no valid object it still raises, so the
   retry and error path are unchanged.
+- **A missing final brace.** In the v1 pilot Haiku sometimes left off the
+  last `}` ("EOF while parsing a list"). The retry fixed 4 of 5, but one
+  patent was still dropped. Since the second 2026-11-23 fix, when no valid
+  answer is found the parser tries once more with one `}` added. It is
+  accepted only if it fully validates, and its quotes still go through the
+  quote checker. It adds exactly one brace, so an answer cut off earlier,
+  or a cut-off answer inside a ```` ```json ```` fence, still fails and is
+  retried as before.
 - **Kapil's older end-to-end tests assumed a stub.** `tests/test_graph.py`
   and `tests/test_run.py` run the whole graph with no fake model and no
   collection. With a real Comparison agent, those runs now stop at
