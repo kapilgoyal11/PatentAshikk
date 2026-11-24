@@ -251,3 +251,24 @@ section risk a legal opinion (its text is checked by the same legal-opinion
 test as the statements); does the JSON-only line change results (only the
 text around the JSON, which was thrown away anyway); what if there are no
 features (the section is left out).
+
+## Stage 3a: Demo script (2026-11-23)
+
+`docs/demo_script.md` plans the live demo (rubric 7, 10 points). A real case
+takes 3 to 4 minutes on the model, so the demo starts the live run first, then
+walks through a saved run of the same input made the night before, with each
+agent owner explaining their step, and ends with the reviewer approving on the
+screen. It covers how to pick the demo case from the full-run results, the
+night-before setup (two saved backup runs, a timed rehearsal, a screen
+recording), and what to do when the live run fails, has no internet, or is
+still running at the end.
+
+Known limitations: the demo case is provisional until the full run; the
+timings come from v1 averages, not from a rehearsal on the demo laptop.
+
+Questions: why not run it fully live (3 to 4 minutes of model calls); is the
+saved run cherry-picked (same input, and the evaluation reports every case);
+what does a case cost (about 4 cents on Haiku in v1); what if the model makes
+up a patent (it can only cite evidence code has already verified); what if
+the live run fails (the failure is recorded and shown, and the walkthrough
+continues on the saved run).
