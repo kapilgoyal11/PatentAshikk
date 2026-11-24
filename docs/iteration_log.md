@@ -60,6 +60,27 @@ Reading: this supports the hypothesis for one chemistry case on the claims
 text. It is one case, so the v1 failure review below decides whether it is
 the main cause.
 
+### Candidate change, tried on the same case (2026-11-23)
+
+Prompt: search terms must include every exact identifier (formulas,
+compound names, codes, values with units or ranges) copied character for
+character, and must not add materials the input doesn't mention. Code: an
+identifier from the input that a feature's text names but its terms dropped
+is added back as a term (tests in `tests/test_feature_parser.py`).
+
+| 12463249, claims text | Before (2 runs) | After (4 runs that produced features) |
+|---|---|---|
+| Formulas and codes kept | 0 of 11, 0 of 11 | 11 of 11 in every run |
+| Numbers and ranges kept | few; 60–96 wt% and 10–2000 nm lost | 20 of 28 in the run measured |
+| Search-term words not in the input | 37 | 16 |
+
+**Side effect found:** the longer answer hits the 2048-token output limit on
+the first attempt in every run after the change. The retry for invalid
+output then usually succeeds (cost about doubles), but in 1 of 5 runs both
+attempts were cut off, so no features were produced and the case would go to
+the reviewer. Fix needed outside my files: a Feature Parser output limit in
+`config.py` (Kapil), like `single_model_max_output_tokens`.
+
 ## 3. Failure review
 
 A failure is any run where PatentScout missed an examiner-cited patent in the
