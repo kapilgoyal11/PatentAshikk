@@ -1,0 +1,17 @@
+{
+  "case_id": "12506147",
+  "domain": "chemistry",
+  "owner": "Karan",
+  "patent_id": "12506147",
+  "filing_date": "2024-10-30",
+  "title": "Positive electrode active material and lithium secondary battery comprising the same",
+  "abstract": "The present invention relates to a positive electrode active material having improved electrical characteristics by adjusting an aspect ratio gradient of primary particles included in a secondary particle, a positive electrode including the positive electrode active material, and a lithium secondary battery using the positive electrode.",
+  "plain_english_rewrite": "I'm improving the positive electrode material for rechargeable lithium batteries. The material is made of many small primary particles that clump together into larger secondary particles. I control how elongated or stubby the small particles are, and I make that shape change gradually from the inside of a clump to the outside. This gives the material better electrical performance. It is used to make the positive electrode of a lithium secondary battery.",
+  "examiner_cited_ids_in_collection": [
+    "11588154",
+    "11837725",
+    "12166208"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}

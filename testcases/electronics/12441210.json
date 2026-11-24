@@ -1,0 +1,19 @@
+{
+  "case_id": "12441210",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12441210",
+  "filing_date": "2021-06-25",
+  "title": "Fleet charging station architecture",
+  "abstract": "A charging system includes a charging station having input configured to receive a first type of electrical power, and a power converter connected to the input. The power converter is configured to convert the first type of electrical power from the input to a second type of electrical power different to the first type of electrical power, the second type of electrical power including DC electrical power. The charging station has outputs connected to the power converter, the outputs configured such that DC electrical power is providable to each of the outputs simultaneously. Each of the outputs is configured to connect to a respective electric vehicle for charging of the electric vehicle.",
+  "plain_english_rewrite": "Fleet depots need to charge many vehicles at once, and giving every vehicle its own complete charger is expensive and wasteful. In my design the station takes in one type of power, typically AC from the grid, and a single shared power converter turns it into DC. That DC bus feeds several outputs, and every output can deliver DC at the same time. Each output connects to its own vehicle. One conversion stage serves the whole row of vehicles, which simplifies the hardware and cuts cost per charging point.",
+  "examiner_cited_ids_in_collection": [
+    "10536015",
+    "10790680",
+    "6545447",
+    "7109604",
+    "8421400"
+  ],
+  "examiner_cited_outside_count": 3,
+  "notes": ""
+}

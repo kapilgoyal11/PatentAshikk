@@ -210,3 +210,32 @@ cited patents, and two were also in the chemistry list. I replaced all three.
 
 I wrote each rewrite myself from the abstract only, without reading the
 claims.
+
+## Stage 2: Test cases, second batch (2026-11-23)
+
+### Which patents I chose and why
+
+7 more electronics cases, which completes my 10:
+
+| patent_id | Title | Area | Examiner-cited in collection | Cited outside |
+|---|---|---|---|---|
+| 12441210 | Fleet charging station architecture | Charging control | 5 | 3 |
+| 12451706 | Multi-voltage vehicle operation | Charging control | 8 | 1 |
+| 12431717 | Bidirectional power management techniques | Charging control | 4 | 0 |
+| 12358398 | Electric power device, display device, charging rate calculation method, and memory medium | Monitoring | 5 | 1 |
+| 12397662 | Battery monitoring method in a rail vehicle | Monitoring | 4 | 2 |
+| 12374925 | NFC charging | Hardware / wireless charging | 10 | 3 |
+| 12362589 | Multiple output charging system and controller | Hardware / wireless charging | 8 | 3 |
+
+I used the same five criteria as the first batch, and no teammate had picked
+any of these. With the first batch, my 10 cases are 4 charging control, 3
+monitoring and 3 hardware, so the electronics results cover the whole domain
+rather than one niche.
+
+I first picked 12365264 (voltage measurement for a vehicle on-board power
+supply), but its abstract in the PatentsView data stops mid-sentence before
+the method steps. I could not describe the idea from the abstract alone
+without reading the claims, so I replaced it with 12397662.
+
+I wrote each rewrite myself from the abstract only, without reading the
+claims.

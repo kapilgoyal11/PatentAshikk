@@ -1,0 +1,24 @@
+{
+  "case_id": "12374925",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12374925",
+  "filing_date": "2022-02-21",
+  "title": "NFC charging",
+  "abstract": "A device includes: an NFC controller; a microcontroller; a charging circuit for an external battery; an energy recovery device; an antenna; and a switch. The NFC controller is configured to selectively control the switch in order to couple the energy recovery device to the charging circuit.",
+  "plain_english_rewrite": "NFC is normally used for data, but its field carries some energy, and I wanted small devices to harvest it to charge a battery. The device has an NFC controller, a microcontroller, an antenna, an energy recovery circuit that pulls power from the received field, a charging circuit for an external battery, and a switch between them. The NFC controller operates the switch. When conditions are right, it connects the energy recovery circuit to the charging circuit, and the harvested energy goes into the battery. The rest of the time, the antenna stays free for normal NFC communication. The result is a small wireless charging path built on hardware the device already has.",
+  "examiner_cited_ids_in_collection": [
+    "10224754",
+    "10461549",
+    "10523041",
+    "11018518",
+    "12249859",
+    "6476585",
+    "8390249",
+    "8594804",
+    "8754614",
+    "9728995"
+  ],
+  "examiner_cited_outside_count": 3,
+  "notes": ""
+}

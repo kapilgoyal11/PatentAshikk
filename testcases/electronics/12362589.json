@@ -1,0 +1,22 @@
+{
+  "case_id": "12362589",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12362589",
+  "filing_date": "2023-09-05",
+  "title": "Multiple output charging system and controller",
+  "abstract": "A multi-port charging system includes a controller having a power input terminal coupled to a DC power output of a converter, multiple power output terminals coupled to the power input terminal, and a communications input terminal. The system includes multiple charger ports, the respective charger ports having a charging power line coupled to a respective one of the power output terminals, and a communications line coupled to the communications input terminal. The controller is configured to control the state of the control output terminal to set a voltage of the DC power output according to a selected highest common compatible voltage of one or more sink devices coupled to one or more respective ones of the charger ports.",
+  "plain_english_rewrite": "With a multi-port charger, the devices plugged in at any moment may each support a different set of voltages. I wanted one shared DC converter to serve every port safely. A controller takes the converter's DC output and splits it across several output terminals, one per charger port. Each port has a power line and a communication line, and all the communication lines run back to the controller. The controller learns from each connected device which voltages it accepts, finds the highest voltage they all support, and sets the converter to that level. Every connected device gets the fastest charging voltage that is still safe for all of them, from a single converter.",
+  "examiner_cited_ids_in_collection": [
+    "10230244",
+    "10277052",
+    "11791650",
+    "6643151",
+    "7256516",
+    "9350185",
+    "9831672",
+    "9917440"
+  ],
+  "examiner_cited_outside_count": 3,
+  "notes": ""
+}
