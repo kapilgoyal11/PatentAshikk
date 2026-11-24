@@ -12,6 +12,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Demo script (Stage 3): docs/demo_script.md with demo case selection rules, night-before setup with two saved backup runs, step-by-step demo with who speaks, timing, failure plan and recorded backup.
 - 2026-11-23: Fix the review screen start command: plain `streamlit run patentscout/review/app.py` fails with "No module named patentscout"; the demo script, reviewer checklist, notes and app docstring now say `python -m streamlit run`, and the demo script hides the Deploy button for the projector.
 - 2026-11-23: Sample reports and usefulness ratings (Stage 4): the 3 sample reports from the full run copied unchanged into results/sample_reports/, team ratings in results/usefulness_ratings.csv with rater_type "team member" (form and row checks updated), Stage 3 notes rewritten with walkthrough, limitations and five questions per part.
+- 2026-11-24: Docker container (professor's request): Dockerfile (Python 3.11, CPU-only PyTorch, embedding model baked in, non-root user), docker-compose.yml (review screen on 8501, data folder mounted at /data, key from .env), .dockerignore, docs/docker.md; 5 offline checks. Built and checked: tests pass inside the image and the review screen loads.
 
 ## Kapil
 
