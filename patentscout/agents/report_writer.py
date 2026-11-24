@@ -58,6 +58,7 @@ from patentscout.state import (
     CaseError,
     CaseState,
     Citation,
+    Feature,
     FeatureMatch,
     PatentRecord,
     Report,
@@ -111,15 +112,16 @@ class Checked(NamedTuple):
     problems: tuple[str, ...]
 
 
+def is_evidence(match: FeatureMatch) -> bool:
+    """A covered or partial match whose quote the quote checker verified."""
+    return bool(match.quote_verified and match.quote and match.verdict in ("covered", "partial"))
+
+
 def build_evidence(state: CaseState) -> list[Evidence]:
     """Label every verified match, best patent first (Red Team ranking), then feature order."""
     order = {s.patent_id: i for i, s in enumerate(rank_patents(state.matches, state.candidates))}
     feature_pos = {f.feature_id: i for i, f in enumerate(state.features)}
-    usable = [
-        m
-        for m in state.matches
-        if m.quote_verified and m.quote and m.verdict in ("covered", "partial")
-    ]
+    usable = [m for m in state.matches if is_evidence(m)]
     usable.sort(
         key=lambda m: (
             order.get(m.patent_id, len(order)),
@@ -410,6 +412,28 @@ def _status_label(report: Report) -> str:
     return STATUS_LABELS.get(report.status, report.status)
 
 
+def unmatched_features(state: CaseState) -> list[Feature]:
+    """Features that no compared patent covers, even partly, with a verified quote."""
+    matched = {m.feature_id for m in state.matches if is_evidence(m)}
+    return [f for f in state.features if f.feature_id not in matched]
+
+
+def _unmatched_section(state: CaseState) -> list[str]:
+    """Report lines listing the unmatched features, worked out in code, not by the model."""
+    if not state.features:
+        return []
+    lines = ["", "## Features with no match in the compared patents", ""]
+    missing = unmatched_features(state)
+    if not missing:
+        return lines + ["_Every feature has at least a partial match with a verified claim quote._"]
+    lines += [f"- **{f.feature_id}**: {' '.join(f.text.split())}" for f in missing]
+    return lines + [
+        "",
+        "None of the compared patents has a verified claim quote for these features. "
+        "That does not show they are new: see the limitations.",
+    ]
+
+
 def render_markdown(state: CaseState) -> str:
     """Render the report as markdown for the review screen and sample reports."""
     report = state.report
@@ -427,6 +451,7 @@ def render_markdown(state: CaseState) -> str:
         lines.append(f"{position}. {statement.text} {''.join(refs)}".rstrip())
     if not report.statements:
         lines.append("_No statement could be backed by a verified claim quote._")
+    lines += _unmatched_section(state)
     lines += ["", "## Citations", ""]
     for (patent_id, claim_number, quote), number in numbers.items():
         claim = f", claim {claim_number}" if claim_number else ""

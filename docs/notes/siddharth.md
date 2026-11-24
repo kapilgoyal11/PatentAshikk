@@ -250,3 +250,50 @@ numbers); what if nobody outside the team rates (the summary shows only team
 ratings and we say so); why check the file in tests (a typo would otherwise
 silently drop a rating from the mean); can raters see each other's ratings
 first (no, the form says to rate before discussing).
+
+## Stage 3d: Report Writer follow-up (2026-11-23)
+
+Two changes from the v1 results. First, the system prompt now says to output
+the JSON object only, starting with { and ending with }. In v1, four reports
+were cut off because the model wrote reasoning before the JSON and ran out of
+output tokens; #30 raised the limit, and this makes the answers shorter too.
+
+Second, every report now has a section "Features with no match in the
+compared patents". It lists each feature that no compared patent covers, even
+partly, with a verified claim quote. Code works this out from the comparison
+table, not the model. Before, the prompt asked the model to end with those
+features, but a statement about something missing has no evidence label to
+cite, so the citation checker removed it and the reviewer never saw it. The
+prompt now tells the model not to write those statements.
+
+Known limitations: "no match" means no match among the compared patents only;
+the section says that it does not show the features are new.
+
+Questions: why in code and not the model (it is an exact set difference, and
+the proposal says exact work runs in code); does partial count as matched
+(yes, a partial verified match is evidence the reviewer should read); does the
+section risk a legal opinion (its text is checked by the same legal-opinion
+test as the statements); does the JSON-only line change results (only the
+text around the JSON, which was thrown away anyway); what if there are no
+features (the section is left out).
+
+## Stage 3a: Demo script (2026-11-23)
+
+`docs/demo_script.md` plans the live demo (rubric 7, 10 points). A real case
+takes 3 to 4 minutes on the model, so the demo starts the live run first, then
+walks through a saved run of the same input made the night before, with each
+agent owner explaining their step, and ends with the reviewer approving on the
+screen. It covers how to pick the demo case from the full-run results, the
+night-before setup (two saved backup runs, a timed rehearsal, a screen
+recording), and what to do when the live run fails, has no internet, or is
+still running at the end.
+
+Known limitations: the demo case is provisional until the full run; the
+timings come from v1 averages, not from a rehearsal on the demo laptop.
+
+Questions: why not run it fully live (3 to 4 minutes of model calls); is the
+saved run cherry-picked (same input, and the evaluation reports every case);
+what does a case cost (about 4 cents on Haiku in v1); what if the model makes
+up a patent (it can only cite evidence code has already verified); what if
+the live run fails (the failure is recorded and shown, and the walkthrough
+continues on the saved run).
