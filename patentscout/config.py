@@ -70,6 +70,7 @@ class Config:
     quote_reask_limit: int = 1
     invalid_output_retries: int = 1
     llm_timeout_seconds: float = 120.0
+    llm_max_output_tokens: int = 8192
 
     # Feature Parser limits (D9)
     min_features: int = 3
@@ -126,6 +127,7 @@ def load_config(env_file: str | os.PathLike[str] | None = ".env") -> Config:
         quote_reask_limit=_env_int("PATENTSCOUT_QUOTE_REASK_LIMIT", 1),
         invalid_output_retries=_env_int("PATENTSCOUT_INVALID_OUTPUT_RETRIES", 1),
         llm_timeout_seconds=_env_float("PATENTSCOUT_LLM_TIMEOUT_SECONDS", 120.0),
+        llm_max_output_tokens=_env_int("PATENTSCOUT_LLM_MAX_OUTPUT_TOKENS", 8192),
         min_features=_env_int("PATENTSCOUT_MIN_FEATURES", 3),
         max_features=_env_int("PATENTSCOUT_MAX_FEATURES", 8),
         top_k=_env_int("PATENTSCOUT_TOP_K", 20),

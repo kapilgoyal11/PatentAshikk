@@ -453,3 +453,91 @@ Likely questions:
 3. *Is it fair to give the baseline the same parser as PatentScout?* That is
    the point: differences in results should come from the design, not from
    one system being stricter about formatting.
+
+### Fix: default output limit for every agent (2026-11-23)
+
+What v1 showed: the cut-off warning added the same day fired in Comparison
+and Report Writer, not only in the baseline. Every agent still used a
+2,048-token output limit. On claims text with 7 or 8 features, Haiku
+sometimes writes its reasoning first and runs out before or inside the
+JSON. In v1 that dropped 12 patents from comparison tables (case 12463249
+lost 5) and cut off Report Writer 4 times. Recall@20 was not affected (it
+comes from Search, before Comparison); blocker accuracy, quotes and reports
+were.
+
+What changed: `PATENTSCOUT_LLM_MAX_OUTPUT_TOKENS` (default 8192) in config;
+`llm.complete` uses it whenever an agent passes no limit. No agent code
+changed. The v1 results are kept as they are: they record this failure, and
+it is fixed before the full evaluation.
+
+Likely questions:
+1. *Does a higher limit cost more?* Only tokens actually written are billed.
+   Answers that used to be cut off now finish, so a few hundred extra
+   output tokens per affected call, fractions of a cent on Haiku.
+2. *Why not tell the model to skip its reasoning instead?* That is a prompt
+   change in each agent owner's files; worth doing, but the limit was the
+   cause of the dropped patents and is one setting in our shared wrapper.
+
+## Version one evaluation (v1, 2026-11-23)
+
+### What ran
+10 cases (D13: 4 chemistry, 3 electronics, 3 medical) x 3 systems (keyword,
+single model, PatentScout) x 2 phrasings (all claims, plain-English
+rewrite) = 60 runs, on `claude-haiku-5-5`, commit `26b1e9a`, total cost
+$0.97 against a $5 cap. To save time the 10 cases ran as two parallel halves
+of 5 into the same run id, then one `report` command built the summary over
+all 10. Side effects, both handled: `run_info.json` lists only the half that
+finished last (the summary and CSVs cover all 10), and each half wrote the
+hand-check sheets for its own cases, so the sheets were deleted and
+regenerated from all 10 cases before anyone labelled them.
+
+### What it found
+| Pooled recall@20 | keyword | single model | PatentScout |
+|---|---|---|---|
+| claims | 28% | 22% | 14% |
+| rewrite | 21% | 19% | 9% |
+
+- PatentScout finds about half as many examiner-cited patents as plain
+  keyword search, in every domain and on both phrasings.
+- Its quotes and citations are 100% verified (the single model: 95 to 98%),
+  and the code checks caught and removed patent numbers named without a
+  citation. Memorization check: 0 of 20 answers named a cited patent.
+- Blocker accuracy is low for every system (20 to 30%).
+- Cost per run: PatentScout about $0.04 and 3.5 minutes; keyword free.
+
+### Why (failure review leads)
+1. Search never queries with the invention as a whole: only each feature's
+   short search terms, fused afterwards. Keyword search runs exactly the
+   query PatentScout never runs.
+2. Ishaan's term check: the Feature Parser paraphrases exact formulas, codes
+   and ranges (0 of 11 kept on case 12463249), which keyword search needs.
+3. Every agent used a 2,048-token output limit; Comparison dropped 12
+   patents and Report Writer was cut off 4 times (fixed in PR #30).
+4. Rewrite overlap flagged 3 rewrites above 40% (12347881 59%, 12143776 46%,
+   12422494 42%); their owners revise them before the full run.
+
+### Limitations of v1
+- 10 cases and one run each; model output varies between fresh runs, so a
+  one-patent difference on one case can be noise. Pooled numbers over 58
+  cited patents per phrasing are the ones to quote.
+- Recall counts only examiner citations inside our collection (58 of 84);
+  a patent the examiner did not cite can still be relevant (the valid-misses
+  sheets measure that).
+
+### Likely questions
+1. *Why is the multi-agent system worse than keyword search?* Its search
+   only used per-feature queries built from paraphrased features; v1 found
+   that and the full run tests the fixes. It is still the only system whose
+   every quote and citation is verified.
+2. *Isn't comparing on the same 10 cases after fixing them biased?* The
+   fixes target mechanisms found in v1 (lost terms, no whole-text query,
+   token limit), not case-specific tuning; the full run adds 20 new cases.
+3. *Why run two halves in parallel?* Half the wall time at the same cost;
+   two processes stay under the API's per-minute limits.
+4. *Is $0.97 the real cost?* It is summed from every call's token counts at
+   the Haiku 5.5 price for prompts up to 100,000 tokens. A call above that
+   is billed at five times the rate, which our flat price config does not
+   model; the largest prompt in v1 is checked before this is quoted.
+5. *What does "Runs that finished with recorded errors" mean?* Runs that
+   were scored but where an agent recorded a problem, such as a patent
+   dropped from the comparison table; listed so no failure is hidden.
