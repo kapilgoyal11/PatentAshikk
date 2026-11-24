@@ -70,9 +70,9 @@ def _rewrite_to(query: str) -> Callable[[str, str, str], str]:
     return responder
 
 
-# F1 and F2 both rank A and B first, so with top_k=2 the fused list is [A, B]
-# and gamma's own hits (C, D) are crowded out: F3 starts uncovered.
-CROWDED = {"alpha": ["A", "B"], "beta": ["A", "B"], "gamma": ["C", "D"]}
+# Every feature keeps its best result in the top k, so a feature is uncovered
+# only when its own search finds nothing: gamma finds nothing, F3 starts uncovered.
+CROWDED = {"alpha": ["A", "B"], "beta": ["A", "B"], "gamma": []}
 SMALL = replace(Config(), top_k=2)
 
 
@@ -302,3 +302,26 @@ def test_whole_text_search_respects_the_cutoff(
     filing = {p: d for p, d in zip(fixture_retriever.index.patent_ids, fixture_retriever.index.filing_dates)}
     assert result.candidates
     assert all(filing[c.patent_id] < np.datetime64(state.cutoff_date) for c in result.candidates)
+
+
+def test_a_crowded_out_feature_keeps_its_best_result() -> None:
+    """F1 and F2 share A and B; with top_k=2, gamma's best (C) still takes a place, so F3 is covered."""
+    retriever = ScriptedRetriever({"alpha": ["A", "B"], "beta": ["A", "B"], "gamma": ["C", "D"]})
+    llm, prompts = _llm(_rewrite_to("unused"))
+    result = search.run(_state("alpha", "beta", "gamma"), llm=llm, retriever=retriever, config=SMALL)
+    assert [c.patent_id for c in result.candidates] == ["A", "C"]
+    assert result.search_attempts[0].features_uncovered == []
+    assert prompts == [] and not result.early_stop.triggered
+
+
+def test_whole_text_results_cannot_crowd_out_a_feature() -> None:
+    """A strong whole-text list fills the free places, but each feature keeps one."""
+    retriever = ScriptedRetriever({"text": ["W1", "W2", "W3"], "alpha": ["A"], "beta": ["B"]})
+    llm, _ = _llm(_rewrite_to("unused"))
+    result = search.run(_state("alpha", "beta"), llm=llm, retriever=retriever, config=replace(Config(), top_k=3))
+    ids = [c.patent_id for c in result.candidates]
+    assert {"A", "B"} <= set(ids) and len(ids) == 3
+    assert "W1" in ids and result.search_attempts[0].features_uncovered == []
+    assert [c.rank for c in result.candidates] == [1, 2, 3]
+    scores = [c.score for c in result.candidates]
+    assert scores == sorted(scores, reverse=True)

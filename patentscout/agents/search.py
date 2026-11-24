@@ -12,11 +12,14 @@ How it works:
    whole invention text also runs once as its own query: v1 showed that the
    per-feature queries alone lose the exact wording a full description
    carries, and found half as many cited patents as plain keyword search.
-2. The per-feature result lists and the whole-text list are fused into one
-   top-k list by weighted reciprocal rank fusion, in code. The whole-text list
-   gets `config.search_full_text_share` of the total weight (0.5: as much as
-   all features together; 0: off). A candidate's `matched_feature_ids` are
-   the features whose own list contained it.
+2. The per-feature result lists and the whole-text list are fused by
+   weighted reciprocal rank fusion, in code. The whole-text list gets
+   `config.search_full_text_share` of the total weight (0.5: as much as all
+   features together; 0: off). The top-k list first keeps, for each feature,
+   its result with the best fused score, so every feature that found anything
+   stays covered; the remaining places go to the highest fused scores. A
+   candidate's `matched_feature_ids` are the features whose own list
+   contained it.
 3. Self-check: a feature is uncovered when none of the final top-k came from
    its query. Only uncovered features are rewritten and searched again.
 4. A feature still uncovered after all retries triggers the early stop:
@@ -114,7 +117,11 @@ def fuse_feature_results(
     config: Config,
     full_text: Sequence[Candidate] = (),
 ) -> list[Candidate]:
-    """Fuse each feature's ranked results, and the whole-text results, into one top-k list."""
+    """Fuse feature and whole-text results into one top-k list that keeps every feature covered.
+
+    Each feature first keeps its best-scoring result (the proposal's coverage
+    rule); the remaining places go to the highest fused scores.
+    """
     ordered = [fid for fid in feature_order if fid in per_feature]
     ranked_ids = [[c.patent_id for c in per_feature[fid]] for fid in ordered]
     lists, weights = list(ranked_ids), [1.0] * len(ranked_ids)
@@ -123,8 +130,15 @@ def fuse_feature_results(
         lists.append([c.patent_id for c in full_text])
         weights.append(whole_weight)
     fused = reciprocal_rank_fusion(lists, weights, config.rrf_k)
+    scores = dict(fused)
+    chosen = _reserve_one_per_feature(ranked_ids, scores, config.top_k)
+    for patent_id, _ in fused:
+        if len(chosen) >= config.top_k:
+            break
+        chosen.add(patent_id)
+    final = [(pid, score) for pid, score in fused if pid in chosen]
     candidates = []
-    for rank, (patent_id, score) in enumerate(fused[: config.top_k], start=1):
+    for rank, (patent_id, score) in enumerate(final, start=1):
         matched = [fid for fid, ids in zip(ordered, ranked_ids) if patent_id in ids]
         candidates.append(
             Candidate(
@@ -136,6 +150,18 @@ def fuse_feature_results(
             )
         )
     return candidates
+
+
+def _reserve_one_per_feature(
+    ranked_ids: Sequence[Sequence[str]], scores: dict[str, float], top_k: int
+) -> set[str]:
+    """For each feature not yet covered, keep its result with the highest fused score."""
+    chosen: set[str] = set()
+    for ids in ranked_ids:
+        if len(chosen) >= top_k or not ids or chosen & set(ids):
+            continue
+        chosen.add(max(ids, key=lambda pid: (scores[pid], -ids.index(pid))))
+    return chosen
 
 
 def uncovered_features(candidates: Sequence[Candidate], feature_order: Sequence[str]) -> list[str]:
