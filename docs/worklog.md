@@ -33,6 +33,8 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Search adds the whole invention text as one more query (share 0.5 of the fused ranking, configurable) and keeps each feature's best result in the top 20; free check on v1's saved features: 13 to 27 of 116 cited patents in the top 20, features uncovered stays 0; 7 new offline tests.
 
+- 2026-11-23: Full evaluation (Stage 4): all 30 cases x 2 phrasings x 3 systems, 180 runs finished, $2.54 of an $8 cap; results/full/ with per-case and per-domain results, outside-collection count, memorization, overlap, challenge cases, hand-check measures and recorded errors; 27 runs hit by the API credit outage deleted and rerun; notes cover the measures audit and where PatentScout does not beat a baseline.
+
 ## Albarrak
 
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.

@@ -30,7 +30,7 @@ from patentscout.config import Config, load_config
 from patentscout.eval.cases import PHRASINGS, load_eval_cases
 from patentscout.eval.memorization import MemoRecord, run_memorization
 from patentscout.eval.overlap import check_rewrites
-from patentscout.eval.report import score_runs, write_report
+from patentscout.eval.report import read_challenge, score_runs, write_report
 from patentscout.eval.runner import (
     Budget,
     BudgetNotSetError,
@@ -112,6 +112,7 @@ def build_report(run_id: str, config: Config, info: dict, cases_arg: Optional[Se
         sheets_dir,
         read_ratings(RATINGS_FILE),
         config,
+        read_challenge(directory),
     )
 
 

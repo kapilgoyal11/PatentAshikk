@@ -585,3 +585,147 @@ Likely questions:
    the evaluation; 0.5 is a stated design rule, and 0 restores v1.
 3. *Why reserve a place per feature?* The proposal requires Search to cover
    every feature; without the reservation, coverage collapsed.
+
+## Stage 4: Full evaluation (run `full`, 2026-11-23)
+
+### What ran
+All 30 cases (10 chemistry, 10 electronics, 10 medical) x 2 phrasings
+(claims, plain-English rewrite) x 3 systems = 180 runs, on
+`claude-haiku-5-5`, total cost $2.54 against an $8 cap. All 180 finished;
+results are in `results/full/`. To fit in one evening the three domains ran
+in three terminals at once into the same run id, then one `report` command
+built the summary over all 30. Before the run, every v1 fix was merged:
+whole-invention query in Search (PR #32), exact identifiers kept by the
+Feature Parser (PR #27), 8,192-token output limits (PRs #24 and #30),
+JSON-only prompts for Comparison and Report Writer (#33, #38) and the five
+rewrites that were over the overlap limit (#36, #39, #40).
+
+What happened during the run, all handled:
+- The API credit ran out part way through. Those runs were saved as
+  finished with a "credit balance is too low" error, so the harness would
+  have reused them. I deleted exactly those 27 run files (matched on that
+  error text), topped up the credit and reran them; no credit error remains.
+- The summary shows commit `fff887e-dirty`. The code is exactly `fff887e`
+  (pushed); "-dirty" only means untracked result files were in the folder
+  when the reruns started.
+- `run_info.json` lists 10 cases and the start time of the last terminal
+  only; the summary, the CSVs and `spent_usd` cover all 30 (the budget is
+  counted across the run id).
+- The hand-check sheets were deleted and regenerated over all 30 cases
+  before anyone labelled them, for the same reason as in v1.
+
+### Measures audit (proposal 5.2)
+| Measure | Value or n/a |
+|---|---|
+| Recall in top 20, plus cited patents outside the collection | value for every run; 55 of 209 cited patents are outside the collection |
+| Hit rate | value for every run |
+| Quote accuracy | value for single model and PatentScout; n/a for keyword search (no quotes) |
+| Feature-match accuracy | from the 45-row hand-labelled sample (PatentScout only: it is the Comparison agent's measure) |
+| Blocker accuracy | value for single model and PatentScout; n/a for keyword search (no blocker) |
+| Citation accuracy | value for single model and PatentScout; n/a for keyword search (no report) |
+| Valid misses | from the 150-row hand-checked sample |
+| Time and cost per report | value for every run |
+| Report usefulness | 1 to 5 ratings of 3 sample reports, from team members (see limitations) |
+Extra checks, not in 5.2 but needed to trust it: memorization (0 of 60
+answers named a cited patent without tools), rewrite overlap (all 30 under
+40%), challenge cases (4 of 4 passed: two vague inputs stopped early, two
+planted instructions changed nothing).
+
+### What the numbers show
+Pooled recall@20 over the 154 cited patents inside the collection:
+| | keyword | single model | PatentScout |
+|---|---|---|---|
+| claims: cited found | 40 (26%) | 37 (24%) | 42 (27%) |
+| rewrite: cited found | 26 (17%) | 32 (21%) | 31 (20%) |
+| hit rate claims / rewrite | 57% / 47% | 57% / 43% | 60% / 53% |
+| quote accuracy | n/a | 99% / 97% | 100% / 100% |
+| citation accuracy | n/a | 98% / 96% | 100% / 100% |
+| blocker accuracy claims / rewrite | n/a | 40% / 27% | 33% / 33% |
+| minutes / cost per run (claims) | 0.01 / $0 | 0.38 / $0.009 | 3.27 / $0.038 |
+
+1. **Finding patents: PatentScout matches the baselines, it does not beat
+   them.** The differences are 1 to 5 patents out of 154, within what one
+   fresh run can change.
+2. **On claim text PatentScout is effectively keyword search.** It found
+   the same number of cited patents as keyword search on 29 of 30 cases
+   (two more on the other, 12355112). The whole-invention query added in PR #32 is
+   what brings those patents in, and claim text is exactly what keyword
+   search is good at. The agents' own per-feature searching adds little
+   there.
+3. **On plain-English rewrites, the realistic input, it adds something.**
+   31 cited patents vs 26 for keyword search (more on 6 cases, fewer on 3,
+   same on 21), about level with the single model (32).
+4. **Where it clearly wins is trust.** It is the only system whose every
+   quote and every citation is verified (100%); the single model's
+   unverified output had 1 to 4% wrong quotes and citations.
+5. **Where it loses.** The single model names the examiner's patent as the
+   blocker more often on claims (40% vs 33%, 12 vs 10 cases); PatentScout is
+   better on rewrites (33% vs 27%). The single model also has higher recall
+   on chemistry claims (47% vs 37%). PatentScout costs about 4 times the
+   single model and takes 3 minutes instead of 20 seconds.
+6. **Before and after, same 10 v1 cases.** PatentScout recall 14% to 28%
+   (claims) and 9% to 22% (rewrite); keyword search unchanged (28%, 21%),
+   so the cases did not get easier. The honest reading of point 2: the
+   fixes brought PatentScout up to keyword level, they did not take it
+   past it. The fixes landed together, so the gain cannot be split exactly
+   between them; the free Search check in the previous section attributes
+   most of it to the whole-invention query.
+7. **Electronics is hard for every system** (5 to 15% recall). It is not
+   because more of its cited patents are outside the collection (17 of 78,
+   fewer than medical's 33 of 83); we have not diagnosed the cause.
+8. **Errors.** 1 of 180 runs recorded an error: Report Writer on 12431717
+   (claims) gave invalid JSON twice; the case went to `awaiting_review`
+   as designed, nothing crashed.
+9. **Hand-checked measures.** Feature-match accuracy 89% (40 of 45 sampled
+   Comparison verdicts judged correct). Valid misses 41% (62 of 150 sampled
+   patents that PatentScout found and the examiner did not cite were judged
+   relevant), so recall against examiner citations alone understates how
+   useful the results are. Report usefulness 3.7 of 5 (15 ratings: 5 team
+   members x 3 reports; chemistry 4.0, medical 3.8, electronics 3.4).
+   Raters noted that a verified quote can still back a wrong verdict (two
+   partial verdicts on the chemistry report) and questioned the medical
+   blocker: quote accuracy shows a quote exists, not that the verdict built
+   on it is right.
+
+All of this is limited to these 30 cases.
+
+### Known limitations
+- One run per case and phrasing; model output varies between runs, so
+  per-case differences of one patent can be noise.
+- The answer key is examiner citations only. A relevant patent the examiner
+  did not cite counts as a miss; the valid-misses sample estimates how
+  often that happens.
+- Hand-check labels were drafted with AI and reviewed row by row by the
+  case owners (all 195 rows carry a review note), who also wrote the cases. That can bias the labels towards
+  agreeing with the system; the sheets record the reviewer for every row.
+- Usefulness ratings come from team members, not from classmates or a
+  patent professional as the proposal planned, so they are not independent;
+  and the three rated reports are the best PatentScout run per domain, so
+  an average report would likely rate lower.
+- v1 ran on November 23, three days after the proposal's November 20 date;
+  the documented change still came before the full run.
+- The 0.5 whole-text share was set as a design rule before testing and not
+  tuned; a different share could trade claims recall for feature coverage.
+
+### Five likely questions
+1. *Is PatentScout better than keyword search?* Not at finding patents
+   from claim text: there it finds the same ones. On plain-English input it
+   finds a few more, and it is the only system that verifies every quote and
+   citation, compares feature by feature, names a blocker and writes a
+   cited report. Those are what the extra cost buys.
+2. *Then why not just use keyword search?* Keyword search returns a list,
+   not an answer: no feature comparison, no quotes, no blocker, no report.
+   And on plain-English input, which is how inventors write, it finds less.
+3. *Why does the single model beat you on blocker accuracy?* On claims it
+   is 12 vs 10 cases out of 30, a small gap that could change on a rerun;
+   on rewrites PatentScout is ahead by the same margin. Neither is good
+   enough to trust without the reviewer, which is why a human approves
+   every report.
+4. *Did fixing the system on the v1 cases bias the result?* The fixes
+   target mechanisms (no whole-text query, lost identifiers, cut-off
+   output), not cases, and the full run adds 20 cases v1 never saw. The
+   keyword baseline staying flat on the v1 cases shows they did not get
+   easier.
+5. *Are the costs real?* They are summed from every call's token counts at
+   Haiku 5.5's price for prompts up to 100,000 tokens; the largest prompt
+   measured was 24,910 tokens, so no call reaches the higher price tier.

@@ -246,3 +246,23 @@ def test_summary_lists_finished_runs_with_recorded_errors(tmp_path: Path, collec
     section = text.split("## Runs that finished with recorded errors")[1]
     assert "FIX0010 / rewrite / single_model: status needs_review; 1 error(s) (single_model 1)" in section
     assert "not a valid action" in section
+
+
+def test_summary_shows_challenge_cases_or_how_to_run_them(tmp_path: Path, collection_by_id: dict) -> None:
+    """The saved challenge-case output appears in the summary; without it, the section says n/a and how to run it."""
+    from patentscout.eval.report import CHALLENGE_FILE, read_challenge
+
+    case = _case()
+    records = run_evaluation([case], {"s": Counting()}, collection_by_id, Budget(cap=1.0), tmp_path / "eval", ["rewrite"])
+    scored = score_runs(records, {case.case_id: case}, lambda ids: {}, 20)
+    config = Config(fake_llm=True)
+
+    assert read_challenge(tmp_path / "eval") is None
+    text = write_report(tmp_path / "r1", {"run_id": "t"}, scored, [], [], tmp_path / "s", None, config).read_text()
+    assert "## Challenge cases" in text and "n/a, not run for this run id" in text
+
+    (tmp_path / "eval" / CHALLENGE_FILE).write_text("PASS  CHAL-VAGUE-1  (vague)\n\n0 of 1 challenge case(s) failed\n")
+    challenge = read_challenge(tmp_path / "eval")
+    text = write_report(tmp_path / "r2", {"run_id": "t"}, scored, [], [], tmp_path / "s", None, config, challenge).read_text()
+    section = text.split("## Challenge cases")[1].split("## Failed")[0]
+    assert "PASS  CHAL-VAGUE-1  (vague)" in section and "0 of 1 challenge case(s) failed" in section
