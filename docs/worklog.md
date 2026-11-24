@@ -38,6 +38,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-17: Feature Parser (Stage 1): real agent replacing the stub; model call through llm.py with three prompt files; invention text fenced by safety.py; D9 limits and vague-input early stop enforced in code; invalid output retried once then recorded (D10); try script for three real-model examples; 20 offline tests.
 - 2026-11-20: Test cases (Stage 2, first batch, D13): 2 chemistry cases, 12347881 and 12322836, from candidate rows 101-200; rewrites written by me from the abstracts only; validate_testcases passes.
 - 2026-11-21: Test cases (Stage 2, second batch): 3 more chemistry cases, 12327849, 12355112 and 12327850, from candidate rows 101-200; all 5 of my chemistry cases done; rewrites written by me from the abstracts only; validate_testcases passes.
+- 2026-11-24: Iteration 1 (Stage 3): failure review of v1 in docs/iteration_log.md (keyword beat PatentScout in 6 of 20 runs; three causes, evidence per case); Feature Parser keeps exact formulas, codes and ranges in search terms (prompt + code safeguard), formulas and codes kept on the v1 claims went from 1/24 to 24/24; try_feature_parser --case term check; 5 new offline tests.
 
 ## Karan
 

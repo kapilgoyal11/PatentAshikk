@@ -16,11 +16,18 @@ How it works:
    `min_features` usable features, or the model's own vague flag, triggers
    the early stop with no feature list; more than `max_features` are cut.
 5. Feature ids F1, F2, ... are assigned in code.
+6. Exact identifiers are kept in code (iteration 1, docs/iteration_log.md):
+   a formula or code from the input (a token mixing letters and digits, such
+   as "LiPF6" or "NCM811") that a feature's text names but its search terms
+   dropped is added back as its own search term, because keyword search
+   matches the exact string. Only identifiers that occur in the input are
+   added, so the model cannot introduce new ones this way.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 from datetime import datetime, timezone
 from string import Template
 from typing import Any, Optional
@@ -36,6 +43,7 @@ logger = logging.getLogger(__name__)
 
 AGENT = "feature_parser"
 _SOURCE = "inventor description"
+_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9.\-]*[A-Za-z0-9]")
 
 
 class _ModelFeature(BaseModel):
@@ -76,14 +84,34 @@ def _clean_terms(terms: list[str]) -> list[str]:
     return cleaned
 
 
-def to_features(answer: _ModelAnswer, max_features: int) -> list[Feature]:
+def exact_identifiers(text: str) -> list[str]:
+    """Formulas and codes in `text`: tokens that mix letters and digits, in order."""
+    found: dict[str, str] = {}
+    for token in _TOKEN.findall(text):
+        if any(c.isdigit() for c in token) and any(c.isalpha() for c in token):
+            found.setdefault(token.lower(), token)
+    return list(found.values())
+
+
+def keep_identifiers(feature_text: str, terms: list[str], identifiers: list[str]) -> list[str]:
+    """Add input identifiers named in the feature text but missing from its terms."""
+    joined = " ".join(terms).lower()
+    named = set(t.lower() for t in _TOKEN.findall(feature_text))
+    missing = [i for i in identifiers if i.lower() in named and i.lower() not in joined]
+    return terms + missing
+
+
+def to_features(
+    answer: _ModelAnswer, max_features: int, source_text: str = ""
+) -> list[Feature]:
     """Turn the model's features into numbered Features, keeping only usable ones."""
+    identifiers = exact_identifiers(source_text)
     usable: list[tuple[str, list[str]]] = []
     for item in answer.features:
         text = " ".join(item.text.split())
         terms = _clean_terms(item.search_terms)
         if text and terms:
-            usable.append((text, terms))
+            usable.append((text, keep_identifiers(text, terms, identifiers)))
     if len(usable) > max_features:
         logger.warning(
             "Feature Parser: model gave %d features; keeping the first %d (D9)",
@@ -168,7 +196,7 @@ def run(
         updates["status"] = "needs_review"
         return state.model_copy(update=updates)
 
-    features = to_features(answer, config.max_features)
+    features = to_features(answer, config.max_features, state.invention_text)
     if answer.too_vague or len(features) < config.min_features:
         reason = answer.vague_reason if answer.too_vague else ""
         updates["early_stop"] = EarlyStop(
