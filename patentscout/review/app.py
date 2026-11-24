@@ -1,7 +1,10 @@
 """Streamlit review screen. Owner: Siddharth.
 
 Run with:
-    streamlit run patentscout/review/app.py
+    python -m streamlit run patentscout/review/app.py
+
+from the repository root. Plain `streamlit run` does not put the repository
+on the import path, so `import patentscout` fails.
 
 A thin screen over `patentscout.review.desk.ReviewDesk`, which holds all the
 logic and is tested without widgets. Three pages:
