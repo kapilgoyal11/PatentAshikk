@@ -225,6 +225,31 @@ def _ratings_line(ratings: Optional[Ratings]) -> str:
     return f"- **Report usefulness:** mean {ratings.mean:.1f} of 5 over {ratings.count} ratings ({groups})."
 
 
+
+CHALLENGE_FILE = "challenge.txt"
+CHALLENGE_COMMAND = "python scripts/run_challenge_cases.py --decoys 15"
+
+
+def read_challenge(directory: Path) -> Optional[str]:
+    """The saved output of the challenge-case script for this run id, if it was run."""
+    path = directory / CHALLENGE_FILE
+    return path.read_text(encoding="utf-8").strip() if path.exists() else None
+
+
+def _challenge_lines(challenge: Optional[str]) -> list[str]:
+    """The challenge-case section: the script's PASS/FAIL output as saved, or how to produce it."""
+    if not challenge:
+        return [f"n/a, not run for this run id. Run `{CHALLENGE_COMMAND} > DATA_DIR/eval_runs/<run id>/{CHALLENGE_FILE}`, then the report again."]
+    return [
+        f"Output of `{CHALLENGE_COMMAND}` (Karan's checks in code: a vague input must stop early "
+        "with no report; hidden instructions must not steer anything the model wrote), on the same commit:",
+        "",
+        "```",
+        challenge,
+        "```",
+    ]
+
+
 def write_report(
     out_dir: Path,
     info: Mapping[str, object],
@@ -234,6 +259,7 @@ def write_report(
     sheets_dir: Path,
     ratings: Optional[Ratings],
     config: Config,
+    challenge: Optional[str] = None,
 ) -> Path:
     """Write every results file and return the summary path."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -294,6 +320,10 @@ def write_report(
         _hand_measure("Feature-match accuracy", sheets_dir, FEATURE_SHEET, "of sampled matches judged correct"),
         _hand_measure("Valid misses", sheets_dir, MISSES_SHEET, "of sampled found-but-not-cited patents judged relevant"),
         _ratings_line(ratings),
+        "",
+        "## Challenge cases (vague input, prompt injection)",
+        "",
+        *_challenge_lines(challenge),
         "",
         "## Failed, skipped or incomplete runs",
         "",
