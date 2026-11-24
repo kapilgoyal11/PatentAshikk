@@ -248,3 +248,19 @@ of") and three shared over 40 percent of their distinctive words with the
 abstract. I rewrote all 7 in everyday words before committing. The final
 rewrites share 20 to 36 percent of their distinctive words with the
 abstracts. The claims-based overlap check still runs in the evaluation.
+
+
+## Stage 2: Rewrite fix after v1 (2026-11-23)
+
+The v1 overlap check flagged my rewrite for 12143776: 46 percent of its
+distinctive words were in the claims, above the 40 percent limit. My other
+two v1 cases passed (11938327 at 22 percent, 12059569 at 19 percent). I
+rewrote it myself from the abstract only, as if explaining it to a friend:
+"hearing aid" instead of "hearing prosthetic device", the processing part
+described by what it does, and each idea said once instead of repeating
+"static electric discharge" and "processor". I also dropped "external",
+which in the abstract describes the whole device, not the battery. It
+shares 15 percent of its distinctive words with the abstract, down from
+31. Claude inserted my text unchanged and did not suggest wording. Kapil
+reruns the claims check before the full run. Only the overlap flag was
+used, no v1 search result.
