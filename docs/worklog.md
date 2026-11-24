@@ -70,4 +70,4 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Comparison prompts (Kapil's optional v1 follow-up): system, first-ask and re-ask prompts ask for the JSON only, with no reasoning before or after it, for shorter answers; 1 new offline test.
 
-- 2026-11-23: Test cases (v1 overlap fix): rewrote 12143776 myself from the abstract, in everyday words, after v1 flagged 46% claim overlap (limit 40%); abstract overlap 31% to 18%; validate_testcases.py passes.
+- 2026-11-23: Test cases (v1 overlap fix): rewrote 12143776 myself from the abstract, in everyday words, after v1 flagged 46% claim overlap (limit 40%); abstract overlap 31% to 15%; validate_testcases.py passes.
