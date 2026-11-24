@@ -11,6 +11,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Report Writer follow-up (Stage 3): prompt asks for the JSON object only (4 v1 reports were cut off by text before the JSON); the report now lists features with no verified match, worked out in code; 4 offline tests.
 - 2026-11-23: Demo script (Stage 3): docs/demo_script.md with demo case selection rules, night-before setup with two saved backup runs, step-by-step demo with who speaks, timing, failure plan and recorded backup.
 - 2026-11-23: Fix the review screen start command: plain `streamlit run patentscout/review/app.py` fails with "No module named patentscout"; the demo script, reviewer checklist, notes and app docstring now say `python -m streamlit run`, and the demo script hides the Deploy button for the projector.
+- 2026-11-23: Sample reports and usefulness ratings (Stage 4): the 3 sample reports from the full run copied unchanged into results/sample_reports/, team ratings in results/usefulness_ratings.csv with rater_type "team member" (form and row checks updated), Stage 3 notes rewritten with walkthrough, limitations and five questions per part.
 
 ## Kapil
 

@@ -1,1 +1,16 @@
 case_id,rater,rater_type,rating,comments
+11770016,Karan Shah,team member,3,"The report identifies relevant patents, but the ranking is not entirely convincing. The language of 10554069 on internal device temperature and housing-based charging control appears closer to the idea, so I would ask the attorney whether it is a stronger blocker than the top pick."
+12322836,Karan Shah,team member,4,"Strongest report of the three: the top patent is a close match and the report clearly says which feature is not covered. I would know where to start, but I would ask the attorney whether the shrinkage limits in the partial matches really distinguish them from the idea."
+12451706,Karan Shah,team member,3,"The top patent is relevant and a good starting point, but the coverage verdicts are not consistent across patents. I would ask the attorney whether the series and parallel configurations are sufficiently disclosed and whether the high-speed and cruising purposes affect the comparison."
+12322836,Albarrak,team member,4,Sensible blocker and 4 of 5 examiner-cited patents found; the 'becomes nonconductive when hot' feature is only backed by loose partial matches.
+12451706,Albarrak,team member,4,Blocker and leads are on target for series/parallel pack switching; one 'covered' call rests on a generic switch-control quote and only 2 of 8 examiner-cited patents were found.
+11770016,Albarrak,team member,4,"Strong leads and every quote checks out, but the blocker's claim never mentions a housing or tissue, so calling the casing-estimate and tissue features fully covered overstates it."
+11770016,Hamdan,team member,4,Blocker matches the invention closely and every statement has a quote; one weak partial verdict on F1.
+12322836,Hamdan,team member,3,"Good leads, but the blocker covers only one feature in full and two partials cite claims that say the opposite of the feature."
+12451706,Hamdan,team member,4,Sensible blocker with clearly stated gaps; found only 2 of 8 cited patents.
+12322836,Ishaan,team member,5,Found 4 of the 5 examiner-cited patents and the blocker is one the examiner cited; clear about which feature it doesn't cover.
+12451706,Ishaan,team member,3,"Good leads on series/parallel switching, but it found only 2 of 8 cited patents and the blocker isn't one the examiner cited."
+11770016,Ishaan,team member,4,"Correct blocker covering 3 of 4 features and short and clear, but it found 4 of the 10 cited patents."
+12322836,Siddharth Katarki,team member,4,"The top patent matches the shrinking current collector closely and every statement points to a quote I can check, so I'd know which patent to read first."
+12451706,Siddharth Katarki,team member,3,"Clear blocker, but the report is long and spreads partial matches across five patents, so it's harder to tell which ones matter most."
+11770016,Siddharth Katarki,team member,4,Clear about which features the top patent covers and which it only partly covers; the last statement lumping four patents together adds little.
