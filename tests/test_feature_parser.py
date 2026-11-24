@@ -267,3 +267,65 @@ def test_injection_cannot_lift_the_feature_cap() -> None:
 def test_parse_answer_tolerates_wrapping_text(text: str) -> None:
     """The JSON object is found even with a code fence or trailing words around it."""
     assert isinstance(feature_parser.parse_answer(text).too_vague, bool)
+
+
+FORMULA_TEXT = (
+    "The coating is a sulfuric acid etched SS316L sheet. An H2SO4 bath at 5-20 wt% "
+    "treats the surface. An aluminum oxide Al2O3 layer sits on top, and a nickel "
+    "underlayer bonds it to the sheet."
+)
+
+
+def test_exact_identifiers_finds_formulas_and_codes_only() -> None:
+    """Identifiers are tokens mixing letters and digits; plain words and numbers are not."""
+    found = feature_parser.exact_identifiers(
+        "Uses LiNi0.8Co0.1Mn0.1O2, NCM811 and LiPF6 at 60 to 96 wt% in claim 1."
+    )
+    assert found == ["LiNi0.8Co0.1Mn0.1O2", "NCM811", "LiPF6"]
+
+
+def test_identifier_named_in_feature_text_is_added_to_terms() -> None:
+    """A formula the feature names but its terms paraphrased away is added back (iteration 1)."""
+    features = [
+        _feature("The sheet is SS316L stainless steel.", "stainless steel sheet", "austenitic steel"),
+        _feature("The bath is H2SO4 at 5-20 wt%.", "acid bath", "H2SO4"),
+        _feature("An Al2O3 layer is on top.", "alumina layer", "ceramic coating"),
+    ]
+    state = _run(FORMULA_TEXT, Recorder(_answer(features)))
+    assert state.features[0].search_terms[-1] == "SS316L"
+    assert state.features[1].search_terms == ["acid bath", "H2SO4"], "already present: not duplicated"
+    assert state.features[2].search_terms[-1] == "Al2O3"
+
+
+def test_identifier_not_in_input_is_never_added() -> None:
+    """Only identifiers from the input are added; the model cannot introduce new ones."""
+    features = [
+        _feature("The sheet is SS316L or SS304 steel.", "stainless steel"),
+        _feature("The bath is acid.", "acid bath"),
+        _feature("An oxide layer is on top.", "oxide layer"),
+    ]
+    state = _run(FORMULA_TEXT, Recorder(_answer(features)))
+    assert state.features[0].search_terms == ["stainless steel", "SS316L"]
+    assert all("SS304" not in t for f in state.features for t in f.search_terms)
+
+
+def test_identifier_only_goes_to_the_feature_that_names_it() -> None:
+    """An identifier is added to the feature whose text names it, not to every feature."""
+    features = [
+        _feature("The sheet is SS316L steel.", "steel sheet"),
+        _feature("The bath is acid.", "acid bath"),
+        _feature("An oxide layer is on top.", "oxide layer"),
+    ]
+    state = _run(FORMULA_TEXT, Recorder(_answer(features)))
+    assert "SS316L" in state.features[0].search_terms
+    assert "SS316L" not in state.features[1].search_terms
+    assert "SS316L" not in state.features[2].search_terms
+
+
+def test_prompt_asks_to_copy_exact_identifiers() -> None:
+    """The system prompt asks for exact identifiers verbatim and forbids invented ones."""
+    fake = Recorder(_answer(NORMAL_FEATURES))
+    _run(NORMAL_TEXT, fake)
+    system = fake.calls[0][1]
+    assert "copied" in system and "character for character" in system
+    assert "Do not add materials, components or values" in system

@@ -21,9 +21,17 @@ for each feature so that each feature can be searched on its own.
 
 ## Search terms
 
-For each feature, give 3 to 8 search terms. Patents are written in deliberately
-formal and unusual language, so a search for everyday words misses them. For
-each feature include:
+For each feature, give 3 to 8 search terms, plus every exact identifier
+described below. Patents are written in deliberately formal and unusual
+language, so a search for everyday words misses them. For each feature include:
+
+- every exact identifier the description gives for that feature, copied
+  character for character, each as its own search term: chemical formulas,
+  compound and material names, product or grade codes, model and standard
+  numbers, and values with their units or ranges. For example "H2SO4",
+  "SS316L", "ISO 9001" and "5-20 wt%". Never replace an exact identifier with
+  a generic phrase such as "acid" or "stainless steel"; keyword search matches
+  the exact string. You may add the generic phrase as a separate term.
 
 - the everyday wording the inventor used, and
 - the formal or generic wording a patent claim would use for the same thing.
@@ -33,6 +41,9 @@ each feature include:
   synonyms for it.
 
 Each search term is a short phrase of 1 to 6 words, not a sentence.
+
+Do not add materials, components or values that the description does not
+mention. Synonyms of what it says are fine; new things are not.
 
 ## When the description is too vague
 
