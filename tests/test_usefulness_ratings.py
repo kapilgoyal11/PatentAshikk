@@ -10,7 +10,7 @@ from patentscout.eval.sheets import read_ratings
 
 RATINGS_FILE = Path(__file__).resolve().parents[1] / "results" / "usefulness_ratings.csv"
 COLUMNS = ["case_id", "rater", "rater_type", "rating", "comments"]
-RATER_TYPES = {"team", "classmate", "professional"}
+RATER_TYPES = {"team member", "classmate", "professional"}
 
 
 def rows() -> list[dict[str, str]]:

@@ -45,7 +45,7 @@ Add one row per report you rated to `results/usefulness_ratings.csv`:
 |---|---|
 | `case_id` | The case id from the report file name, for example `12059569`. |
 | `rater` | Your name. |
-| `rater_type` | `team` if you are on the PatentScout team, `classmate` if you are in the class but not on the team, `professional` for a patent professional. |
+| `rater_type` | `team member` if you are on the PatentScout team, `classmate` if you are in the class but not on the team, `professional` for a patent professional. |
 | `rating` | A whole number from 1 to 5. |
 | `comments` | One or two sentences: the main reason for your rating. Put the text in double quotes if it has a comma. |
 
@@ -63,8 +63,10 @@ their rows with their name.
 
 ## Reading the results
 
-Team members built the system, so their ratings are not independent. The
-summary shows each rater type separately, and the write-up should lead with the
-classmate and professional ratings. With three reports and a handful of raters
-the numbers are small; report them as counts and means, not as proof that the
-system is useful.
+Team members built the system, so their ratings are not independent. For
+this submission all ratings are from team members (`team member`);
+no classmate or patent professional rated, so the slides and the write-up
+must say the ratings are from team members only. The summary shows each
+rater type separately. With three reports and a few raters the numbers are
+small; report them as counts and means, not as proof that the system is
+useful.
