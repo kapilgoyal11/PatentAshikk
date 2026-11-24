@@ -65,3 +65,5 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Fix (reported by Kapil from the real-index cost test): parse_answer in comparison.py reads JSON objects one at a time with raw_decode instead of slicing first { to last }, so a second object or a trailing note with braces no longer drops the patent, and the last valid object (the model's own correction) is used; 11 new offline tests.
 
 - 2026-11-23: Fix (reported by Kapil from the v1 pilot): when no valid answer is found, parse_answer tries once more with one closing brace added, for Haiku answers cut off before their final }; the repaired answer must still fully validate and its quotes are still checked in code; 6 new offline tests.
+
+- 2026-11-23: Comparison prompts (Kapil's optional v1 follow-up): system, first-ask and re-ask prompts ask for the JSON only, with no reasoning before or after it, for shorter answers; 1 new offline test.

@@ -6,4 +6,5 @@ $features
 Claims of patent $patent_id:
 $claims
 
-Return the JSON object with one entry for each of these features: $feature_ids
+Return only the JSON object, with no reasoning before or after it, with one
+entry for each of these features: $feature_ids
