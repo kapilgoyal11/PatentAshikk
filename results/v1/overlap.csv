@@ -1,0 +1,11 @@
+case_id,domain,owner,overlap,flagged,note
+11938327,medical,Hamdan,0.21739130434782608,False,
+12059569,medical,Hamdan,0.19444444444444445,False,
+12143776,medical,Hamdan,0.46153846153846156,True,
+12322836,chemistry,Ishaan,0.07692307692307693,False,
+12347881,chemistry,Ishaan,0.5925925925925926,True,
+12395094,electronics,Albarrak,0.36923076923076925,False,
+12422494,electronics,Albarrak,0.4166666666666667,True,
+12463249,chemistry,Karan,0.08620689655172414,False,
+12479330,electronics,Albarrak,0.2830188679245283,False,
+12506142,chemistry,Karan,0.07142857142857142,False,

@@ -1,0 +1,58 @@
+{
+  "git_commit": "26b1e9a",
+  "started_at": "2026-11-24T00:10:54.537117+00:00",
+  "config": {
+    "model": "claude-haiku-5-5",
+    "fake_llm": false,
+    "model_prices": {
+      "claude-haiku-5-5": {
+        "input": 0.1,
+        "output": 0.5
+      },
+      "claude-sonnet-5-5": {
+        "input": 2.0,
+        "output": 10.0
+      }
+    },
+    "data_dir": "data",
+    "search_max_retries": 2,
+    "red_team_extra_searches": 1,
+    "quote_reask_limit": 1,
+    "invalid_output_retries": 1,
+    "llm_timeout_seconds": 120.0,
+    "min_features": 3,
+    "max_features": 8,
+    "top_k": 20,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "rrf_k": 60,
+    "fusion_weight_keyword": 1.0,
+    "fusion_weight_semantic": 1.0,
+    "quote_fail_threshold": 0.5,
+    "overlap_threshold": 0.4,
+    "budget_cap_usd": 5.0,
+    "single_model_max_steps": 10,
+    "single_model_max_output_tokens": 8192,
+    "eval_feature_sample_per_domain": 15,
+    "eval_misses_per_case": 5,
+    "eval_sample_seed": 20261121
+  },
+  "systems": [
+    "keyword",
+    "single_model",
+    "patentscout"
+  ],
+  "phrasings": [
+    "claims",
+    "rewrite"
+  ],
+  "cases": [
+    "12322836",
+    "12347881",
+    "12463249",
+    "12506142",
+    "12479330"
+  ],
+  "finished_at": "2026-11-24T00:51:58.580098+00:00",
+  "run_id": "v1",
+  "spent_usd": 0.9741293
+}
