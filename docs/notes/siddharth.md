@@ -226,102 +226,128 @@ as the reviewer follows in testing and the demo.
    behavior is tested without a browser: 21 tests cover the queue, the
    decision rules and the resume, and the screen only calls those functions.
 
-## Stage 3b: Sample reports script (2026-11-23)
+## Stage 3: Demo, sample reports, ratings, Report Writer follow-up (2026-11-23)
 
-`scripts/make_sample_reports.py --run-id <run id>` turns saved evaluation runs
-into the three sample novelty reports the proposal lists as a deliverable. It
-reads the PatentScout runs saved under `DATA_DIR/eval_runs/<run id>/`, picks
-one run per domain from the plain-English phrasing, and writes
-`results/sample_reports/<case id>.md` plus a README. Each file has the report
-exactly as the review screen shows it, then the evidence behind it (invention
-text, features, comparison table with verified quotes, Red Team finding, and
-any recorded errors). No model is called; every word comes from the saved run.
+### 3a. Demo script
 
-The pick is rule-based, so nobody can say we hand-picked the best-looking
-output: a finished run with report statements and no early stop, then the
-most examiner-cited patents found, then the fewest errors, then the most
-statements. `--cases` overrides it, and the README records the reason for
-every pick.
+**Walkthrough.** `docs/demo_script.md` plans the live demo (rubric 7, 10 of
+the 20 presentation points). A real case takes about 3 minutes on the model (1.4 to 4.5 in the full run), so
+the demo starts the live run first, then walks through a saved run of the same
+input made the night before, with each agent owner explaining their step, and
+ends with the reviewer approving on the review screen. It covers choosing the
+demo case from the full-run results, the night-before setup on Kapil's laptop
+(saved backup runs, a timed rehearsal, a screen recording), the start command
+`python -m streamlit run patentscout/review/app.py --client.toolbarMode
+minimal`, and what to do when the live run fails, there is no internet, or the
+run is still going at the end.
 
-Known limitations: evaluation runs are never reviewed by a person, so the
-samples are labeled unreviewed drafts; a domain with no usable run is listed
-as a problem instead of being filled.
+**Known limitations.** The timings come from the evaluation, not a rehearsal
+in the room. The saved runs need the night-before setup on the demo laptop.
 
-Questions: are the samples cherry-picked (the rule is fixed and written in the
-README); do they show the system at its best or typical (the best per domain
-by that rule, and the evaluation reports every case); why the plain-English
-phrasing (it is the realistic input); why include the evidence (so a reader
-can check every statement against its quote); why no model call (the samples
-must match what the evaluation measured).
+**Five questions.**
+1. **Why not run it live from start to finish?** It takes about 3 minutes of
+   real model calls. We start it live and explain a saved run of the same input
+   while it works.
+2. **Is the saved run cherry-picked?** It is the same input, run the night
+   before, and the evaluation reports every case, including the weak ones.
+3. **What does one case cost?** About 3 cents on Claude Haiku (full-run
+   average).
+4. **What if the model makes up a patent or a quote?** It cannot cite
+   anything code has not verified; the quote and citation checkers run in code.
+5. **What if the live run fails on stage?** The error is recorded and the case
+   goes to the review queue as "needs attention", which we show, then we carry
+   on with the saved run.
 
-## Stage 3c: Usefulness rating form (2026-11-23)
+### 3b. Sample reports script
 
-`docs/usefulness_rating_form.md` tells a rater what to read (the three sample
-reports and the evidence under each), the one question to answer ("if this
-were your invention, how useful would this report be as a starting point
-before talking to a patent attorney?"), what each number from 1 to 5 means,
-and how to add a row to `results/usefulness_ratings.csv` (case_id, rater,
-rater_type, rating, comments). The evaluation summary already reads that file
-and shows the mean overall and per rater type.
+**Walkthrough.** `scripts/make_sample_reports.py --run-id <run id>` turns
+saved evaluation runs into the three sample novelty reports the proposal lists
+as a deliverable. It reads the PatentScout runs saved under
+`DATA_DIR/eval_runs/<run id>/`, picks one run per domain from the
+plain-English phrasing, and writes `results/sample_reports/<case id>.md` plus
+a README. Each file has the report exactly as the review screen shows it, then
+the evidence behind it (invention text, features, comparison table with
+verified quotes, Red Team finding, recorded errors). No model is called; every
+word comes from the saved run. The pick follows a fixed rule: a finished run
+with report statements and no early stop, then the most examiner-cited patents
+found, then the fewest errors, then the most statements. The README records
+the reason for every pick. Kapil ran it on the full run and the files are
+committed unchanged.
 
-`tests/test_usefulness_ratings.py` checks the real file on every pull request:
-exact columns, ratings 1 to 5, a known case id, a named rater, a rater type of
-team, classmate or professional, and no one rating the same report twice.
+**Known limitations.** Evaluation runs are never reviewed by a person, so the
+samples are labeled unreviewed drafts. The rule shows the best run per domain,
+not a typical one; the evaluation covers the rest.
 
-Known limitations: team members built the system, so their ratings are not
-independent; the form says to lead with classmate and professional ratings.
-Three reports and a few raters give small numbers.
+**Five questions.**
+1. **Are the samples cherry-picked?** They are picked by a fixed rule written
+   in the README, not by hand.
+2. **Best or typical?** Best per domain by that rule; `results/full/` reports
+   every case, including the ones with no cited patent found.
+3. **Why the plain-English phrasing?** It is what a real inventor would type.
+4. **Why include the evidence under each report?** So a reader can check every
+   statement against its quote.
+5. **Why no model call when rendering?** The samples must match exactly what
+   the evaluation measured.
 
-Questions: why a separate team rater type (to keep our own ratings apart from
-independent ones); why one question (a single clear question gives comparable
-numbers); what if nobody outside the team rates (the summary shows only team
-ratings and we say so); why check the file in tests (a typo would otherwise
-silently drop a rating from the mean); can raters see each other's ratings
-first (no, the form says to rate before discussing).
+### 3c. Usefulness rating form
 
-## Stage 3d: Report Writer follow-up (2026-11-23)
+**Walkthrough.** `docs/usefulness_rating_form.md` tells a rater what to read
+(the three sample reports and the evidence under each), the one question to
+answer ("if this were your invention, how useful would this report be as a
+starting point before talking to a patent attorney?"), what each rating from 1
+to 5 means, and how to add a row to `results/usefulness_ratings.csv`
+(case_id, rater, rater_type, rating, comments). The evaluation summary reads
+that file and shows the mean overall and per rater type.
+`tests/test_usefulness_ratings.py` checks every row on every pull request:
+exact columns, ratings 1 to 5, a known case id, a named rater, an allowed
+rater type, and no one rating the same report twice.
 
-Two changes from the v1 results. First, the system prompt now says to output
-the JSON object only, starting with { and ending with }. In v1, four reports
-were cut off because the model wrote reasoning before the JSON and ran out of
-output tokens; #30 raised the limit, and this makes the answers shorter too.
+**Known limitations.** All ratings are from team members (rater type `team
+member`), as the team agreed; no classmate or patent professional rated, so
+the slides must say so. We built the system, so the ratings are not
+independent, and three reports with a few raters give small numbers.
 
-Second, every report now has a section "Features with no match in the
-compared patents". It lists each feature that no compared patent covers, even
-partly, with a verified claim quote. Code works this out from the comparison
-table, not the model. Before, the prompt asked the model to end with those
-features, but a statement about something missing has no evidence label to
-cite, so the citation checker removed it and the reviewer never saw it. The
-prompt now tells the model not to write those statements.
+**Five questions.**
+1. **Who rated the reports?** Only team members. The proposal planned
+   classmates and a patent professional if possible; we did not get them in
+   time and we say that on the slide.
+2. **Why one question?** One clear question gives ratings that can be compared.
+3. **Why is rater type a column?** So outside ratings can be added later and
+   shown separately from ours.
+4. **Why test a data file?** A typo, such as a rating of 7, would otherwise
+   silently drop out of the mean.
+5. **Did raters see each other's ratings first?** The form says to rate before
+   discussing.
 
-Known limitations: "no match" means no match among the compared patents only;
-the section says that it does not show the features are new.
+### 3d. Report Writer follow-up
 
-Questions: why in code and not the model (it is an exact set difference, and
-the proposal says exact work runs in code); does partial count as matched
-(yes, a partial verified match is evidence the reviewer should read); does the
-section risk a legal opinion (its text is checked by the same legal-opinion
-test as the statements); does the JSON-only line change results (only the
-text around the JSON, which was thrown away anyway); what if there are no
-features (the section is left out).
+**Walkthrough.** Two changes from the v1 results. First, the system prompt
+now says to output the JSON object only, starting with { and ending with }. In
+v1, four reports were cut off because the model wrote reasoning before the
+JSON and ran out of output tokens; #30 raised the limit, and this keeps
+answers shorter. Second, every report has a section "Features with no match in
+the compared patents", worked out in code from the comparison table: each
+feature that no compared patent covers, even partly, with a verified quote.
+Before, the prompt asked the model to write those, but a statement about
+something missing has no evidence to cite, so the citation checker removed it.
 
-## Stage 3a: Demo script (2026-11-23)
+**Full-run result (for the slide).** Across 60 PatentScout runs (30 cases, two
+phrasings), the Report Writer fell back to the table-only report once, with a
+recorded error (case 12431717, claims phrasing). Every other run finished
+without a Report Writer error, and every statement that reached a report
+cited a verified quote.
 
-`docs/demo_script.md` plans the live demo (rubric 7, 10 points). A real case
-takes 3 to 4 minutes on the model, so the demo starts the live run first, then
-walks through a saved run of the same input made the night before, with each
-agent owner explaining their step, and ends with the reviewer approving on the
-screen. It covers how to pick the demo case from the full-run results, the
-night-before setup (two saved backup runs, a timed rehearsal, a screen
-recording), and what to do when the live run fails, has no internet, or is
-still running at the end.
+**Known limitations.** "No match" means no match among the compared patents
+only, and the section says it does not show the features are new.
 
-Known limitations: the demo case is provisional until the full run; the
-timings come from v1 averages, not from a rehearsal on the demo laptop.
-
-Questions: why not run it fully live (3 to 4 minutes of model calls); is the
-saved run cherry-picked (same input, and the evaluation reports every case);
-what does a case cost (about 4 cents on Haiku in v1); what if the model makes
-up a patent (it can only cite evidence code has already verified); what if
-the live run fails (the failure is recorded and shown, and the walkthrough
-continues on the saved run).
+**Five questions.**
+1. **Why work out unmatched features in code?** It is an exact set
+   difference, and the proposal says exact work runs in code.
+2. **Does a partial match count as matched?** Yes, a partial verified match is
+   evidence the reviewer should read.
+3. **Could the new section give a legal opinion?** Its wording is fixed in
+   code and passes the same legal-opinion check as the statements.
+4. **What happened in the one fallback?** Code built the report from the verified
+   comparison rows instead (33 statements, all cited), recorded the error,
+   and the case went to the reviewer as normal; nothing crashed.
+5. **What if there are no features?** The section is left out.
