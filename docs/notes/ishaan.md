@@ -167,3 +167,95 @@ request, using D4, D5, no overlap with Karan, abstracts and counts only).
 Row 140 was skipped because its abstract is nearly identical to 12322836.
 All 5 of my chemistry cases are now done. Rewrites are my own, from the
 abstracts only, pasted in unchanged.
+
+## Stage 3: Failure review and documented improvement (2026-11-24)
+
+### What I built and why, in plain English
+
+Version one (`results/v1`) showed PatentScout finding about half as many
+examiner-cited patents as plain keyword search (14% vs 28% on claims, 9% vs
+21% on rewrites), while every quote and citation it showed was verified. The
+failure review in `docs/iteration_log.md` goes case by case: keyword beat
+PatentScout in 6 of 20 runs, tied in 12, lost in 2. Three causes explain the
+gaps; one is in my agent.
+
+**My cause: the Feature Parser paraphrased away exact terms.** Keyword
+search matches exact tokens. The keyword index keeps `lipf6` and `ncm811` as
+single tokens, but my parser turned them into phrases like "lithium salt"
+and "NCM cathode active material". On the 10 v1 cases' claims it kept 1 of
+24 formulas and codes and 13 of 192 numbers in the search terms.
+
+**The change.** Two parts, both in my files:
+- The prompt now says: copy every exact identifier (formula, compound name,
+  code, value with units or range) character for character as its own
+  search term; a generic phrase may be added next to it, never instead of
+  it; and don't add materials the input doesn't mention.
+- A code safeguard: if a feature's text names a formula or code from the
+  input but its search terms dropped it, the code adds it back. It only
+  takes identifiers that appear in the input, so the model can't invent new
+  ones this way. "Model proposes, code decides" again.
+
+**Measured effect of my change alone** (same inputs, model and settings;
+only the parser differs): formulas and codes kept went from 1/24 to 24/24,
+numbers and ranges from 13/192 to 58/192. Rewrites barely change, because
+they contain almost no identifiers.
+
+**How it measures that:** `scripts/try_feature_parser.py --case` runs a test
+case exactly as the evaluation does and reports which exact input terms
+appear in the search terms, grouped into formulas and codes, numbers and
+ranges, and long technical words. It prints features only, never claims.
+
+**The system-level before/after** is the full run vs v1 on the same 10 cases
+(agreed with Kapil instead of a separate rerun). It also includes Kapil's
+whole-invention query and the output-limit fix, so it can't be credited to
+my change alone; the term counts are what isolate mine.
+
+### Known limitations and failure cases
+
+- Term survival shows the terms reach Search, not that recall improves.
+  Recall is measured in the full run.
+- One run per case; the model's output varies between runs (seen on
+  12463249).
+- The safeguard only catches identifiers that mix letters and digits.
+  `TiN` or `NaCl` (no digit) rely on the prompt alone.
+- It only adds an identifier the feature's text names. If the model leaves
+  a formula out of both text and terms, the prompt is the only protection.
+- Numbers in medical claims stayed at 0 kept: they are mostly counts and
+  dimensions written in words in the features.
+- Longer answers: claims output rose about 7%. With the old 2,048-token
+  limit this caused cut-offs; PR #30's 8,192 limit removed them (40 of 40
+  runs clean).
+- The rewrite gaps (12322836, 12059569) are not explained by my cause;
+  they depend on Kapil's whole-invention query.
+
+### Five questions the professor could ask, with answers
+
+1. **Why is the multi-agent system worse than keyword search?**
+   In v1, Search only ran each feature's short search terms, and those terms
+   had lost the exact words keyword search needs. Keyword search ran the
+   whole text, exact words included. We fixed both causes (mine: keep exact
+   terms; Kapil's: add a whole-invention query) and measure them in the full
+   run. PatentScout is still the only system with every quote verified.
+
+2. **How do you know your change helped, without a full rerun?**
+   I isolated it: same 10 inputs, same model, same settings, only my parser
+   different. Formulas and codes kept in the search terms went from 1/24 to
+   24/24. The full run then shows the effect on recall, combined with the
+   other fixes.
+
+3. **Isn't tuning on the same 10 cases cheating?**
+   The change targets a mechanism (paraphrasing loses exact tokens), not a
+   case. It has nothing case-specific, and the full run adds 20 cases the
+   change was never looked at on.
+
+4. **Why not just let the model handle it with a better prompt?**
+   The prompt does most of it, but model output varies, so code guarantees
+   that a formula the feature names reaches the search terms. Same principle
+   as the D9 limits: the model proposes, code decides.
+
+5. **Could the change hurt anything?**
+   It could add noise terms or longer answers. The prompt forbids invented
+   materials and the safeguard only uses identifiers from the input. Answers
+   are 7% longer. A few word-level counts dropped by one on two rewrites,
+   within run-to-run noise. All earlier tests (vague input, limits, retries,
+   injection) still pass.
