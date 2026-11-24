@@ -10,12 +10,23 @@ claim below points to a run id, a case id, or a file in `results/`.
 
 | Item | Value |
 |---|---|
-| Run id | [[from results/v1/]] |
-| Git commit | [[from the run record]] |
-| Cases (D13) | 4 chemistry (12506142, 12463249, 12347881, 12322836), 3 electronics [[ids]], 3 medical [[ids]] |
+| Run id | `v1` (PR #31) |
+| Git commit | `26b1e9a` |
+| Model | `claude-haiku-5-5`; cost $0.97 for 60 runs |
+| Cases (D13) | 4 chemistry (12322836, 12347881, 12463249, 12506142), 3 electronics (12395094, 12422494, 12479330), 3 medical (11938327, 12059569, 12143776) |
 | Systems | keyword, single_model, patentscout |
 | Phrasings | claims, rewrite |
-| Source files | `results/v1/summary.md`, `per_case.csv`, `per_domain.csv` |
+| Source files | `results/v1/summary.md`, `per_case.csv`, `per_domain.csv`, `overlap.csv` |
+
+Headline (pooled Recall@20 over the 58 cited patents inside the collection):
+
+| Phrasing | Keyword | Single model | PatentScout |
+|---|---|---|---|
+| claims | 28% | 22% | 14% |
+| rewrite | 21% | 19% | 9% |
+
+PatentScout's quotes and citations were 100% verified (single model 95–98%),
+and the memorization check found 0 of 20 answers naming a cited patent.
 
 ## 2. Lead from the 2-case pilot (before v1)
 
@@ -92,41 +103,154 @@ collection, or a quote or citation failed. Each one is traced to one stage:
 - **comparison**: found, but quotes failed or the verdicts were wrong;
 - **data**: the cited patent is missing or unusable in the collection, or the rewrite lacks the idea.
 
-### 3.1 Per case
+Recall@20 is computed from Search's ranks 1–20, before Comparison runs
+(Kapil's v1 notes), so a recall miss is caused by features, search terms,
+search, or data, not by Comparison.
 
-| Case | Domain | Phrasing | Recall: keyword | Recall: single model | Recall: PatentScout | Missed cited patents | Found by keyword but not PatentScout | Stage at fault | Evidence |
-|---|---|---|---|---|---|---|---|---|---|
-| [[case]] | | claims | | | | | | | |
-| [[case]] | | rewrite | | | | | | | |
+### 3.1 Per case: Recall@20 (from `results/v1/summary.md`)
 
-### 3.2 Counts
+| Case | Domain | Cited in / outside collection | Keyword (claims) | PatentScout (claims) | Keyword (rewrite) | PatentScout (rewrite) | Formulas and codes in the claims kept in search terms (v1 parser) |
+|---|---|---|---|---|---|---|---|
+| 12322836 | chemistry | 5 / 0 | 80% | 20% | 80% | **0%** | 0 of 1 |
+| 12347881 | chemistry | 12 / 4 | 0% | 0% | 0% | 8% | none in input |
+| 12463249 | chemistry | 3 / 0 | 67% | **0%** | 33% | 33% | 0 of 11 |
+| 12506142 | chemistry | 3 / 0 | 0% | 0% | 0% | 0% | 1 of 7 |
+| 12395094 | electronics | 5 / 2 | 80% | 20% | 20% | 20% | none in input |
+| 12422494 | electronics | 5 / 1 | 0% | 0% | 0% | 0% | none in input |
+| 12479330 | electronics | 7 / 1 | 14% | 29% | 14% | 14% | 0 of 3 |
+| 11938327 | medical | 6 / 0 | 0% | 0% | 17% | 17% | none in input |
+| 12059569 | medical | 5 / 0 | 80% | 80% | 80% | **0%** | none in input |
+| 12143776 | medical | 7 / 18 | 14% | 0% | 0% | 0% | none in input |
 
-| Stage at fault | Runs | Domains | Case ids |
+The last column is from `scripts/try_feature_parser.py`'s term check on the
+same input with the v1 Feature Parser (one run per case, section 5.2).
+
+### 3.2 What failed, how often, and where
+
+**A. Keyword search found cited patents that PatentScout missed: 6 of 20
+runs** (claims: 12322836, 12463249, 12395094, 12143776; rewrite: 12322836,
+12059569). PatentScout found more than keyword in 2 runs (12479330 claims,
+12347881 rewrite). In the other 12 the two tied.
+
+| Cause | Evidence | Runs it can explain | Owner |
 |---|---|---|---|
-| features | | | |
-| search terms | | | |
-| search / fusion | | | |
-| comparison | | | |
-| data | | | |
+| **A1. Search terms lose exact identifiers** (Feature Parser) | v1 parser kept 1 of 24 formulas and codes and 13 of 194 numbers from the claims across the 10 cases (section 5.2); on 12463249 claims, keyword 67% vs PatentScout 0% with 0 of 11 formulas kept | claims runs with formulas or codes: 12322836, 12463249 (chemistry); does not explain the rewrite gaps (rewrites have almost no identifiers) | Ishaan (this PR) |
+| **A2. Search never queries the invention as a whole** | Keyword search runs the whole input as one query; PatentScout only runs each feature's short terms and fuses afterwards (Kapil's v1 notes). Plausible for every gap, including the rewrite gaps on 12322836 and 12059569, where no identifiers were lost | all 6 | Kapil (Search) |
+| **A3. Rewrite too close to the claims** | Overlap check flagged 12347881 (59%), 12143776 (46%), 12422494 (42%) | test validity of 3 rewrite runs, not a system miss | Rewrite owners |
+
+**B. No system found any cited patent: 2 cases on claims** (12422494,
+12506142) and 3 on rewrites (12143776, 12422494, 12506142). Not a PatentScout-specific
+failure; the v1 summaries do not show why (data or a hard case). 26 of the
+84 cited patents are outside the collection and can never be found; those
+are excluded from recall.
+
+**C. By domain** (PatentScout vs keyword, claims): chemistry 5% vs 37%,
+electronics 16% vs 31%, medical 27% vs 31%. The gap is largest in chemistry,
+where the claims carry the most formulas and codes, which fits cause A1.
+
+What the saved summaries cannot show: which candidate list each feature
+query returned. So for any single run, "lost terms" and "no whole-text query"
+cannot be separated; the term-survival counts in section 5.2 isolate the
+first one.
 
 ### 3.3 Quote and citation failures
 
-[[Per case: quotes offered, quotes failed, citation failures; from summary.md.]]
+- **Quote accuracy 100% and citation accuracy 100%** for PatentScout on both
+  phrasings: no quote or citation was shown unverified.
+- **Comparison dropped patents in 5 runs** (12395094 rewrite, 12463249 both,
+  12479330 rewrite, 12506142 claims), recorded as "Invalid model output ...
+  patent left out of the table". Kapil's notes trace these to the 2,048-token
+  output limit (12 patents dropped; 5 on 12463249). Fixed in PR #30. They
+  affect quotes and blocker accuracy, not Recall@20.
+- **Report Writer removed statements in 2 runs** (12322836 rewrite,
+  12347881 rewrite) that named a patent without citing it. The code check
+  worked as designed.
 
 ## 4. The change
 
-**What:** [[one change, in feature_parser.py and/or prompts/feature_parser*.md]]
+**What:** the Feature Parser keeps exact identifiers in the search terms.
+- Prompt (`prompts/feature_parser.md`): every formula, compound name, code,
+  and value with units or ranges is copied character for character as its own
+  search term; generic phrases may be added but never replace it; no
+  materials, components or values the input doesn't mention.
+- Code (`patentscout/agents/feature_parser.py`): an identifier from the input
+  (letters mixed with digits, such as `LiPF6` or `NCM811`) that a feature's
+  text names but its terms dropped is added back. Only identifiers in the
+  input are added, so the model cannot introduce new ones.
 
-**Why:** [[the failure counts above that it targets]]
+**Why:** cause A1 above. Keyword search scores on exact tokens; the keyword
+index keeps `lipf6` and `ncm811` as single tokens, so a paraphrase like
+"lithium salt" cannot match them.
 
-**What it should not affect:** [[e.g. vague-input early stop, injection handling; covered by the existing tests]]
+**What it should not affect:** the vague-input early stop, the 3–8 feature
+limits, invalid-output retry, and untrusted-text handling. All existing
+Feature Parser tests still pass, plus 5 new ones.
 
-## 5. Before and after (same cases, same settings, only the change differs)
+**Other v1 changes going into the full run, by their owners:** Search adds a
+whole-invention query (Kapil, cause A2) and the 8,192-token output limit
+(PR #30). Rewrite owners revise the 3 flagged rewrites.
 
-| Case | Domain | Phrasing | Recall before | Recall after | Hit before | Hit after | Change |
+## 5. Before and after
+
+As agreed with Kapil (2026-11-24), there is no separate rerun. The
+before/after has two parts:
+
+### 5.1 System level: full run vs v1, on the same 10 cases
+
+The full run includes all 10 v1 cases, so its numbers on those cases compared
+with v1 are the system before/after. It combines three changes (this one,
+Kapil's whole-invention query, and the output limit), so it is not this
+change alone.
+
+| Case | Domain | Phrasing | Recall v1 | Recall full run | Hit v1 | Hit full run | Change |
 |---|---|---|---|---|---|---|---|
-| [[case]] | | | | | | | |
+| [[after the full run]] | | | | | | | |
 
 Cases that got worse, and why: [[list every one]]
 
-Before run id: [[v1]] · After run id: [[rerun]] · Commit of the change: [[sha]]
+### 5.2 This change alone: term survival on the v1 cases (2026-11-24)
+
+Same inputs as v1, same model (`claude-haiku-5-5`), same 8,192-token limit;
+only the Feature Parser differs: v1 = `main` at `101c470`, after = this
+branch. One run per case and phrasing, 40 runs, no errors and no cut-offs.
+A term is kept if it appears inside any feature's search terms.
+
+**Claims text, totals over the 10 cases:**
+
+| Exact input terms | v1 parser | After the change |
+|---|---|---|
+| Formulas and codes | 1 of 24 (4%) | **24 of 24 (100%)** |
+| Numbers and ranges | 13 of 192 (7%) | 58 of 192 (30%) |
+| Long technical words | 62 of 163 (38%) | 82 of 163 (50%) |
+
+**Claims text, per case** (formulas and codes / numbers and ranges):
+
+| Case | v1 parser | After |
+|---|---|---|
+| 12322836 | 0/1 · 2/11 | 1/1 · 9/11 |
+| 12347881 | – · 0/10 | – · 0/10 |
+| 12463249 | 0/11 · 0/28 | 11/11 · 16/28 |
+| 12506142 | 1/7 · 10/22 | 7/7 · 17/22 |
+| 12395094 | – · 1/15 | – · 4/15 |
+| 12422494 | – · 0/9 | – · 2/9 |
+| 12479330 | 0/3 · 0/23 | 3/3 · 10/23 |
+| 11938327 | – · 0/28 | – · 0/28 |
+| 12059569 | – · 0/18 | – · 0/18 |
+| 12143776 | – · 0/28 | – · 0/28 |
+
+**Rewrites:** formulas and codes 0/2 → 2/2 (12479330 only); long technical
+words 26/55 in both versions. Rewrites have almost no identifiers, so the
+change barely affects them, as expected.
+
+**Did anything get worse?** Long technical words on 12322836 rewrite went
+from 4/10 to 3/10, and on 12395094 rewrite from 4/8 to 3/8; feature counts
+moved by at most 1 per case (for example 11938327 claims 8 → 7). These are
+within the run-to-run variation seen on 12463249 (section 2). Output tokens
+on claims rose 7% (15,542 → 16,690 over 10 runs).
+
+**Limits:** one run per case; the three medical cases' claims numbers
+stayed at 0 kept in both versions (they are mostly counts and dimensions
+that the features describe in words); and term survival shows the terms
+reach Search, not that recall improves. Recall is measured in 5.1.
+
+Commit of the change: `e30d78c`. v1 run id: `v1`. Full-run id: [[after the full run]].
