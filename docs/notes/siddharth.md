@@ -225,3 +225,29 @@ as the reviewer follows in testing and the demo.
 5. **Why keep the logic separate from the Streamlit code?** So the important
    behavior is tested without a browser: 21 tests cover the queue, the
    decision rules and the resume, and the screen only calls those functions.
+
+## Stage 3d: Report Writer follow-up (2026-11-23)
+
+Two changes from the v1 results. First, the system prompt now says to output
+the JSON object only, starting with { and ending with }. In v1, four reports
+were cut off because the model wrote reasoning before the JSON and ran out of
+output tokens; #30 raised the limit, and this makes the answers shorter too.
+
+Second, every report now has a section "Features with no match in the
+compared patents". It lists each feature that no compared patent covers, even
+partly, with a verified claim quote. Code works this out from the comparison
+table, not the model. Before, the prompt asked the model to end with those
+features, but a statement about something missing has no evidence label to
+cite, so the citation checker removed it and the reviewer never saw it. The
+prompt now tells the model not to write those statements.
+
+Known limitations: "no match" means no match among the compared patents only;
+the section says that it does not show the features are new.
+
+Questions: why in code and not the model (it is an exact set difference, and
+the proposal says exact work runs in code); does partial count as matched
+(yes, a partial verified match is evidence the reviewer should read); does the
+section risk a legal opinion (its text is checked by the same legal-opinion
+test as the statements); does the JSON-only line change results (only the
+text around the JSON, which was thrown away anyway); what if there are no
+features (the section is left out).
