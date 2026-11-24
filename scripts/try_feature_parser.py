@@ -86,29 +86,64 @@ def _show(name: str, state: CaseState) -> None:
         )
 
 
-def _exact_terms(text: str) -> list[str]:
-    """Input terms keyword search depends on: tokens with a digit, and long words."""
+_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9.%/+\-]*[A-Za-z0-9%]|[0-9]")
+
+
+def _strip_claim_refs(text: str) -> str:
+    """Remove claim numbering and claim references, which are not technical terms."""
     body = re.sub(r"(?m)^\s*\d+\.\s", "", text)
-    body = re.sub(r"\bclaim \d+\b", "", body, flags=re.I)
-    tokens = re.findall(r"[A-Za-z0-9][A-Za-z0-9.%/+\-]*[A-Za-z0-9%]|[0-9]", body)
-    seen: dict[str, str] = {}
-    for token in tokens:
-        if token.lower() in _FILLER:
-            continue
-        if any(ch.isdigit() for ch in token) or len(token) >= _LONG_WORD:
-            seen.setdefault(token.lower(), token)
-    return list(seen.values())
+    return re.sub(
+        r"\b(?:any one of |any of )?claims? \d+(?:\s*(?:,|or|and|to|-)\s*\d+)*",
+        "",
+        body,
+        flags=re.I,
+    )
+
+
+def _category(token: str) -> str | None:
+    """Classify a token: formula/code, number/range, long word, or None."""
+    has_digit = any(ch.isdigit() for ch in token)
+    has_alpha = any(ch.isalpha() for ch in token)
+    if has_digit and has_alpha:
+        return "formulas and codes"
+    if has_digit:
+        return "numbers and ranges"
+    if len(token) >= _LONG_WORD and token.lower() not in _FILLER:
+        return "long technical words"
+    return None
+
+
+def _exact_terms(text: str) -> dict[str, list[str]]:
+    """Input terms keyword search depends on, grouped by category."""
+    groups: dict[str, dict[str, str]] = {}
+    for token in _TOKEN.findall(_strip_claim_refs(text)):
+        category = _category(token)
+        if category:
+            groups.setdefault(category, {}).setdefault(token.lower(), token)
+    return {name: list(found.values()) for name, found in groups.items()}
 
 
 def _show_term_check(text: str, state: CaseState) -> None:
-    """Print which exact input terms survive into the features' search terms."""
+    """Print which exact input terms survive into the search terms, and which were added."""
     terms = " | ".join(t.lower() for f in state.features for t in f.search_terms)
-    exact = _exact_terms(text)
-    kept = [t for t in exact if t.lower() in terms]
-    lost = [t for t in exact if t.lower() not in terms]
-    print(f"\n--- term check: {len(kept)} of {len(exact)} exact input terms kept ---")
-    print(f"kept: {', '.join(kept) or '(none)'}")
-    print(f"lost: {', '.join(lost) or '(none)'}")
+    print("\n--- term check (exact input terms found in some search term) ---")
+    for name, exact in _exact_terms(text).items():
+        kept = [t for t in exact if t.lower() in terms]
+        lost = [t for t in exact if t.lower() not in terms]
+        print(f"{name}: {len(kept)} of {len(exact)} kept")
+        print(f"    kept: {', '.join(kept) or '(none)'}")
+        print(f"    lost: {', '.join(lost) or '(none)'}")
+    source = text.lower()
+    added = sorted(
+        {
+            word
+            for f in state.features
+            for t in f.search_terms
+            for word in _TOKEN.findall(t.lower())
+            if len(word) >= 4 and word not in source
+        }
+    )
+    print(f"search-term words not in the input ({len(added)}): {', '.join(added) or '(none)'}")
 
 
 def _case_state(path: str, phrasing: str, config: Config) -> CaseState | None:

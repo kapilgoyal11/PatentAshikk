@@ -25,9 +25,40 @@ PatentScout on recall, most sharply for chemistry on the claims text
 Parser paraphrases precise claim wording, so exact terms that keyword search
 depends on (chemical names, numbers, ranges) are lost from the search terms.
 
-Check on case 12463249 (claims text) with `scripts/try_feature_parser.py
---case`: [[share of exact technical terms from the input kept in the search
-terms; examples kept and lost]]
+### Check on case 12463249, claims text (2026-11-23)
+
+`scripts/try_feature_parser.py --case testcases/chemistry/12463249.json
+--phrasing claims`, real model (`claude-haiku-5-5`), run twice. The term check
+counts an input term as kept if it appears inside any feature's search terms.
+
+| Exact input terms | Run 1 | Run 2 |
+|---|---|---|
+| Formulas and product codes (e.g. `LiPF6`, `LiClO4`, `NCM811`, `LiNi0.8Co0.1Mn0.1O2`, the doped LLZO formula) | 0 of 11 | 0 of 11 |
+| Long technical words (e.g. `glutaronitrile`, `diacrylate`, `plasticizer`) | 6 of 16 | 8 of 16 |
+| Numbers and ranges (e.g. `60`–`96` wt%, `10-2000` nm) | few; the meaningful ranges were lost | same |
+
+What the evidence shows:
+- **Every chemical formula and product code was lost from the search terms in
+  both runs.** The feature *text* sometimes names them (run 1's F3 listed
+  LiFePO4, NCM811, NCM523, NCM622), but the search terms replace them with
+  generic phrases such as "NCM cathode active material" and "lithium salt
+  electrolyte additive". These exact strings are the terms a keyword search
+  over claims matches on.
+- **Numeric ranges were lost.** The 60–96 wt% loading became "electrode
+  active material loading wt%", and the 10–2000 nm size became "nanoparticle
+  diameter nm".
+- **The model adds words that are not in the input**: 37 in run 2, e.g.
+  "carbon black", "nanotube", "graded", "garnet-type". Some are useful
+  synonyms (garnet for LLZO); others name materials the claims don't mention.
+- **Output varies between runs.** The same input gave different feature
+  splits and terms, so a single run per case is noisy.
+
+The same case's plain-English rewrite gave 5 features with no formulas in the
+input to lose, which fits the pilot: the gap is sharpest on the claims text.
+
+Reading: this supports the hypothesis for one chemistry case on the claims
+text. It is one case, so the v1 failure review below decides whether it is
+the main cause.
 
 ## 3. Failure review
 
