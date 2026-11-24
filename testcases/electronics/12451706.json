@@ -1,0 +1,22 @@
+{
+  "case_id": "12451706",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12451706",
+  "filing_date": "2022-08-03",
+  "title": "Multi-voltage vehicle operation",
+  "abstract": "A system in an electric or hybrid vehicle includes two or more battery packs to power one or more motors of the vehicle to move the vehicle. A controller dynamically activates an operational mode of the vehicle during vehicle operation, the operational mode being one of a plurality of possible operational modes. Each of the possible operational modes defines which of the two or more battery packs are connected to the one or more motors and, based on two or more of the two or more battery packs being connected to the one or more motors, also defines an interconnection among the two or more of the two or more battery packs. The plurality of possible operational modes includes a first operational mode defining a series connection between the two or more battery packs and second operational mode defining a parallel connection between the two or more battery packs.",
+  "plain_english_rewrite": "An EV with two or more battery packs usually has them permanently wired in one configuration. I wanted the vehicle to rewire them on the fly while driving. A controller chooses among several operating modes. Each mode defines which packs are connected to the motors and, when more than one is connected, how they're linked together. The two key modes are series and parallel. Series gives high voltage, which suits high-speed driving or heavy power demand. Parallel gives lower voltage with more capacity, which suits efficient cruising or low-load operation. The controller can also take a pack offline entirely. The vehicle runs at whatever bus voltage fits the moment instead of being tied to a single fixed one.",
+  "examiner_cited_ids_in_collection": [
+    "10040363",
+    "10500980",
+    "10770908",
+    "10850725",
+    "12263749",
+    "7692404",
+    "8823323",
+    "9172254"
+  ],
+  "examiner_cited_outside_count": 1,
+  "notes": ""
+}
