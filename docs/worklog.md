@@ -46,6 +46,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-20: Test cases (Stage 2, first batch, D13): 2 chemistry cases, 12347881 and 12322836, from candidate rows 101-200; rewrites written by me from the abstracts only; validate_testcases passes.
 - 2026-11-21: Test cases (Stage 2, second batch): 3 more chemistry cases, 12327849, 12355112 and 12327850, from candidate rows 101-200; all 5 of my chemistry cases done; rewrites written by me from the abstracts only; validate_testcases passes.
 - 2026-11-24: Iteration 1 (Stage 3): failure review of v1 in docs/iteration_log.md (keyword beat PatentScout in 6 of 20 runs; three causes, evidence per case); Feature Parser keeps exact formulas, codes and ranges in search terms (prompt + code safeguard), formulas and codes kept on the v1 claims went from 1/24 to 24/24; try_feature_parser --case term check; 5 new offline tests.
+- 2026-11-24: Iteration log section 5.1: full run vs v1 on the 10 shared cases (PatentScout recall@20 14% -> 28% claims, 9% -> 22% rewrites, keyword unchanged); caught up with keyword on claims, ahead on rewrites; three fixes landed together; 2 runs got worse, both listed.
 
 ## Karan
 
@@ -57,6 +58,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Test cases (Stage 4): 3 more chemistry cases, 12463242, 12451520 and 12506147, from the first 100 candidate rows (granted 2023 or later, 3 to 20 examiner-cited patents in the collection, no other_domains, filed-on-or-after = 0, H01M); rewrites written from the abstracts only; word overlap with the claims 0.27 to 0.31, under the 0.4 limit; validate_testcases passes.
 - 2026-11-23: Challenge cases rerun live on current main (commit 231de33) with claude-haiku-5-5 and 15 decoy patents: 4 of 4 passed; model, commit and pass/fail output added to docs/security_review.md.
 - 2026-11-23: Test cases (Stage 4): revised the rewrites for 12327850, 12327849 and 12347881 (taken over from Ishaan, who owns the cases) to bring them under the 40% overlap limit; written from the abstracts only; overlap with the claims is now 0.26, 0.29 and 0.14; only plain_english_rewrite changed; validate_testcases passes.
+- 2026-11-23: Safety review (known limitation): documented the false-positive log warning when "act as" appears inside a normal feature (log only, no result changes) in docs/security_review.md and my notes; safety.py not changed before the live demo; also updated my notes now that the challenge cases have run on the real model.
 
 ## Hamdan
 
