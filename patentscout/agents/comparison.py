@@ -88,11 +88,10 @@ def _check_answer(value: object, expected_ids: Sequence[str]) -> dict[str, _Mode
     return {match.feature_id: match for match in answer.matches}
 
 
-def parse_answer(text: str, expected_ids: Sequence[str]) -> dict[str, _ModelMatch]:
-    """Parse the model's answer from its last valid JSON object; raise ValueError if none.
-
-    The last one wins because a model may answer, then write a corrected answer.
-    """
+def _valid_answers(
+    text: str, expected_ids: Sequence[str]
+) -> tuple[list[dict[str, _ModelMatch]], str]:
+    """Return every valid answer in the text, in order, and the last problem seen."""
     valid: list[dict[str, _ModelMatch]] = []
     problem = "no JSON object in model output"
     for value in _json_objects(text):
@@ -100,6 +99,21 @@ def parse_answer(text: str, expected_ids: Sequence[str]) -> dict[str, _ModelMatc
             valid.append(_check_answer(value, expected_ids))
         except ValueError as error:
             problem = str(error)
+    return valid, problem
+
+
+def parse_answer(text: str, expected_ids: Sequence[str]) -> dict[str, _ModelMatch]:
+    """Parse the model's answer from its last valid JSON object; raise ValueError if none.
+
+    The last one wins because a model may answer, then write a corrected answer.
+    If none is valid, the text is tried once more with one closing brace added,
+    because a model may leave off the final "}"; that answer must still fully validate.
+    """
+    valid, problem = _valid_answers(text, expected_ids)
+    if not valid:
+        valid, _ = _valid_answers(text + "}", expected_ids)
+        if valid:
+            logger.info("Comparison answer was missing its final brace; repaired")
     if not valid:
         raise ValueError(problem)
     return valid[-1]

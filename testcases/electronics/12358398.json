@@ -1,0 +1,19 @@
+{
+  "case_id": "12358398",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12358398",
+  "filing_date": "2020-12-17",
+  "title": "Electric power device, display device, charging rate calculation method, and memory medium",
+  "abstract": "In an electric power device and a charging rate calculation method according to the present invention, a control unit: calculates a sum total (FCC) of respective full charging capacities of a plurality of detachable/attachable batteries; calculates a sum total (RC) of respective present charging capacities of the plurality of detachable/attachable batteries; and calculates an RSOC, which is an overall state of charge (SOC) of the plurality of detachable/attachable batteries, on the basis of the calculated sum total (FCC) of full charging capacities and the calculated sum total (RC) of present charging capacities.",
+  "plain_english_rewrite": "Equipment that uses several removable, swappable batteries needs one honest \"percent remaining\" figure. Averaging the individual SOC readings gets it wrong, because the batteries may have different capacities or ages. A pack at 50% that holds twice as much energy should count for more. My method works in actual capacity instead. The controller adds up the full-charge capacity of every attached battery to get a total FCC, adds up the charge each one currently holds to get a total RC, and divides one by the other. That ratio, the RSOC, is the overall state of charge of the whole set, correctly weighted no matter which batteries are installed.",
+  "examiner_cited_ids_in_collection": [
+    "6532425",
+    "7952224",
+    "9272635",
+    "9365129",
+    "9827871"
+  ],
+  "examiner_cited_outside_count": 1,
+  "notes": ""
+}

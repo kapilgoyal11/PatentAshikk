@@ -1,0 +1,17 @@
+{
+  "case_id": "12463242",
+  "domain": "chemistry",
+  "owner": "Karan",
+  "patent_id": "12463242",
+  "filing_date": "2022-06-29",
+  "title": "Advanced cathode materials for long-life lithium-ion batteries",
+  "abstract": "A cathode is provided that includes a catholyte material and cathode active material particles. The cathode active material particles include an electrically conductive core and a cathode active material. The electrically conductive core is formed of an electrically conductive material. The cathode active material is disposed on a surface of the electrically conductive core.",
+  "plain_english_rewrite": "I'm designing the positive electrode for a battery. The electrode is built from tiny particles, and each particle has a core that conducts electricity well. The material that actually stores the charge is coated on the surface of that core. These coated particles are mixed with an ion-carrying electrolyte material inside the electrode. The conductive core gives electrons an easy path through each particle, while the electrolyte mixed in gives ions a path to the same particles.",
+  "examiner_cited_ids_in_collection": [
+    "10374221",
+    "10741845",
+    "11581582"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}

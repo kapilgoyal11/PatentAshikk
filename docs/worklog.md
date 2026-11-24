@@ -21,12 +21,15 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Fix the single-model baseline being cut off by the 2048-token output limit (3 of 4 pilot runs had no final answer): its own output limit in config (8192), a warning in llm.py when a reply hits the limit, and parse_action takes the last valid JSON action like Comparison; the eval summary now lists runs that finished with recorded errors; 6 new offline tests.
 
+- 2026-11-23: Default output limit for every model call is now a config value (8192, was a hard-coded 2048): v1 showed Comparison and Report Writer answers cut off on long claims, dropping 12 patents from comparison tables; 1 new offline test.
+
 - 2026-11-23: Version one evaluation: search index built on the full collection; cost test, model chosen (claude-haiku-5-5, docs/model_choice.md); 10 cases x 3 systems x 2 phrasings on commit 26b1e9a for $0.97; results in results/v1/ (PatentScout recall@20 14% claims / 9% rewrite vs keyword 28% / 21%; quotes and citations 100% verified).
 
 ## Albarrak
 
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
 - 2026-11-20: Test cases (Stage 2, first batch per D13): 3 electronics cases (12479330, 12422494, 12395094) created with new_testcase.py, replacing my first three picks after Kapil's review; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
+- 2026-11-23: Test cases (Stage 2, second batch): 7 more electronics cases (12441210, 12451706, 12431717, 12358398, 12397662, 12374925, 12362589), all 10 done; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
 
 ## Ishaan
 
@@ -41,6 +44,8 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-19: Red Team agent (Stage 3): blocker chosen in code from verified quotes, model only explains; reasoning checked for quotes, other patent numbers and legal wording with one retry; covers_all_features and early stop (D11a); one bounded extra search; 34 offline tests.
 - 2026-11-20: Safety and challenge cases (Stage 4): signal scan and legal-opinion check in safety.py, 4 challenge cases (2 vague, 2 injection) with a planted patent, run_challenge_cases.py with code checks, security review doc; 35 offline tests. Not yet run on the real model.
 - 2026-11-22: Challenge cases run live once on the real model with 15 decoy patents: 4 of 4 passed; result added to docs/security_review.md.
+- 2026-11-23: Test cases (Stage 4): 3 more chemistry cases, 12463242, 12451520 and 12506147, from the first 100 candidate rows (granted 2023 or later, 3 to 20 examiner-cited patents in the collection, no other_domains, filed-on-or-after = 0, H01M); rewrites written from the abstracts only; word overlap with the claims 0.27 to 0.31, under the 0.4 limit; validate_testcases passes.
+- 2026-11-23: Challenge cases rerun live on current main (commit 231de33) with claude-haiku-5-5 and 15 decoy patents: 4 of 4 passed; model, commit and pass/fail output added to docs/security_review.md.
 
 ## Hamdan
 
@@ -55,3 +60,5 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-21: Fix (reported by Kapil): load_patents in comparison.py returns {} for an empty id list instead of crashing with a pyarrow ArrowTypeError; 1 new offline test.
 
 - 2026-11-23: Fix (reported by Kapil from the real-index cost test): parse_answer in comparison.py reads JSON objects one at a time with raw_decode instead of slicing first { to last }, so a second object or a trailing note with braces no longer drops the patent, and the last valid object (the model's own correction) is used; 11 new offline tests.
+
+- 2026-11-23: Fix (reported by Kapil from the v1 pilot): when no valid answer is found, parse_answer tries once more with one closing brace added, for Haiku answers cut off before their final }; the repaired answer must still fully validate and its quotes are still checked in code; 6 new offline tests.

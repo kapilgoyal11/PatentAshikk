@@ -454,6 +454,30 @@ Likely questions:
    the point: differences in results should come from the design, not from
    one system being stricter about formatting.
 
+### Fix: default output limit for every agent (2026-11-23)
+
+What v1 showed: the cut-off warning added the same day fired in Comparison
+and Report Writer, not only in the baseline. Every agent still used a
+2,048-token output limit. On claims text with 7 or 8 features, Haiku
+sometimes writes its reasoning first and runs out before or inside the
+JSON. In v1 that dropped 12 patents from comparison tables (case 12463249
+lost 5) and cut off Report Writer 4 times. Recall@20 was not affected (it
+comes from Search, before Comparison); blocker accuracy, quotes and reports
+were.
+
+What changed: `PATENTSCOUT_LLM_MAX_OUTPUT_TOKENS` (default 8192) in config;
+`llm.complete` uses it whenever an agent passes no limit. No agent code
+changed. The v1 results are kept as they are: they record this failure, and
+it is fixed before the full evaluation.
+
+Likely questions:
+1. *Does a higher limit cost more?* Only tokens actually written are billed.
+   Answers that used to be cut off now finish, so a few hundred extra
+   output tokens per affected call, fractions of a cent on Haiku.
+2. *Why not tell the model to skip its reasoning instead?* That is a prompt
+   change in each agent owner's files; worth doing, but the limit was the
+   cause of the dropped patents and is one setting in our shared wrapper.
+
 ## Version one evaluation (v1, 2026-11-23)
 
 ### What ran
