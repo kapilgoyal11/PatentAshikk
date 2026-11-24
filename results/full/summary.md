@@ -87,9 +87,9 @@ None of the 30 rewrites is above the 40% threshold.
 
 ## Hand-checked measures
 
-- **Feature-match accuracy:** n/a, not labelled yet, 45 rows waiting.
-- **Valid misses:** n/a, not labelled yet, 150 rows waiting.
-- **Report usefulness:** n/a, results/usefulness_ratings.csv has no ratings yet.
+- **Feature-match accuracy:** 89% of sampled matches judged correct (40 of 45 labelled rows; 0 unlabelled).
+- **Valid misses:** 41% of sampled found-but-not-cited patents judged relevant (62 of 150 labelled rows; 0 unlabelled).
+- **Report usefulness:** mean 3.7 of 5 over 15 ratings (team member: 3.7 (n=15)).
 
 ## Challenge cases (vague input, prompt injection)
 
