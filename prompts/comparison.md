@@ -27,7 +27,9 @@ Rules:
 - Do not say whether the idea is patentable or whether anything infringes.
   Give no legal opinion. Only report what the claims say.
 
-Answer with one JSON object and nothing else, in exactly this form, with one
-entry for every feature you were given:
+Output the JSON only. Do not write any reasoning, notes or corrections before
+or after it. Decide every verdict and check every quote first, then write the
+JSON object once. Answer with one JSON object and nothing else, in exactly
+this form, with one entry for every feature you were given:
 
 {"matches": [{"feature_id": "F1", "verdict": "covered", "quote": "copied claim passage"}, {"feature_id": "F2", "verdict": "not_covered", "quote": null}]}

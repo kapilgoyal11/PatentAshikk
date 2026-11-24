@@ -7,6 +7,9 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Report Writer (Stage 1): real agent replacing the stub; code-built evidence list of verified quotes the model cites by label; every statement checked in code (citation checker, traced quote, no uncited patent numbers, no quotation marks, no legal opinion) with one re-ask then removal; legal opinion after the re-ask flags the case; fixed limitations text and draft status set by code; table fallback on invalid output or model failure; markdown renderer; 21 offline tests; fake Report Writer added to the shared graph and challenge tests.
 - 2026-11-23: Review screen (Stage 2): review desk with the queue (agent failures, early stops, draft reports), full case view, approve or override with notes saved as a ReviewDecision and the graph resumed from its checkpoint, new-case submission; Streamlit screen on top; shares checkpoints.db with patentscout.run and loads it strictly; reviewer checklist; 21 offline tests; fixture pipeline run end to end through the screen.
 - 2026-11-23: Sample reports script (Stage 3): scripts/make_sample_reports.py renders the three sample novelty reports from saved evaluation runs (one per domain, rule-based pick or --cases), with the evidence behind each report and a README explaining every pick; no model call; 7 offline tests.
+- 2026-11-23: Usefulness rating form (Stage 3): docs/usefulness_rating_form.md (question, 1-5 scale, rater types team/classmate/professional) and results/usefulness_ratings.csv (header only, ready for ratings); 5 offline tests check every row the team adds.
+- 2026-11-23: Report Writer follow-up (Stage 3): prompt asks for the JSON object only (4 v1 reports were cut off by text before the JSON); the report now lists features with no verified match, worked out in code; 4 offline tests.
+- 2026-11-23: Demo script (Stage 3): docs/demo_script.md with demo case selection rules, night-before setup with two saved backup runs, step-by-step demo with who speaks, timing, failure plan and recorded backup.
 
 ## Kapil
 
@@ -33,12 +36,14 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
 - 2026-11-20: Test cases (Stage 2, first batch per D13): 3 electronics cases (12479330, 12422494, 12395094) created with new_testcase.py, replacing my first three picks after Kapil's review; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
 - 2026-11-23: Test cases (Stage 2, second batch): 7 more electronics cases (12441210, 12451706, 12431717, 12358398, 12397662, 12374925, 12362589), all 10 done; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
+- 2026-11-23: Revised the 12422494 rewrite (overlap with the claims was 42%, limit 40%; 154 words) to 99 words in plain language, written by me from the abstract only.
 
 ## Ishaan
 
 - 2026-11-17: Feature Parser (Stage 1): real agent replacing the stub; model call through llm.py with three prompt files; invention text fenced by safety.py; D9 limits and vague-input early stop enforced in code; invalid output retried once then recorded (D10); try script for three real-model examples; 20 offline tests.
 - 2026-11-20: Test cases (Stage 2, first batch, D13): 2 chemistry cases, 12347881 and 12322836, from candidate rows 101-200; rewrites written by me from the abstracts only; validate_testcases passes.
 - 2026-11-21: Test cases (Stage 2, second batch): 3 more chemistry cases, 12327849, 12355112 and 12327850, from candidate rows 101-200; all 5 of my chemistry cases done; rewrites written by me from the abstracts only; validate_testcases passes.
+- 2026-11-24: Iteration 1 (Stage 3): failure review of v1 in docs/iteration_log.md (keyword beat PatentScout in 6 of 20 runs; three causes, evidence per case); Feature Parser keeps exact formulas, codes and ranges in search terms (prompt + code safeguard), formulas and codes kept on the v1 claims went from 1/24 to 24/24; try_feature_parser --case term check; 5 new offline tests.
 
 ## Karan
 
@@ -49,6 +54,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-22: Challenge cases run live once on the real model with 15 decoy patents: 4 of 4 passed; result added to docs/security_review.md.
 - 2026-11-23: Test cases (Stage 4): 3 more chemistry cases, 12463242, 12451520 and 12506147, from the first 100 candidate rows (granted 2023 or later, 3 to 20 examiner-cited patents in the collection, no other_domains, filed-on-or-after = 0, H01M); rewrites written from the abstracts only; word overlap with the claims 0.27 to 0.31, under the 0.4 limit; validate_testcases passes.
 - 2026-11-23: Challenge cases rerun live on current main (commit 231de33) with claude-haiku-5-5 and 15 decoy patents: 4 of 4 passed; model, commit and pass/fail output added to docs/security_review.md.
+- 2026-11-23: Test cases (Stage 4): revised the rewrites for 12327850, 12327849 and 12347881 (taken over from Ishaan, who owns the cases) to bring them under the 40% overlap limit; written from the abstracts only; overlap with the claims is now 0.26, 0.29 and 0.14; only plain_english_rewrite changed; validate_testcases passes.
 
 ## Hamdan
 
@@ -65,3 +71,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Fix (reported by Kapil from the real-index cost test): parse_answer in comparison.py reads JSON objects one at a time with raw_decode instead of slicing first { to last }, so a second object or a trailing note with braces no longer drops the patent, and the last valid object (the model's own correction) is used; 11 new offline tests.
 
 - 2026-11-23: Fix (reported by Kapil from the v1 pilot): when no valid answer is found, parse_answer tries once more with one closing brace added, for Haiku answers cut off before their final }; the repaired answer must still fully validate and its quotes are still checked in code; 6 new offline tests.
+
+- 2026-11-23: Comparison prompts (Kapil's optional v1 follow-up): system, first-ask and re-ask prompts ask for the JSON only, with no reasoning before or after it, for shorter answers; 1 new offline test.
+
+- 2026-11-23: Test cases (v1 overlap fix): rewrote 12143776 myself from the abstract, in everyday words, after v1 flagged 46% claim overlap (limit 40%); abstract overlap 31% to 15%; validate_testcases.py passes.

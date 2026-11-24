@@ -15,7 +15,8 @@ Write 3 to 8 short statements in plain English:
 - Start with the patent most likely to block the idea: which features its
   claims cover, which they only partly cover, and which they do not cover.
 - Then say what the other compared patents add, if anything.
-- End with the features no compared patent covers, if there are any.
+- Do not write statements about features that no compared patent covers.
+  Software lists those features in the report.
 - Every statement must cite at least one evidence label that supports it.
   Cite only labels from the list you were given. A statement you cannot back
   with a label must not be written.
@@ -34,6 +35,8 @@ Rules:
   not give legal advice. Only report what the evidence shows and how close
   each patent is.
 
-Answer with one JSON object and nothing else, in exactly this form:
+Output the JSON object only. Do not write any reasoning, notes or other text
+before or after it: start your answer with { and end it with }. The answer
+must be in exactly this form:
 
 {"statements": [{"text": "plain English statement", "evidence": ["E1", "E2"]}]}

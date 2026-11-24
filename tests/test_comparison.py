@@ -18,7 +18,7 @@ import pytest
 
 from patentscout.agents import comparison
 from patentscout.config import Config
-from patentscout.llm import LLMClient, LLMError
+from patentscout.llm import LLMClient, LLMError, read_prompt
 from patentscout.state import Candidate, CaseState, Claim, Feature, PatentRecord
 from patentscout.tools.quote_checker import check_quote
 
@@ -626,3 +626,17 @@ def test_repaired_answer_with_a_made_up_quote_ends_not_verified(
 
     match = find(result, "FIX0001", "F1")
     assert match.verdict == "not_verified" and match.quote is None
+
+
+def test_every_prompt_asks_for_the_json_only(collection_by_id: dict) -> None:
+    """The system, first-ask and re-ask messages all ask for the JSON with no reasoning."""
+    script = {
+        ("FIX0001", "first"): [answer({"F1": ("covered", "not in any claim")})],
+        ("FIX0001", "reask"): [answer({}, ids=("F1",))],
+    }
+    _, model = run_with(script, collection_by_id, state=make_state(("FIX0001",)))
+
+    (_, _, first), (_, _, reask) = model.calls
+    assert "Output the JSON only" in read_prompt("comparison")
+    assert "Return only the JSON object, with no reasoning" in first
+    assert "Return only the JSON object, with no reasoning" in reask

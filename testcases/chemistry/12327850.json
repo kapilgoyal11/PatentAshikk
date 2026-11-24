@@ -6,7 +6,7 @@
   "filing_date": "2021-01-11",
   "title": "Battery module and battery pack including the same",
   "abstract": "A battery module according to an embodiment of the present disclosure includes: a battery cell stack in which a plurality of battery cells are stacked; a module frame for housing the battery cell stack; and a first thermal conductive resin layer located between the battery cell stack and the bottom portion of the module frame, wherein the bottom portion includes a first region, a second region and a third region, the third region is located between the first region and the second region, which are separated from each other, a first thermal conductive resin layer is formed on the first region and the second region, and at least one through hole is formed in the third region.",
-  "plain_english_rewrite": "I built a battery module with a stack of battery cells and a module frame that houses the stack. A first thermal conductive resin layer sits between the stack and the bottom portion of the frame. That bottom portion has three regions: a first and a second region that are separated from each other, and a third region located between them. The resin layer is formed on the first and second regions, and the third region has at least one through hole.",
+  "plain_english_rewrite": "I'm designing a battery pack building block. A bunch of cells are packed side by side inside an enclosure. To carry heat from them into the enclosure's floor, I spread a heat-conducting adhesive under the group of cells. The floor is not coated all over. Two separate patches are coated, with a bare strip between them, and that strip has one or more openings cut right through it.",
   "examiner_cited_ids_in_collection": [
     "11476512",
     "11594776",

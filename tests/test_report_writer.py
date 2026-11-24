@@ -14,7 +14,8 @@ import pytest
 
 from patentscout.agents import report_writer
 from patentscout.config import Config
-from patentscout.llm import LLMClient, LLMError
+from patentscout.llm import LLMClient, LLMError, read_prompt
+from patentscout.safety import contains_legal_opinion
 from patentscout.state import (
     LIMITATIONS_TEXT,
     Candidate,
@@ -345,6 +346,44 @@ def test_render_markdown_shows_statements_citations_and_limitations(collection_b
     assert f"2. {SECOND} [2]" in text
     assert f'[1] Patent FIX0001, claim 1: "{collection_by_id["FIX0001"].claims[0].text}"' in text
     assert text.rstrip().endswith(LIMITATIONS_TEXT)
+
+
+def test_render_markdown_lists_features_with_no_verified_match(collection_by_id) -> None:
+    """Features with no covered or partial verified quote are listed by code, before the citations."""
+    state, _ = run_with(make_state(collection_by_id), collection_by_id, [reply((GOOD, ["E1"]))])
+    text = report_writer.render_markdown(state)
+
+    assert [f.feature_id for f in report_writer.unmatched_features(state)] == ["F3"]
+    section = text.split("## Features with no match in the compared patents")[1].split("## Citations")[0]
+    assert "**F3**" in section and "**F1**" not in section and "**F2**" not in section
+    assert "does not show they are new" in section
+    assert not contains_legal_opinion(section)
+    assert text.rstrip().endswith(LIMITATIONS_TEXT)
+
+
+def test_unverified_or_not_covered_matches_do_not_count_as_matched(collection_by_id) -> None:
+    """A not_verified or not_covered verdict, or an unverified quote, leaves the feature unmatched."""
+    state = make_state(collection_by_id)
+    unverified = [m.model_copy(update={"quote_verified": False}) for m in state.matches]
+    state = state.model_copy(update={"matches": unverified})
+
+    assert [f.feature_id for f in report_writer.unmatched_features(state)] == ["F1", "F2", "F3"]
+
+
+def test_render_markdown_says_when_every_feature_is_matched(collection_by_id) -> None:
+    """With every feature matched the section says so instead of an empty list."""
+    state, _ = run_with(make_state(collection_by_id), collection_by_id, [reply((GOOD, ["E1"]))])
+    state = state.model_copy(update={"features": state.features[:2]})
+
+    assert "Every feature has at least a partial match" in report_writer.render_markdown(state)
+
+
+def test_prompt_asks_for_the_json_object_only() -> None:
+    """The system prompt tells the model to write nothing before or after the JSON."""
+    prompt = read_prompt("report_writer")
+
+    assert "Output the JSON object only" in prompt
+    assert "start your answer with {" in prompt
 
 
 def test_render_markdown_without_report() -> None:
