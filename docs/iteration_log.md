@@ -270,9 +270,10 @@ v1 overlap check), so these three rewrite rows don't compare like for like.
 - **12479330 claims (electronics): 2 → 1 of 7.** PatentScout now matches
   keyword search (1) instead of beating it. This case has formulas or codes
   in its claims (section 3.1), so the new exact-term queries, together with
-  the whole-text query taking half the result slots
+  the whole-text query, which carries half the ranking weight
   (`search_full_text_share` 0.5), may have pushed one feature-specific match
-  out of the top 20. The saved summaries don't show which.
+  out of the top 20. Each feature still keeps its best result in the top 20.
+  The saved summaries don't show which change caused it.
 - **11938327 rewrite (medical): 1 → 0 of 6.** It lost its only hit, while
   keyword search still finds 1. This case has no formulas or codes, so my
   change does not touch it (section 5.2 shows feature counts for it moving
