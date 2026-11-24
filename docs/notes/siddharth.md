@@ -304,7 +304,8 @@ rater type, and no one rating the same report twice.
 
 **Known limitations.** All ratings are from team members (rater type `team
 member`), as the team agreed; no classmate or patent professional rated, so
-the slides must say so. We built the system, so the ratings are not
+the slides must say so. The rated reports are the best run per domain, so the
+slide says "ratings of the best run per domain, by team members". We built the system, so the ratings are not
 independent, and three reports with a few raters give small numbers.
 
 **Five questions.**

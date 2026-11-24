@@ -66,7 +66,9 @@ their rows with their name.
 Team members built the system, so their ratings are not independent. For
 this submission all ratings are from team members (`team member`);
 no classmate or patent professional rated, so the slides and the write-up
-must say the ratings are from team members only. The summary shows each
+must say the ratings are from team members only. The three sample reports
+are the best run per domain (the rule in `results/sample_reports/README.md`),
+so word the slide as "ratings of the best run per domain, by team members". The summary shows each
 rater type separately. With three reports and a few raters the numbers are
 small; report them as counts and means, not as proof that the system is
 useful.
