@@ -23,6 +23,8 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Default output limit for every model call is now a config value (8192, was a hard-coded 2048): v1 showed Comparison and Report Writer answers cut off on long claims, dropping 12 patents from comparison tables; 1 new offline test.
 
+- 2026-11-23: Version one evaluation: search index built on the full collection; cost test, model chosen (claude-haiku-5-5, docs/model_choice.md); 10 cases x 3 systems x 2 phrasings on commit 26b1e9a for $0.97; results in results/v1/ (PatentScout recall@20 14% claims / 9% rewrite vs keyword 28% / 21%; quotes and citations 100% verified).
+
 ## Albarrak
 
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
