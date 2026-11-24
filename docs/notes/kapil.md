@@ -676,6 +676,16 @@ Pooled recall@20 over the 154 cited patents inside the collection:
 8. **Errors.** 1 of 180 runs recorded an error: Report Writer on 12431717
    (claims) gave invalid JSON twice; the case went to `awaiting_review`
    as designed, nothing crashed.
+9. **Hand-checked measures.** Feature-match accuracy 89% (40 of 45 sampled
+   Comparison verdicts judged correct). Valid misses 41% (62 of 150 sampled
+   patents that PatentScout found and the examiner did not cite were judged
+   relevant), so recall against examiner citations alone understates how
+   useful the results are. Report usefulness 3.7 of 5 (15 ratings: 5 team
+   members x 3 reports; chemistry 4.0, medical 3.8, electronics 3.4).
+   Raters noted that a verified quote can still back a wrong verdict (two
+   partial verdicts on the chemistry report) and questioned the medical
+   blocker: quote accuracy shows a quote exists, not that the verdict built
+   on it is right.
 
 All of this is limited to these 30 cases.
 
@@ -686,10 +696,12 @@ All of this is limited to these 30 cases.
   did not cite counts as a miss; the valid-misses sample estimates how
   often that happens.
 - Hand-check labels were drafted with AI and reviewed row by row by the
-  case owners, who also wrote the cases. That can bias the labels towards
+  case owners (all 195 rows carry a review note), who also wrote the cases. That can bias the labels towards
   agreeing with the system; the sheets record the reviewer for every row.
 - Usefulness ratings come from team members, not from classmates or a
-  patent professional as the proposal planned, so they are not independent.
+  patent professional as the proposal planned, so they are not independent;
+  and the three rated reports are the best PatentScout run per domain, so
+  an average report would likely rate lower.
 - v1 ran on November 23, three days after the proposal's November 20 date;
   the documented change still came before the full run.
 - The 0.5 whole-text share was set as a design rule before testing and not
