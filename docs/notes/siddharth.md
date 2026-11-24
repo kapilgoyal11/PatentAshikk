@@ -226,6 +226,85 @@ as the reviewer follows in testing and the demo.
    behavior is tested without a browser: 21 tests cover the queue, the
    decision rules and the resume, and the screen only calls those functions.
 
+## Stage 3b: Sample reports script (2026-11-23)
+
+`scripts/make_sample_reports.py --run-id <run id>` turns saved evaluation runs
+into the three sample novelty reports the proposal lists as a deliverable. It
+reads the PatentScout runs saved under `DATA_DIR/eval_runs/<run id>/`, picks
+one run per domain from the plain-English phrasing, and writes
+`results/sample_reports/<case id>.md` plus a README. Each file has the report
+exactly as the review screen shows it, then the evidence behind it (invention
+text, features, comparison table with verified quotes, Red Team finding, and
+any recorded errors). No model is called; every word comes from the saved run.
+
+The pick is rule-based, so nobody can say we hand-picked the best-looking
+output: a finished run with report statements and no early stop, then the
+most examiner-cited patents found, then the fewest errors, then the most
+statements. `--cases` overrides it, and the README records the reason for
+every pick.
+
+Known limitations: evaluation runs are never reviewed by a person, so the
+samples are labeled unreviewed drafts; a domain with no usable run is listed
+as a problem instead of being filled.
+
+Questions: are the samples cherry-picked (the rule is fixed and written in the
+README); do they show the system at its best or typical (the best per domain
+by that rule, and the evaluation reports every case); why the plain-English
+phrasing (it is the realistic input); why include the evidence (so a reader
+can check every statement against its quote); why no model call (the samples
+must match what the evaluation measured).
+
+## Stage 3c: Usefulness rating form (2026-11-23)
+
+`docs/usefulness_rating_form.md` tells a rater what to read (the three sample
+reports and the evidence under each), the one question to answer ("if this
+were your invention, how useful would this report be as a starting point
+before talking to a patent attorney?"), what each number from 1 to 5 means,
+and how to add a row to `results/usefulness_ratings.csv` (case_id, rater,
+rater_type, rating, comments). The evaluation summary already reads that file
+and shows the mean overall and per rater type.
+
+`tests/test_usefulness_ratings.py` checks the real file on every pull request:
+exact columns, ratings 1 to 5, a known case id, a named rater, a rater type of
+team, classmate or professional, and no one rating the same report twice.
+
+Known limitations: team members built the system, so their ratings are not
+independent; the form says to lead with classmate and professional ratings.
+Three reports and a few raters give small numbers.
+
+Questions: why a separate team rater type (to keep our own ratings apart from
+independent ones); why one question (a single clear question gives comparable
+numbers); what if nobody outside the team rates (the summary shows only team
+ratings and we say so); why check the file in tests (a typo would otherwise
+silently drop a rating from the mean); can raters see each other's ratings
+first (no, the form says to rate before discussing).
+
+## Stage 3d: Report Writer follow-up (2026-11-23)
+
+Two changes from the v1 results. First, the system prompt now says to output
+the JSON object only, starting with { and ending with }. In v1, four reports
+were cut off because the model wrote reasoning before the JSON and ran out of
+output tokens; #30 raised the limit, and this makes the answers shorter too.
+
+Second, every report now has a section "Features with no match in the
+compared patents". It lists each feature that no compared patent covers, even
+partly, with a verified claim quote. Code works this out from the comparison
+table, not the model. Before, the prompt asked the model to end with those
+features, but a statement about something missing has no evidence label to
+cite, so the citation checker removed it and the reviewer never saw it. The
+prompt now tells the model not to write those statements.
+
+Known limitations: "no match" means no match among the compared patents only;
+the section says that it does not show the features are new.
+
+Questions: why in code and not the model (it is an exact set difference, and
+the proposal says exact work runs in code); does partial count as matched
+(yes, a partial verified match is evidence the reviewer should read); does the
+section risk a legal opinion (its text is checked by the same legal-opinion
+test as the statements); does the JSON-only line change results (only the
+text around the JSON, which was thrown away anyway); what if there are no
+features (the section is left out).
+
 ## Stage 3a: Demo script (2026-11-23)
 
 `docs/demo_script.md` plans the live demo (rubric 7, 10 points). A real case
