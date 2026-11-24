@@ -21,6 +21,7 @@ rules are in `CLAUDE.md`; choices the proposal left open are in
 5. [Run the evaluation](#5-run-the-evaluation)
 6. [Where things live](#6-where-things-live)
 7. [Architecture](#7-architecture)
+8. [Results and limitations](#8-results-and-limitations)
 
 ## 1. Setup
 
@@ -219,3 +220,54 @@ overrides every final report, on the review screen (`patentscout/review/`).
 ranking, quote checking, citation checking, checking every patent number
 exists in the collection, and every metric. Patent and invention text are
 treated as untrusted data (`patentscout/safety.py`).
+
+## 8. Results and limitations
+
+From the recorded run in `results/full/summary.md`: 30 cases, each run with
+the patent's claim text and with a plain-English rewrite, on three systems
+(180 runs), with `claude-haiku-5-5`, for $2.54 in total. The main measure is
+recall in the top 20: the share of examiner-cited patents inside the
+collection that a system returns in its top 20.
+
+- **Recall@20 (mean per case):** on claim text, PatentScout 32%, keyword
+  search 30%, single model 28%. On plain-English rewrites, PatentScout 22%,
+  single model 22%, keyword search 20%. Hit rate (at least one cited patent in
+  the top 20) on rewrites: PatentScout 53%, keyword 47%, single model 43%.
+- **Checked output:** PatentScout's quote accuracy and citation accuracy are
+  both 100%, against 97 to 99% and 96 to 98% for the single model.
+  Feature-match accuracy is 89% on a hand-checked sample of 45 matches.
+- **Cost and time:** about $0.03 to $0.04 and 2.6 to 3.3 minutes per
+  PatentScout run.
+- **Other checks:** with no search tools, the model named an examiner-cited
+  patent from memory in 0 of 60 answers. All 4 challenge cases passed (vague
+  input stopped early; hidden instructions did not steer the output). 41% of
+  a hand-checked sample of found-but-not-cited patents were judged relevant.
+  The three sample reports averaged 3.7 of 5 for usefulness (15 ratings).
+- **Weakest domain: electronics.** Recall was 5 to 15% for every system,
+  against 18 to 47% for chemistry and 28 to 44% for medical. In 3 of the 10
+  electronics cases no system found any cited patent in either phrasing. We
+  report this as a gap in our collection and our electronics cases, which
+  the 30-case run does not explain; it is not something a change of system
+  fixed.
+
+The differences between systems are a few points on 30 cases, so they may not
+hold on another test set. PatentScout's clearest gain over the baselines is
+that every quote and citation it shows is checked in code, not that it
+finds many more patents.
+
+**Limitations.**
+- U.S. patents only, in English, from our battery classes (D1). No foreign
+  patents and no research papers; 55 of the 209 examiner-cited patents fall
+  outside the collection, and no system can find them.
+- 30 test cases (10 per domain), each run once per phrasing. Model output
+  varies between runs, so per-case differences of one patent can be noise.
+  All claims are limited to this test set.
+- The hand-check labels (feature matches and valid misses) were drafted with
+  AI and then reviewed row by row by the case owners, who also wrote the
+  cases. That can bias the labels towards agreeing with the system.
+- Usefulness ratings come from team members, not independent reviewers.
+- The answer key is the examiner's citations, which are not a complete list
+  of relevant patents.
+- PatentScout is a first-pass search, not a legal opinion. Missing results do
+  not prove an idea is new, and every report is a draft for a human
+  reviewer.
