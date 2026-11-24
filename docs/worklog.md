@@ -6,6 +6,7 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Report Writer (Stage 1): real agent replacing the stub; code-built evidence list of verified quotes the model cites by label; every statement checked in code (citation checker, traced quote, no uncited patent numbers, no quotation marks, no legal opinion) with one re-ask then removal; legal opinion after the re-ask flags the case; fixed limitations text and draft status set by code; table fallback on invalid output or model failure; markdown renderer; 21 offline tests; fake Report Writer added to the shared graph and challenge tests.
 - 2026-11-23: Review screen (Stage 2): review desk with the queue (agent failures, early stops, draft reports), full case view, approve or override with notes saved as a ReviewDecision and the graph resumed from its checkpoint, new-case submission; Streamlit screen on top; shares checkpoints.db with patentscout.run and loads it strictly; reviewer checklist; 21 offline tests; fixture pipeline run end to end through the screen.
+- 2026-11-23: Report Writer follow-up (Stage 3): prompt asks for the JSON object only (4 v1 reports were cut off by text before the JSON); the report now lists features with no verified match, worked out in code; 4 offline tests.
 - 2026-11-23: Demo script (Stage 3): docs/demo_script.md with demo case selection rules, night-before setup with two saved backup runs, step-by-step demo with who speaks, timing, failure plan and recorded backup.
 
 ## Kapil
