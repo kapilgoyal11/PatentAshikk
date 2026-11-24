@@ -8,10 +8,18 @@ SearchAttempt.
 
 How it works:
 1. Each feature's query (its search terms, or its text if it has none) runs
-   through combined keyword + meaning-based search with the date filter.
-2. The per-feature result lists are fused into one top-k list by reciprocal
-   rank fusion, in code. A candidate's `matched_feature_ids` are the features
-   whose own list contained it.
+   through combined keyword + meaning-based search with the date filter. The
+   whole invention text also runs once as its own query: v1 showed that the
+   per-feature queries alone lose the exact wording a full description
+   carries, and found half as many cited patents as plain keyword search.
+2. The per-feature result lists and the whole-text list are fused by
+   weighted reciprocal rank fusion, in code. The whole-text list gets
+   `config.search_full_text_share` of the total weight (0.5: as much as all
+   features together; 0: off). The top-k list first keeps, for each feature,
+   its result with the best fused score, so every feature that found anything
+   stays covered; the remaining places go to the highest fused scores. A
+   candidate's `matched_feature_ids` are the features whose own list
+   contained it.
 3. Self-check: a feature is uncovered when none of the final top-k came from
    its query. Only uncovered features are rewritten and searched again.
 4. A feature still uncovered after all retries triggers the early stop:
@@ -68,6 +76,9 @@ class _RewriteAnswer(BaseModel):
     queries: list[_Rewrite]
 
 
+FULL_TEXT_QUERY = "whole invention text"
+
+
 def initial_query(feature: Feature) -> str:
     """The first query for a feature: its search terms, else its text."""
     terms = " ".join(t.strip() for t in feature.search_terms if t.strip())
@@ -93,15 +104,41 @@ def parse_rewrites(text: str, expected_ids: Sequence[str]) -> dict[str, str]:
     return {fid: rewrites[fid] for fid in expected_ids}
 
 
+def full_text_weight(feature_count: int, share: float) -> float:
+    """RRF weight for the whole-text list so it holds `share` of the total weight."""
+    if not 0.0 <= share < 1.0:
+        raise ValueError(f"search_full_text_share must be at least 0 and below 1, got {share}")
+    return feature_count * share / (1.0 - share)
+
+
 def fuse_feature_results(
-    per_feature: dict[str, list[Candidate]], feature_order: Sequence[str], config: Config
+    per_feature: dict[str, list[Candidate]],
+    feature_order: Sequence[str],
+    config: Config,
+    full_text: Sequence[Candidate] = (),
 ) -> list[Candidate]:
-    """Fuse each feature's ranked results into one top-k candidate list."""
+    """Fuse feature and whole-text results into one top-k list that keeps every feature covered.
+
+    Each feature first keeps its best-scoring result (the proposal's coverage
+    rule); the remaining places go to the highest fused scores.
+    """
     ordered = [fid for fid in feature_order if fid in per_feature]
     ranked_ids = [[c.patent_id for c in per_feature[fid]] for fid in ordered]
-    fused = reciprocal_rank_fusion(ranked_ids, [1.0] * len(ranked_ids), config.rrf_k)
+    lists, weights = list(ranked_ids), [1.0] * len(ranked_ids)
+    whole_weight = full_text_weight(len(ordered), config.search_full_text_share)
+    if full_text and whole_weight > 0:
+        lists.append([c.patent_id for c in full_text])
+        weights.append(whole_weight)
+    fused = reciprocal_rank_fusion(lists, weights, config.rrf_k)
+    scores = dict(fused)
+    chosen = _reserve_one_per_feature(ranked_ids, scores, config.top_k)
+    for patent_id, _ in fused:
+        if len(chosen) >= config.top_k:
+            break
+        chosen.add(patent_id)
+    final = [(pid, score) for pid, score in fused if pid in chosen]
     candidates = []
-    for rank, (patent_id, score) in enumerate(fused[: config.top_k], start=1):
+    for rank, (patent_id, score) in enumerate(final, start=1):
         matched = [fid for fid, ids in zip(ordered, ranked_ids) if patent_id in ids]
         candidates.append(
             Candidate(
@@ -113,6 +150,18 @@ def fuse_feature_results(
             )
         )
     return candidates
+
+
+def _reserve_one_per_feature(
+    ranked_ids: Sequence[Sequence[str]], scores: dict[str, float], top_k: int
+) -> set[str]:
+    """For each feature not yet covered, keep its result with the highest fused score."""
+    chosen: set[str] = set()
+    for ids in ranked_ids:
+        if len(chosen) >= top_k or not ids or chosen & set(ids):
+            continue
+        chosen.add(max(ids, key=lambda pid: (scores[pid], -ids.index(pid))))
+    return chosen
 
 
 def uncovered_features(candidates: Sequence[Candidate], feature_order: Sequence[str]) -> list[str]:
@@ -191,18 +240,26 @@ def run(
     usage: list[UsageRecord] = []
     errors: list[CaseError] = []
     to_search = list(order)
+    full_text: list[Candidate] = []
+    if full_text_weight(len(order), config.search_full_text_share) > 0:
+        full_text = retriever.combined_search(
+            state.invention_text, state.cutoff_date, config.top_k
+        )
 
     for attempt in range(1, config.search_max_retries + 2):
         for fid in to_search:
             per_feature[fid] = retriever.combined_search(
                 queries[fid], state.cutoff_date, config.top_k
             )
-        candidates = fuse_feature_results(per_feature, order, config)
+        candidates = fuse_feature_results(per_feature, order, config, full_text)
         uncovered = uncovered_features(candidates, order)
+        searched = [f"{fid}: {queries[fid]}" for fid in to_search]
+        if attempt == 1 and full_text:
+            searched.append(FULL_TEXT_QUERY)
         attempts.append(
             SearchAttempt(
                 attempt=attempt,
-                queries=[f"{fid}: {queries[fid]}" for fid in to_search],
+                queries=searched,
                 features_uncovered=uncovered,
             )
         )

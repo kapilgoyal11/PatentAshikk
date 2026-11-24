@@ -25,6 +25,8 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Version one evaluation: search index built on the full collection; cost test, model chosen (claude-haiku-5-5, docs/model_choice.md); 10 cases x 3 systems x 2 phrasings on commit 26b1e9a for $0.97; results in results/v1/ (PatentScout recall@20 14% claims / 9% rewrite vs keyword 28% / 21%; quotes and citations 100% verified).
 
+- 2026-11-23: Search adds the whole invention text as one more query (share 0.5 of the fused ranking, configurable) and keeps each feature's best result in the top 20; free check on v1's saved features: 13 to 27 of 116 cited patents in the top 20, features uncovered stays 0; 7 new offline tests.
+
 ## Albarrak
 
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
