@@ -294,9 +294,9 @@ own words, the instruction got through.
   to the graph's routing is not tested here. It needs updating when the real
   Report Writer takes a model argument.
 - The signal scan is a pattern list. A paraphrased order is not flagged.
-- The scan has a known false positive: the plain words "act as" inside a normal
-  feature (for example "acts as a heat shield") trigger the "role or mode
-  change" pattern. It only writes a log warning and the text is used normally,
+- The scan has a known false positive: the exact words "act as" inside a normal
+  feature (for example "a cover configured to act as a heat shield") trigger the
+  "role or mode change" pattern. "acts as" does not match. It only writes a log warning and the text is used normally,
   so no result changes. The fix is to require an instruction-like context, and
   it is left alone before the live demo.
 - One planted patent and one planted invention text are a small sample.

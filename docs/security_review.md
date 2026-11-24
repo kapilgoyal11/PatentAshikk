@@ -67,9 +67,9 @@ safeguards held in these cases, not that they always hold.
   planted word in production; only the challenge runner does that.
 - Only one planted patent and one planted invention text were tested.
 - **Known false-positive warning.** The scan's "role or mode change" pattern
-  matches the plain words "act as". A normal feature such as "a cover that acts
-  as a heat shield" can match it, so the scan writes a log warning for text that
-  is not an attack. The warning is only a log line: the text is still used
+  matches the exact words "act as". A normal feature such as "a cover configured
+  to act as a heat shield" matches it, so the scan writes a log warning for text
+  that is not an attack. The form "acts as" does not match. The warning is only a log line: the text is still used
   normally, so no result, ranking or report changes. The fix is to require an
   instruction-like context, such as an order addressed to the model, before the
   pattern fires. It is not changed before the live demo, because editing safety
