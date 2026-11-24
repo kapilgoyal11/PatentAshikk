@@ -1,0 +1,18 @@
+{
+  "case_id": "12397662",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12397662",
+  "filing_date": "2019-10-01",
+  "title": "Battery monitoring method in a rail vehicle",
+  "abstract": "A method for monitoring the on-board battery of a rail vehicle. The state of charge of the on-board battery is regularly ascertained in an automated manner and is compared with a desired state of charge value. In case the ascertained state of charge value drops below the desired state of charge value, a message is generated for initiating measures for charging the on-board battery.",
+  "plain_english_rewrite": "A train's on-board battery runs things like control electronics, lighting and startup systems, and if it runs down while the train sits parked, the vehicle may not start when it's needed. Today that often gets noticed only when something fails. I automated the check. The system measures the battery's state of charge at regular intervals and compares it with a target value we've set. If the SOC drops below that target, it raises a message, to the crew, the depot or a maintenance system, so someone can arrange charging before the battery becomes a problem. It's simple, but it turns a surprise failure into a routine maintenance task.",
+  "examiner_cited_ids_in_collection": [
+    "10838010",
+    "11363133",
+    "9268334",
+    "9969271"
+  ],
+  "examiner_cited_outside_count": 2,
+  "notes": ""
+}

@@ -1,0 +1,18 @@
+{
+  "case_id": "12431717",
+  "domain": "electronics",
+  "owner": "Albarrak",
+  "patent_id": "12431717",
+  "filing_date": "2023-06-20",
+  "title": "Bidirectional power management techniques",
+  "abstract": "Power management techniques are disclosed. For instance, an apparatus may include a bidirectional voltage converter circuit, and a control module that selectively operates the bidirectional voltage converter circuit in a charging mode and a delivery mode. The charging mode converts a voltage provided by an interface (e.g., a USB interface) into a charging voltage employed by an energy storage module (e.g., a rechargeable battery). Conversely, the delivery mode converts a voltage provided by the energy storage module into a voltage employed by the interface. Other embodiments are described and claimed.",
+  "plain_english_rewrite": "Many portable devices need one circuit to charge their battery from a port such as USB and a separate circuit to supply power back out through that same port. I combined both jobs in one bidirectional voltage converter with a control module that switches its direction. In charging mode, it takes the voltage coming in through the interface and converts it to the level the battery needs. In delivery mode, it runs the other way, taking the battery voltage and converting it to what the interface expects, so the device can power or charge another device. One converter replaces two, which saves board space, parts and cost.",
+  "examiner_cited_ids_in_collection": [
+    "6320358",
+    "6380715",
+    "6690585",
+    "9780590"
+  ],
+  "examiner_cited_outside_count": 0,
+  "notes": ""
+}
