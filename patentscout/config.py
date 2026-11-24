@@ -79,6 +79,7 @@ class Config:
     top_k: int = 20
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     rrf_k: int = 60
+    search_full_text_share: float = 0.5
     fusion_weight_keyword: float = 1.0
     fusion_weight_semantic: float = 1.0
 
@@ -132,6 +133,7 @@ def load_config(env_file: str | os.PathLike[str] | None = ".env") -> Config:
             "PATENTSCOUT_EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"
         ),
         rrf_k=_env_int("PATENTSCOUT_RRF_K", 60),
+        search_full_text_share=_env_float("PATENTSCOUT_SEARCH_FULL_TEXT_SHARE", 0.5),
         fusion_weight_keyword=_env_float("PATENTSCOUT_FUSION_WEIGHT_KEYWORD", 1.0),
         fusion_weight_semantic=_env_float("PATENTSCOUT_FUSION_WEIGHT_SEMANTIC", 1.0),
         quote_fail_threshold=_env_float("PATENTSCOUT_QUOTE_FAIL_THRESHOLD", 0.5),

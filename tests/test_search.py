@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 from typing import Callable
 
+import numpy as np
 import pytest
 
 from patentscout.agents import search
@@ -100,7 +101,7 @@ def test_self_check_triggers_rewrite_of_weak_feature_only() -> None:
     assert second.queries == ["F3: gamma rewritten"]
     assert second.features_uncovered == []
     assert len(prompts) == 1 and "F3" in prompts[0] and "F1:" not in prompts[0]
-    assert retriever.queries == ["alpha", "beta", "gamma", "gamma rewritten"]
+    assert retriever.queries == ["text", "alpha", "beta", "gamma", "gamma rewritten"]
     assert "F3" in result.candidates[0].matched_feature_ids
     assert not result.early_stop.triggered
     assert [u.agent for u in result.usage] == ["search"]
@@ -252,3 +253,52 @@ def test_initial_query_uses_terms_then_text() -> None:
     """The first query is the search terms, or the feature text when there are none."""
     assert search.initial_query(Feature(feature_id="F1", text="t", search_terms=["a", "b"])) == "a b"
     assert search.initial_query(Feature(feature_id="F1", text="the text")) == "the text"
+
+
+def test_full_text_weight_gives_the_configured_share() -> None:
+    """With share 0.5 the whole-text list weighs as much as all features together; 0 turns it off."""
+    assert search.full_text_weight(6, 0.5) == pytest.approx(6.0)
+    assert search.full_text_weight(4, 0.2) == pytest.approx(1.0)
+    assert search.full_text_weight(6, 0.0) == 0.0
+    with pytest.raises(ValueError):
+        search.full_text_weight(3, 1.0)
+
+
+def test_whole_text_query_adds_its_best_patent() -> None:
+    """A patent only the whole description finds still reaches the top k, with no feature match."""
+    retriever = ScriptedRetriever({"text": ["W"], "alpha": ["A"], "beta": ["B"]})
+    llm, _ = _llm(_rewrite_to("unused"))
+    config = replace(Config(), top_k=3)
+    result = search.run(_state("alpha", "beta"), llm=llm, retriever=retriever, config=config)
+    assert [c.patent_id for c in result.candidates][0] == "W"
+    assert result.candidates[0].matched_feature_ids == []
+    assert {"A", "B"} <= {c.patent_id for c in result.candidates}
+    assert search.FULL_TEXT_QUERY in result.search_attempts[0].queries
+    assert retriever.queries[0] == "text"
+
+
+def test_share_zero_is_the_v1_behaviour() -> None:
+    """With share 0 the whole text is never searched and fusion uses only the features."""
+    retriever = ScriptedRetriever({"text": ["W"], "alpha": ["A"], "beta": ["B"]})
+    llm, _ = _llm(_rewrite_to("unused"))
+    config = replace(Config(), top_k=3, search_full_text_share=0.0)
+    result = search.run(_state("alpha", "beta"), llm=llm, retriever=retriever, config=config)
+    assert "W" not in {c.patent_id for c in result.candidates}
+    assert "text" not in retriever.queries
+    assert search.FULL_TEXT_QUERY not in result.search_attempts[0].queries
+
+
+def test_whole_text_search_respects_the_cutoff(
+    fixture_retriever: Retriever,
+) -> None:
+    """The whole-text query goes through the same date filter (rule 6.2)."""
+    state = CaseState(
+        case_id="S", invention_text="fake implanted battery charging pad sodium cathode preheater",
+        cutoff_date=date(2020, 6, 2),
+        features=[Feature(feature_id="F1", text="charging pad", search_terms=["charging pad"])],
+    )
+    llm, _ = _llm(_rewrite_to("charging"))
+    result = search.run(state, llm=llm, retriever=fixture_retriever, config=Config(fake_llm=True))
+    filing = {p: d for p, d in zip(fixture_retriever.index.patent_ids, fixture_retriever.index.filing_dates)}
+    assert result.candidates
+    assert all(filing[c.patent_id] < np.datetime64(state.cutoff_date) for c in result.candidates)
