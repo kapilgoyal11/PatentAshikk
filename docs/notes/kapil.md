@@ -541,3 +541,47 @@ regenerated from all 10 cases before anyone labelled them.
 5. *What does "Runs that finished with recorded errors" mean?* Runs that
    were scored but where an agent recorded a problem, such as a patent
    dropped from the comparison table; listed so no failure is hidden.
+
+### Change: Search adds the whole invention text as a query (2026-11-23)
+
+What v1 showed: PatentScout found 13 of 116 cited patents in its top 20
+(claims and rewrite runs together), plain keyword search 28. Search only
+ever queried each feature's short search terms, never the description as a
+whole, which is the one query keyword search runs.
+
+What changed:
+1. Search runs the whole invention text once through the same combined
+   keyword + meaning-based search, with the same date filter.
+2. That list joins the per-feature lists in weighted reciprocal rank fusion
+   with `PATENTSCOUT_SEARCH_FULL_TEXT_SHARE` of the total weight (0.5: the
+   whole description counts as much as all features together; 0 turns it
+   off). The value was fixed as that design rule before testing, not tuned.
+3. The top 20 first keeps, for each feature, its result with the best fused
+   score, then fills the remaining places by fused score. Without this step
+   the whole-text results crowded 62 features out of the top 20, which would
+   have triggered query rewrites and the D11b early stop in most cases.
+
+Evidence (free check, no model calls): Search rerun on the features saved
+by all 20 v1 PatentScout runs, before and after, on the real index.
+| | cited in top 20 (of 116) | features uncovered |
+|---|---|---|
+| v1 as run | 13 | 0 |
+| new code, share 0 | 13 | 0 |
+| new code, share 0.5 | 27 | 0 |
+| keyword baseline | 28 | n/a |
+Share 0 reproduces v1 exactly, so the reservation step alone changes
+nothing and the gain comes from the whole-text query. It gained on 6 runs
+and lost one patent on 3 (11938327 rewrite, 12347881 rewrite, 12479330
+claims). The check used the same 10 cases v1 used for diagnosis; the full
+run adds 20 new cases. The largest prompt in v1 was 24,910 tokens (single
+model), under Haiku's 100,000-token price tier, so the v1 cost of $0.97 is
+exact.
+
+Likely questions:
+1. *Isn't PatentScout now just keyword search?* On recall it now matches
+   keyword search instead of trailing it by half; on top it adds per-feature
+   coverage, a verified-quote comparison, a blocker and a cited report.
+2. *Why 0.5 and not a tuned value?* Tuning on these 10 cases would overfit
+   the evaluation; 0.5 is a stated design rule, and 0 restores v1.
+3. *Why reserve a place per feature?* The proposal requires Search to cover
+   every feature; without the reservation, coverage collapsed.
