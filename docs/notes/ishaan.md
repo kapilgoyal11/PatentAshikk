@@ -259,3 +259,17 @@ my change alone; the term counts are what isolate mine.
    are 7% longer. A few word-level counts dropped by one on two rewrites,
    within run-to-run noise. All earlier tests (vague input, limits, retries,
    injection) still pass.
+
+### Full-run result (2026-11-24)
+
+On the 10 v1 cases, PatentScout's Recall@20 went from 14% to 28% on claims
+and from 9% to 22% on rewrites; keyword search stayed at 28% and 21%. Three
+fixes landed together (whole-text query, my exact-term fix, output limit), so
+the gain can't be split between them. On claims PatentScout caught up with
+keyword search (same count on 29 of 30 full-run cases). On rewrites it finds
+more (31 vs 26 of 154), about level with the single model (32). Two runs got
+worse (12479330 claims, 11938327 rewrite); both are listed in
+`docs/iteration_log.md` section 5.1. If asked "did your change help?": it
+isolates at the term level (formulas and codes kept 1/24 → 24/24), and the
+claims gains on cases with formulas (12322836, 12463249) fit it, but recall
+gains can't be credited to it alone.
