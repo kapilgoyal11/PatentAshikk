@@ -56,7 +56,13 @@ On the demo laptop:
 1. Pull the latest `main` and install the requirements.
 2. Check `.env`: `ANTHROPIC_API_KEY`, `PATENTSCOUT_MODEL=claude-haiku-5-5`,
    `DATA_DIR` pointing at the collection and indexes.
-3. Start the screen: `streamlit run patentscout/review/app.py`.
+3. Start the screen from the repository root:
+   `python -m streamlit run patentscout/review/app.py --client.toolbarMode minimal`.
+   Use `python -m`: plain `streamlit run` fails with "No module named patentscout".
+   The toolbar flag hides Streamlit's Deploy button on the projector. The first
+   new case downloads the embedding model used by search once, so do this step
+   with internet the night before. Opening and approving saved cases needs only
+   `DATA_DIR/checkpoints.db`, not the internet.
 4. **Create two backup copies of the demo case.** On the New case page, paste
    the demo case's `plain_english_rewrite` and set "Search only patents filed
    before" to the case's `filing_date`. Run it twice, with case ids

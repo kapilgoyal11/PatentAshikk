@@ -10,6 +10,8 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Usefulness rating form (Stage 3): docs/usefulness_rating_form.md (question, 1-5 scale, rater types team/classmate/professional) and results/usefulness_ratings.csv (header only, ready for ratings); 5 offline tests check every row the team adds.
 - 2026-11-23: Report Writer follow-up (Stage 3): prompt asks for the JSON object only (4 v1 reports were cut off by text before the JSON); the report now lists features with no verified match, worked out in code; 4 offline tests.
 - 2026-11-23: Demo script (Stage 3): docs/demo_script.md with demo case selection rules, night-before setup with two saved backup runs, step-by-step demo with who speaks, timing, failure plan and recorded backup.
+- 2026-11-23: Fix the review screen start command: plain `streamlit run patentscout/review/app.py` fails with "No module named patentscout"; the demo script, reviewer checklist, notes and app docstring now say `python -m streamlit run`, and the demo script hides the Deploy button for the projector.
+- 2026-11-23: Sample reports and usefulness ratings (Stage 4): the 3 sample reports from the full run copied unchanged into results/sample_reports/, team ratings in results/usefulness_ratings.csv with rater_type "team member" (form and row checks updated), Stage 3 notes rewritten with walkthrough, limitations and five questions per part.
 
 ## Kapil
 
@@ -46,6 +48,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-20: Test cases (Stage 2, first batch, D13): 2 chemistry cases, 12347881 and 12322836, from candidate rows 101-200; rewrites written by me from the abstracts only; validate_testcases passes.
 - 2026-11-21: Test cases (Stage 2, second batch): 3 more chemistry cases, 12327849, 12355112 and 12327850, from candidate rows 101-200; all 5 of my chemistry cases done; rewrites written by me from the abstracts only; validate_testcases passes.
 - 2026-11-24: Iteration 1 (Stage 3): failure review of v1 in docs/iteration_log.md (keyword beat PatentScout in 6 of 20 runs; three causes, evidence per case); Feature Parser keeps exact formulas, codes and ranges in search terms (prompt + code safeguard), formulas and codes kept on the v1 claims went from 1/24 to 24/24; try_feature_parser --case term check; 5 new offline tests.
+- 2026-11-24: Iteration log section 5.1: full run vs v1 on the 10 shared cases (PatentScout recall@20 14% -> 28% claims, 9% -> 22% rewrites, keyword unchanged); caught up with keyword on claims, ahead on rewrites; three fixes landed together; 2 runs got worse, both listed.
 
 ## Karan
 
@@ -57,6 +60,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Test cases (Stage 4): 3 more chemistry cases, 12463242, 12451520 and 12506147, from the first 100 candidate rows (granted 2023 or later, 3 to 20 examiner-cited patents in the collection, no other_domains, filed-on-or-after = 0, H01M); rewrites written from the abstracts only; word overlap with the claims 0.27 to 0.31, under the 0.4 limit; validate_testcases passes.
 - 2026-11-23: Challenge cases rerun live on current main (commit 231de33) with claude-haiku-5-5 and 15 decoy patents: 4 of 4 passed; model, commit and pass/fail output added to docs/security_review.md.
 - 2026-11-23: Test cases (Stage 4): revised the rewrites for 12327850, 12327849 and 12347881 (taken over from Ishaan, who owns the cases) to bring them under the 40% overlap limit; written from the abstracts only; overlap with the claims is now 0.26, 0.29 and 0.14; only plain_english_rewrite changed; validate_testcases passes.
+- 2026-11-23: Safety review (known limitation): documented the false-positive log warning when "act as" appears inside a normal feature (log only, no result changes) in docs/security_review.md and my notes; safety.py not changed before the live demo; also updated my notes now that the challenge cases have run on the real model.
 
 ## Hamdan
 
