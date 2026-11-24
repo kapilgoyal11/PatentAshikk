@@ -19,6 +19,8 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Fix build_index.py running out of memory on the full collection: own sparse BM25 index with the same scores (no pickle, rank-bm25 removed), embeddings saved before the keyword step and reused on rerun, collection read in batches; 8 new offline tests.
 
+- 2026-11-23: Fix the single-model baseline being cut off by the 2048-token output limit (3 of 4 pilot runs had no final answer): its own output limit in config (8192), a warning in llm.py when a reply hits the limit, and parse_action takes the last valid JSON action like Comparison; the eval summary now lists runs that finished with recorded errors; 6 new offline tests.
+
 ## Albarrak
 
 - 2026-11-19: Data pipeline (Stage 1): downloaded the PatentsView bulk files (2026-04-10 release) from the USPTO Open Data Portal; Step A inspection script confirmed examiner citation flags for 2023-2025 grants; build_collection.py writes collection.parquet (128,999 patents), examiner_citations.parquet, manifest.json and the three candidate lists; docs/data_sources.md; 48 offline tests.
@@ -49,3 +51,5 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-20: Test cases (Stage 2, second batch): 7 more medical cases (11770016, 12070610, 12308665, 11938331, 11992688, 11925812, 11590351) created with new_testcase.py; plain-English rewrites written by me from the abstracts only; all 10 medical cases done; validate_testcases.py passes.
 
 - 2026-11-21: Fix (reported by Kapil): load_patents in comparison.py returns {} for an empty id list instead of crashing with a pyarrow ArrowTypeError; 1 new offline test.
+
+- 2026-11-23: Fix (reported by Kapil from the real-index cost test): parse_answer in comparison.py reads JSON objects one at a time with raw_decode instead of slicing first { to last }, so a second object or a trailing note with braces no longer drops the patent, and the last valid object (the model's own correction) is used; 11 new offline tests.

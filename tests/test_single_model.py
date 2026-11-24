@@ -191,3 +191,43 @@ def test_parse_action_rejects_bad_answers(text: str) -> None:
     """Unknown actions and missing fields are rejected."""
     with pytest.raises(ValueError):
         single_model.parse_action(text)
+
+
+def test_answers_use_the_configured_output_limit(
+    fixture_retriever: Retriever, collection_by_id: dict[str, PatentRecord], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every baseline call asks for the larger output limit, so a long final answer is not cut off."""
+    llm, _ = _client([SEARCH, _final()])
+    limits: list[int] = []
+    real_complete = llm.complete
+
+    def spy(agent: str, system: str, user: str, max_tokens: int = 2048):
+        limits.append(max_tokens)
+        return real_complete(agent, system, user, max_tokens)
+
+    monkeypatch.setattr(llm, "complete", spy)
+    config = Config(fake_llm=True, single_model_max_output_tokens=12345)
+    single_model.run(STATE, llm=llm, retriever=fixture_retriever, collection=collection_by_id, config=config)
+    assert limits == [12345, 12345]
+
+
+def test_parse_action_takes_the_corrected_answer() -> None:
+    """An answer followed by a corrected answer uses the correction, as Comparison does."""
+    first = json.dumps({"action": "search", "query": "first try"})
+    second = json.dumps({"action": "search", "query": "corrected"})
+    action = single_model.parse_action(f"{first}\n\nWait, corrected answer:\n\n{second}")
+    assert action.query == "corrected"
+
+
+def test_parse_action_ignores_notes_with_braces() -> None:
+    """A trailing note containing braces does not break a valid action."""
+    action = single_model.parse_action(SEARCH + "\n\nNote: {not json}")
+    assert action.query == "thermal cutoff battery cell"
+
+
+def test_parse_action_rejects_cut_off_answer() -> None:
+    """A final answer cut off mid-way is still invalid, never half-used."""
+    with pytest.raises(ValueError):
+        single_model.parse_action(_final()[:-40])
+    with pytest.raises(ValueError, match="no JSON object"):
+        single_model.parse_action("I will search next.")

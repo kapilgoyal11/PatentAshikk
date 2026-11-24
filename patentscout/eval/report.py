@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Mapping, Optional, Sequence
@@ -42,6 +43,23 @@ def _referenced_ids(state: CaseState) -> set[str]:
         ids |= {c.patent_id for s in state.report.statements for c in s.citations}
     return ids
 
+
+
+def _error_lines(scored: Sequence[Scored]) -> list[str]:
+    """One line per scored run whose case state recorded errors: counts by agent and the first message."""
+    lines = []
+    for item in scored:
+        state = item.record.state
+        if not item.measures or state is None or not state.errors:
+            continue
+        agents = Counter(error.agent for error in state.errors)
+        counts = ", ".join(f"{agent} {n}" for agent, n in sorted(agents.items()))
+        first = state.errors[0].message.splitlines()[0][:140]
+        lines.append(
+            f"- {item.case.case_id} / {item.record.phrasing} / {item.record.system}: "
+            f"status {state.status}; {len(state.errors)} error(s) ({counts}). First: {first}"
+        )
+    return lines
 
 def score_runs(
     records: Sequence[RunRecord], cases: Mapping[str, TestCase], get_patents: PatentGetter, top_k: int
@@ -280,6 +298,13 @@ def write_report(
         "## Failed, skipped or incomplete runs",
         "",
         *([f"- {s.case.case_id} / {s.record.phrasing} / {s.record.system}: {s.record.status}. {s.record.error}" for s in unfinished] or ["None."]),
+        "",
+        "## Runs that finished with recorded errors",
+        "",
+        "These runs are scored above, but an agent or the baseline recorded an error "
+        "(for example no final answer, or a patent left out of the comparison table).",
+        "",
+        *(_error_lines(scored) or ["None."]),
         "",
     ]
     summary = out_dir / "summary.md"

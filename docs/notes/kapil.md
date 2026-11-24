@@ -419,3 +419,37 @@ Likely questions:
    message to rerun `build_index.py`; it is never used by mistake.
 5. *Is the embedding cache a risk of using stale vectors?* It is reused only
    if the model name and the full list of patent ids match exactly.
+
+### Fix: single-model baseline output limit (2026-11-23)
+
+What broke: in the v1 pilot (2 cases, Haiku), the single-model baseline
+stopped without a final answer in 3 of 4 runs ("4 steps, final=False, 1
+errors"). Every model call used a 2,048-token output limit. The baseline's
+final answer holds features, up to 20 candidates, every match with a quote
+and the report, so on a 6 or 7 feature case it was cut off mid-JSON,
+rejected, retried, cut off again, and recorded as an error. That would make
+the baseline lose on a technicality and flatter PatentScout.
+
+What changed:
+1. `PATENTSCOUT_SINGLE_MODEL_MAX_OUTPUT_TOKENS` (default 8192) in config;
+   the baseline asks for it on every call. The agents keep 2,048.
+2. `llm.py` logs a warning whenever the API reports the reply was stopped by
+   the token limit, so a truncated answer is visible in the run log.
+3. `parse_action` now reads JSON objects one at a time and takes the last
+   valid action, the same rule as Comparison's parser after Hamdan's fix.
+   Both systems get equally forgiving parsing.
+4. The eval summary has a new section, "Runs that finished with recorded
+   errors". The pilot summary said "Failed, skipped or incomplete runs:
+   None" although 3 baseline runs had no answer: those runs finish (status
+   done) and score 0, so the old section never listed them. Now each such
+   run is listed with its error counts by agent and the first message.
+
+Likely questions:
+1. *Doesn't a bigger limit cost more?* Only for tokens actually written.
+   A long final answer is a few thousand output tokens, a fraction of a cent
+   on Haiku.
+2. *Why not raise the limit for every agent?* No agent hit it in the pilot
+   and each agent's owner sets its own call. The warning shows if one does.
+3. *Is it fair to give the baseline the same parser as PatentScout?* That is
+   the point: differences in results should come from the design, not from
+   one system being stricter about formatting.

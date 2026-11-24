@@ -223,3 +223,26 @@ def test_command_line_refuses_without_budget_cap(tmp_path: Path, monkeypatch: py
     monkeypatch.setattr(cli, "load_patents", lambda config, ids: {})
     monkeypatch.setattr(cli, "default_systems", lambda config, retriever: {"s": Counting()})
     assert cli.main(["run", "--run-id", "t2", "--systems", "keyword"]) == 1
+
+
+def test_summary_lists_finished_runs_with_recorded_errors(tmp_path: Path, collection_by_id: dict) -> None:
+    """A run scored as done but with a recorded error (e.g. no final answer) is listed, not hidden."""
+    from datetime import datetime, timezone
+
+    from patentscout.state import CaseError
+
+    def no_answer(state: CaseState) -> CaseState:
+        error = CaseError(agent="single_model", message="Invalid model output after retry: not a valid action",
+                          timestamp=datetime.now(timezone.utc))
+        return state.model_copy(update={"errors": [error], "status": "needs_review"})
+
+    case = _case()
+    records = run_evaluation([case], {"single_model": no_answer}, collection_by_id, Budget(cap=1.0), tmp_path / "eval",
+                             ["rewrite"])
+    assert [r.status for r in records] == ["done"]
+    scored = score_runs(records, {case.case_id: case}, lambda ids: {}, 20)
+    text = write_report(tmp_path / "results", {"run_id": "t"}, scored, [], [], tmp_path / "sheets", None,
+                        Config(fake_llm=True)).read_text()
+    section = text.split("## Runs that finished with recorded errors")[1]
+    assert "FIX0010 / rewrite / single_model: status needs_review; 1 error(s) (single_model 1)" in section
+    assert "not a valid action" in section
