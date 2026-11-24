@@ -6,7 +6,7 @@
   "filing_date": "2022-10-24",
   "title": "Battery-module protection structure",
   "abstract": "A battery-module protection structure is configured to protect a battery module accommodated within a vehicle frame of a vehicle from an external impact. The battery-module protection structure includes a rail disposed within the vehicle frame, a pedestal securing the battery module and secured to the rail by using a securing member, and the vehicle frame serving as a housing of the battery module. The pedestal is configured such that, in a case where the vehicle receives the external impact and the securing member breaks, the pedestal moves in an inner direction of the vehicle along the rail while securing the battery module.",
-  "plain_english_rewrite": "I designed a protection structure for a battery module that sits inside a vehicle's frame, with the frame itself serving as the module's housing. Inside the frame there's a rail. The battery module is held on a pedestal, and the pedestal is fastened to the rail with a securing member. If the vehicle takes an external impact and that securing member breaks, the pedestal keeps holding the battery module and moves along the rail toward the inside of the vehicle.",
+  "plain_english_rewrite": "I'm working on keeping a car's battery pack safe in a crash. The pack sits inside the car's body frame, and the frame itself serves as the pack's enclosure. The pack is mounted on a stand that rides on a track, and the stand is held to the track by a fastener. If the car is hit hard enough to snap that fastener, the stand does not let go of the pack. It keeps holding it and slides along the track toward the inside of the car.",
   "examiner_cited_ids_in_collection": [
     "10266045",
     "10272949",
