@@ -143,7 +143,7 @@ There are two parts:
    - **submits a new invention** and runs it end to end until it pauses.
 2. **The screen** (`patentscout/review/app.py`, Streamlit) is a thin layer on
    top, with three pages: Review queue, Finished cases, New case. Start it with
-   `streamlit run patentscout/review/app.py`.
+   `python -m streamlit run patentscout/review/app.py`.
 
 The desk uses the same checkpoint file as Kapil's run command
 (`DATA_DIR/checkpoints.db`), so a case started from the command line appears
@@ -192,7 +192,7 @@ as the reviewer follows in testing and the demo.
 1. Have `.env` with `ANTHROPIC_API_KEY`, `PATENTSCOUT_MODEL` and `DATA_DIR`
    pointing at the folder with Albarrak's built collection and Kapil's indexes.
 2. `python -m patentscout.run testcases/chemistry/<one case>.json`
-3. `streamlit run patentscout/review/app.py` and decide the case using the
+3. `python -m streamlit run patentscout/review/app.py` and decide the case using the
    checklist.
 4. Note anything that went wrong and which agent it came from.
 

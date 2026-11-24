@@ -5,7 +5,7 @@ report, and sees every case that stopped early or failed. In testing and the
 demo, a team member acts as the reviewer and follows this checklist. In real
 use, this is the patent attorney's role.
 
-Open the screen with `streamlit run patentscout/review/app.py`. The review
+Open the screen with `python -m streamlit run patentscout/review/app.py`. The review
 queue lists every paused case, most urgent first:
 
 1. **Needs attention:** an agent failed, or the Report Writer flagged the case.

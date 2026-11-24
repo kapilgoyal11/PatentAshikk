@@ -10,6 +10,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Usefulness rating form (Stage 3): docs/usefulness_rating_form.md (question, 1-5 scale, rater types team/classmate/professional) and results/usefulness_ratings.csv (header only, ready for ratings); 5 offline tests check every row the team adds.
 - 2026-11-23: Report Writer follow-up (Stage 3): prompt asks for the JSON object only (4 v1 reports were cut off by text before the JSON); the report now lists features with no verified match, worked out in code; 4 offline tests.
 - 2026-11-23: Demo script (Stage 3): docs/demo_script.md with demo case selection rules, night-before setup with two saved backup runs, step-by-step demo with who speaks, timing, failure plan and recorded backup.
+- 2026-11-23: Fix the review screen start command: plain `streamlit run patentscout/review/app.py` fails with "No module named patentscout"; the demo script, reviewer checklist, notes and app docstring now say `python -m streamlit run`, and the demo script hides the Deploy button for the projector.
 
 ## Kapil
 
