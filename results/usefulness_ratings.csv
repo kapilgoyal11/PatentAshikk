@@ -11,3 +11,6 @@ case_id,rater,rater_type,rating,comments
 12322836,Ishaan,team member,5,Found 4 of the 5 examiner-cited patents and the blocker is one the examiner cited; clear about which feature it doesn't cover.
 12451706,Ishaan,team member,3,"Good leads on series/parallel switching, but it found only 2 of 8 cited patents and the blocker isn't one the examiner cited."
 11770016,Ishaan,team member,4,"Correct blocker covering 3 of 4 features and short and clear, but it found 4 of the 10 cited patents."
+12322836,Siddharth Katarki,team member,4,"The top patent matches the shrinking current collector closely and every statement points to a quote I can check, so I'd know which patent to read first."
+12451706,Siddharth Katarki,team member,3,"Clear blocker, but the report is long and spreads partial matches across five patents, so it's harder to tell which ones matter most."
+11770016,Siddharth Katarki,team member,4,Clear about which features the top patent covers and which it only partly covers; the last statement lumping four patents together adds little.
