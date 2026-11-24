@@ -8,3 +8,6 @@ case_id,rater,rater_type,rating,comments
 11770016,Hamdan,team member,4,Blocker matches the invention closely and every statement has a quote; one weak partial verdict on F1.
 12322836,Hamdan,team member,3,"Good leads, but the blocker covers only one feature in full and two partials cite claims that say the opposite of the feature."
 12451706,Hamdan,team member,4,Sensible blocker with clearly stated gaps; found only 2 of 8 cited patents.
+12322836,Ishaan,team member,5,Found 4 of the 5 examiner-cited patents and the blocker is one the examiner cited; clear about which feature it doesn't cover.
+12451706,Ishaan,team member,3,"Good leads on series/parallel switching, but it found only 2 of 8 cited patents and the blocker isn't one the examiner cited."
+11770016,Ishaan,team member,4,"Correct blocker covering 3 of 4 features and short and clear, but it found 4 of the 10 cited patents."
