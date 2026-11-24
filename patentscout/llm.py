@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 import time
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Optional
 
 from patentscout.config import Config
 from patentscout.state import UsageRecord
@@ -47,9 +47,13 @@ class LLMClient:
             raise ValueError("fake_llm is on but no fake_responder was given")
 
     def complete(
-        self, agent: str, system: str, user: str, max_tokens: int = 2048
+        self, agent: str, system: str, user: str, max_tokens: Optional[int] = None
     ) -> tuple[str, UsageRecord]:
-        """Run one model call for `agent`; return the text and its UsageRecord."""
+        """Run one model call for `agent`; return the text and its UsageRecord.
+
+        `max_tokens` defaults to the configured output limit for every agent.
+        """
+        max_tokens = max_tokens or self.config.llm_max_output_tokens
         start = time.monotonic()
         if self.config.fake_llm:
             text, input_tokens, output_tokens = self._fake_complete(agent, system, user)

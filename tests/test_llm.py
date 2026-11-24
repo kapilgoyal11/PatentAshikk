@@ -137,3 +137,15 @@ def test_real_mode_warns_when_output_is_cut_off(
         client.complete("single_model", "system", "user", max_tokens=99)
     assert messages.calls[0]["max_tokens"] == 99
     assert "cut off at max_tokens=99" in caplog.text
+
+
+def test_real_mode_uses_configured_output_limit_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Agents that pass no limit get the configured one (8192 by default); an explicit limit wins."""
+    messages = _patch_sdk(monkeypatch, failures=0)
+    client = LLMClient(Config(fake_llm=False, anthropic_api_key="test-key"))
+    client.complete("comparison", "system", "user")
+    client.complete("single_model", "system", "user", max_tokens=99)
+    assert [call["max_tokens"] for call in messages.calls] == [8192, 99]
+    custom = LLMClient(Config(fake_llm=False, anthropic_api_key="test-key", llm_max_output_tokens=4000))
+    custom.complete("report_writer", "system", "user")
+    assert messages.calls[-1]["max_tokens"] == 4000
