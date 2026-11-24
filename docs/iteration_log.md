@@ -197,16 +197,96 @@ before/after has two parts:
 
 ### 5.1 System level: full run vs v1, on the same 10 cases
 
-The full run includes all 10 v1 cases, so its numbers on those cases compared
-with v1 are the system before/after. It combines three changes (this one,
-Kapil's whole-invention query, and the output limit), so it is not this
-change alone.
+The full run (`results/full/`, run id `full`, 30 cases, same model
+`claude-haiku-5-5`) includes all 10 v1 cases, so its numbers on those cases
+compared with v1 are the system before/after.
 
-| Case | Domain | Phrasing | Recall v1 | Recall full run | Hit v1 | Hit full run | Change |
-|---|---|---|---|---|---|---|---|
-| [[after the full run]] | | | | | | | |
+**Three fixes landed together, so the gain cannot be split between them.**
+All three came from the v1 failure review (section 3):
+1. Search now also queries with the whole invention text (Kapil, PR #32; cause A2).
+2. The Feature Parser keeps exact formulas, codes and ranges (this change, PR #27; cause A1).
+3. The output limit rose from 2,048 to 8,192 tokens (PR #30). This stopped
+   dropped patents in Comparison; it does not affect Recall@20, which comes
+   from Search.
 
-Cases that got worse, and why: [[list every one]]
+Section 5.2 isolates fix 2 at the term level; recall cannot be credited to
+it alone.
+
+**Pooled Recall@20 on the 10 shared cases** (58 cited patents in the collection):
+
+| Phrasing | System | v1 | Full run |
+|---|---|---|---|
+| claims | PatentScout | 14% (8 of 58) | **28% (16 of 58)** |
+| claims | Keyword | 28% (16 of 58) | 28% (16 of 58) |
+| claims | Single model | 22% (13 of 58) | 22% (13 of 58) |
+| rewrite | PatentScout | 9% (5 of 58) | **22% (13 of 58)** |
+| rewrite | Keyword | 21% (12 of 58) | 21% (12 of 58) |
+| rewrite | Single model | 19% (11 of 58) | 19% (11 of 58) |
+
+The keyword baseline found exactly the same patents in both runs. So the
+gain comes from the fixes, not from easier cases. The single-model baseline
+was rerun fresh (its costs and times differ) and happened to find the same
+counts.
+
+**What the gain means:**
+- **Claims text: PatentScout caught up with keyword search; it did not beat
+  it.** On the 10 shared cases both find 16 of 58. Across all 30 full-run
+  cases they find the same number of cited patents on 29 of 30 cases (42 vs
+  40 of 154 overall).
+- **Rewrites: PatentScout finds more than keyword search.** It finds 13 vs 12
+  of 58 on the 10 shared cases, and 31 vs 26 of 154 on all 30 cases. The
+  single-model baseline finds 32 of 154 on rewrites across all 30, about the
+  same as PatentScout.
+
+**Per case, PatentScout** (cited patents found / in collection; keyword in brackets):
+
+| Case | Domain | Phrasing | v1 | Full run | Hit v1 → full | Change |
+|---|---|---|---|---|---|---|
+| 12322836 | chemistry | claims | 1/5 (4) | 4/5 (4) | yes → yes | +3, matches keyword |
+| 12322836 | chemistry | rewrite | 0/5 (4) | 4/5 (4) | no → yes | +4, matches keyword |
+| 12347881 | chemistry | claims | 0/12 (0) | 0/12 (0) | no → no | 0 |
+| 12347881 | chemistry | rewrite* | 1/12 (0) | 2/12 (0) | yes → yes | +1, above keyword |
+| 12463249 | chemistry | claims | 0/3 (2) | 2/3 (2) | no → yes | +2, matches keyword |
+| 12463249 | chemistry | rewrite | 1/3 (1) | 1/3 (1) | yes → yes | 0 |
+| 12506142 | chemistry | claims | 0/3 (0) | 0/3 (0) | no → no | 0 |
+| 12506142 | chemistry | rewrite | 0/3 (0) | 0/3 (0) | no → no | 0 |
+| 12395094 | electronics | claims | 1/5 (4) | 4/5 (4) | yes → yes | +3, matches keyword |
+| 12395094 | electronics | rewrite | 1/5 (1) | 1/5 (1) | yes → yes | 0 |
+| 12422494 | electronics | claims | 0/5 (0) | 0/5 (0) | no → no | 0 |
+| 12422494 | electronics | rewrite* | 0/5 (0) | 0/5 (0) | no → no | 0 |
+| 12479330 | electronics | claims | 2/7 (1) | 1/7 (1) | yes → yes | **−1** |
+| 12479330 | electronics | rewrite | 1/7 (1) | 1/7 (1) | yes → yes | 0 |
+| 11938327 | medical | claims | 0/6 (0) | 0/6 (0) | no → no | 0 |
+| 11938327 | medical | rewrite | 1/6 (1) | 0/6 (1) | yes → no | **−1, lost its only hit** |
+| 12059569 | medical | claims | 4/5 (4) | 4/5 (4) | yes → yes | 0 |
+| 12059569 | medical | rewrite | 0/5 (4) | 4/5 (4) | no → yes | +4, matches keyword |
+| 12143776 | medical | claims | 0/7 (1) | 1/7 (1) | no → yes | +1, matches keyword |
+| 12143776 | medical | rewrite* | 0/7 (0) | 0/7 (0) | no → no | 0 |
+
+\* The rewrite text changed between v1 and the full run (revised after the
+v1 overlap check), so these three rewrite rows don't compare like for like.
+
+**Cases that got worse:**
+- **12479330 claims (electronics): 2 → 1 of 7.** PatentScout now matches
+  keyword search (1) instead of beating it. This case has formulas or codes
+  in its claims (section 3.1), so the new exact-term queries, together with
+  the whole-text query, which carries half the ranking weight
+  (`search_full_text_share` 0.5), may have pushed one feature-specific match
+  out of the top 20. Each feature still keeps its best result in the top 20.
+  The saved summaries don't show which change caused it.
+- **11938327 rewrite (medical): 1 → 0 of 6.** It lost its only hit, while
+  keyword search still finds 1. This case has no formulas or codes, so my
+  change does not touch it (section 5.2 shows feature counts for it moving
+  by one between runs). The cause is likely run-to-run variation in the
+  features, or the new result mix in Search. Not determinable from the
+  summaries.
+
+Seven runs improved, 2 got worse, and 11 stayed the same. Every gain brought
+PatentScout up to keyword search's count, or above it on one rewrite. The
+largest gains (12322836 and 12059569 rewrites, +4 each) are rewrites, where
+no identifiers were lost (section 3.2). So the whole-text query (fix 1) is
+the likelier source of those, and the claims-text gains on cases with
+formulas (12322836, 12463249) fit fix 2.
 
 ### 5.2 This change alone: term survival on the v1 cases (2026-11-24)
 
@@ -253,4 +333,4 @@ stayed at 0 kept in both versions (they are mostly counts and dimensions
 that the features describe in words); and term survival shows the terms
 reach Search, not that recall improves. Recall is measured in 5.1.
 
-Commit of the change: `e30d78c`. v1 run id: `v1`. Full-run id: [[after the full run]].
+Commit of the change: `e30d78c`. v1 run id: `v1`. Full-run id: `full` (results/full/, branch kapil/full-eval).
