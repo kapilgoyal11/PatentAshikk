@@ -6,6 +6,7 @@ One dated line per pull request, under your own name. Append only.
 
 - 2026-11-23: Report Writer (Stage 1): real agent replacing the stub; code-built evidence list of verified quotes the model cites by label; every statement checked in code (citation checker, traced quote, no uncited patent numbers, no quotation marks, no legal opinion) with one re-ask then removal; legal opinion after the re-ask flags the case; fixed limitations text and draft status set by code; table fallback on invalid output or model failure; markdown renderer; 21 offline tests; fake Report Writer added to the shared graph and challenge tests.
 - 2026-11-23: Review screen (Stage 2): review desk with the queue (agent failures, early stops, draft reports), full case view, approve or override with notes saved as a ReviewDecision and the graph resumed from its checkpoint, new-case submission; Streamlit screen on top; shares checkpoints.db with patentscout.run and loads it strictly; reviewer checklist; 21 offline tests; fixture pipeline run end to end through the screen.
+- 2026-11-23: Usefulness rating form (Stage 3): docs/usefulness_rating_form.md (question, 1-5 scale, rater types team/classmate/professional) and results/usefulness_ratings.csv (header only, ready for ratings); 5 offline tests check every row the team adds.
 
 ## Kapil
 

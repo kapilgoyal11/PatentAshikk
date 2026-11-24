@@ -225,3 +225,28 @@ as the reviewer follows in testing and the demo.
 5. **Why keep the logic separate from the Streamlit code?** So the important
    behavior is tested without a browser: 21 tests cover the queue, the
    decision rules and the resume, and the screen only calls those functions.
+
+## Stage 3c: Usefulness rating form (2026-11-23)
+
+`docs/usefulness_rating_form.md` tells a rater what to read (the three sample
+reports and the evidence under each), the one question to answer ("if this
+were your invention, how useful would this report be as a starting point
+before talking to a patent attorney?"), what each number from 1 to 5 means,
+and how to add a row to `results/usefulness_ratings.csv` (case_id, rater,
+rater_type, rating, comments). The evaluation summary already reads that file
+and shows the mean overall and per rater type.
+
+`tests/test_usefulness_ratings.py` checks the real file on every pull request:
+exact columns, ratings 1 to 5, a known case id, a named rater, a rater type of
+team, classmate or professional, and no one rating the same report twice.
+
+Known limitations: team members built the system, so their ratings are not
+independent; the form says to lead with classmate and professional ratings.
+Three reports and a few raters give small numbers.
+
+Questions: why a separate team rater type (to keep our own ratings apart from
+independent ones); why one question (a single clear question gives comparable
+numbers); what if nobody outside the team rates (the summary shows only team
+ratings and we say so); why check the file in tests (a typo would otherwise
+silently drop a rating from the mean); can raters see each other's ratings
+first (no, the form says to rate before discussing).
