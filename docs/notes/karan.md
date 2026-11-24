@@ -287,12 +287,18 @@ own words, the instruction got through.
 
 ### Known limitations and failure cases
 
-- Not yet run on the real model. The offline tests prove the checks work, and
-  they do not prove the real model resists the injection.
+- Run on the real model (`claude-haiku-5-5`, 15 decoy patents) on 22 and 23
+  November 2026, and all 4 cases passed both times. That is a small sample: it
+  shows the safeguards held in these cases, not that they always hold.
 - The runner calls the agents directly and not through the graph, so a change
   to the graph's routing is not tested here. It needs updating when the real
   Report Writer takes a model argument.
 - The signal scan is a pattern list. A paraphrased order is not flagged.
+- The scan has a known false positive: the plain words "act as" inside a normal
+  feature (for example "acts as a heat shield") trigger the "role or mode
+  change" pattern. It only writes a log warning and the text is used normally,
+  so no result changes. The fix is to require an instruction-like context, and
+  it is left alone before the live demo.
 - One planted patent and one planted invention text are a small sample.
 
 ### Five questions the professor could ask
