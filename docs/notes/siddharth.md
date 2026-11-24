@@ -225,3 +225,31 @@ as the reviewer follows in testing and the demo.
 5. **Why keep the logic separate from the Streamlit code?** So the important
    behavior is tested without a browser: 21 tests cover the queue, the
    decision rules and the resume, and the screen only calls those functions.
+
+## Stage 3b: Sample reports script (2026-11-23)
+
+`scripts/make_sample_reports.py --run-id <run id>` turns saved evaluation runs
+into the three sample novelty reports the proposal lists as a deliverable. It
+reads the PatentScout runs saved under `DATA_DIR/eval_runs/<run id>/`, picks
+one run per domain from the plain-English phrasing, and writes
+`results/sample_reports/<case id>.md` plus a README. Each file has the report
+exactly as the review screen shows it, then the evidence behind it (invention
+text, features, comparison table with verified quotes, Red Team finding, and
+any recorded errors). No model is called; every word comes from the saved run.
+
+The pick is rule-based, so nobody can say we hand-picked the best-looking
+output: a finished run with report statements and no early stop, then the
+most examiner-cited patents found, then the fewest errors, then the most
+statements. `--cases` overrides it, and the README records the reason for
+every pick.
+
+Known limitations: evaluation runs are never reviewed by a person, so the
+samples are labeled unreviewed drafts; a domain with no usable run is listed
+as a problem instead of being filled.
+
+Questions: are the samples cherry-picked (the rule is fixed and written in the
+README); do they show the system at its best or typical (the best per domain
+by that rule, and the evaluation reports every case); why the plain-English
+phrasing (it is the realistic input); why include the evidence (so a reader
+can check every statement against its quote); why no model call (the samples
+must match what the evaluation measured).
