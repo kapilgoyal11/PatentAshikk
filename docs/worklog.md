@@ -56,6 +56,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Test cases (Stage 4): 3 more chemistry cases, 12463242, 12451520 and 12506147, from the first 100 candidate rows (granted 2023 or later, 3 to 20 examiner-cited patents in the collection, no other_domains, filed-on-or-after = 0, H01M); rewrites written from the abstracts only; word overlap with the claims 0.27 to 0.31, under the 0.4 limit; validate_testcases passes.
 - 2026-11-23: Challenge cases rerun live on current main (commit 231de33) with claude-haiku-5-5 and 15 decoy patents: 4 of 4 passed; model, commit and pass/fail output added to docs/security_review.md.
 - 2026-11-23: Test cases (Stage 4): revised the rewrites for 12327850, 12327849 and 12347881 (taken over from Ishaan, who owns the cases) to bring them under the 40% overlap limit; written from the abstracts only; overlap with the claims is now 0.26, 0.29 and 0.14; only plain_english_rewrite changed; validate_testcases passes.
+- 2026-11-23: Safety review (known limitation): documented the false-positive log warning when "act as" appears inside a normal feature (log only, no result changes) in docs/security_review.md and my notes; safety.py not changed before the live demo; also updated my notes now that the challenge cases have run on the real model.
 
 ## Hamdan
 
