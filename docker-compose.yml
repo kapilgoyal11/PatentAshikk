@@ -1,0 +1,13 @@
+# PatentScout review screen in Docker. Usage: docs/docker.md.
+#   docker compose up --build    then open http://localhost:8501
+services:
+  patentscout:
+    build: .
+    image: patentscout
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - ${PATENTSCOUT_HOST_DATA_DIR:-./data}:/data
+    ports:
+      - "8501:8501"

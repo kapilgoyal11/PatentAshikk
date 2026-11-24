@@ -1,0 +1,19 @@
+# Keep secrets, data and local clutter out of the image (CLAUDE.md section 9).
+.env
+.env.*
+!.env.example
+data/
+DATA_DIR/
+*.parquet
+*.db
+*.npz
+*.faiss
+.git/
+.github/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
