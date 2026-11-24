@@ -510,8 +510,10 @@ regenerated from all 10 cases before anyone labelled them.
    token limit), not case-specific tuning; the full run adds 20 new cases.
 3. *Why run two halves in parallel?* Half the wall time at the same cost;
    two processes stay under the API's per-minute limits.
-4. *Is $0.97 the real cost?* Yes, summed from every call's token counts at
-   the confirmed Haiku prices; no call exceeded the 100k-token prompt tier.
+4. *Is $0.97 the real cost?* It is summed from every call's token counts at
+   the Haiku 5.5 price for prompts up to 100,000 tokens. A call above that
+   is billed at five times the rate, which our flat price config does not
+   model; the largest prompt in v1 is checked before this is quoted.
 5. *What does "Runs that finished with recorded errors" mean?* Runs that
    were scored but where an agent recorded a problem, such as a patent
    dropped from the comparison table; listed so no failure is hidden.
