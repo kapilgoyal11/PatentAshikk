@@ -93,6 +93,7 @@ class Config:
 
     # Evaluation (proposal section 5.2)
     single_model_max_steps: int = 10
+    single_model_max_output_tokens: int = 8192
     eval_feature_sample_per_domain: int = 15
     eval_misses_per_case: int = 5
     eval_sample_seed: int = 20261121
@@ -137,6 +138,9 @@ def load_config(env_file: str | os.PathLike[str] | None = ".env") -> Config:
         overlap_threshold=_env_float("PATENTSCOUT_OVERLAP_THRESHOLD", 0.4),
         budget_cap_usd=_env_float("PATENTSCOUT_BUDGET_CAP_USD", 0.0),
         single_model_max_steps=_env_int("PATENTSCOUT_SINGLE_MODEL_MAX_STEPS", 10),
+        single_model_max_output_tokens=_env_int(
+            "PATENTSCOUT_SINGLE_MODEL_MAX_OUTPUT_TOKENS", 8192
+        ),
         eval_feature_sample_per_domain=_env_int("PATENTSCOUT_EVAL_FEATURE_SAMPLE_PER_DOMAIN", 15),
         eval_misses_per_case=_env_int("PATENTSCOUT_EVAL_MISSES_PER_CASE", 5),
         eval_sample_seed=_env_int("PATENTSCOUT_EVAL_SAMPLE_SEED", 20261121),

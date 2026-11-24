@@ -102,6 +102,11 @@ class LLMClient:
                 text = "".join(
                     block.text for block in message.content if block.type == "text"
                 )
+                if getattr(message, "stop_reason", None) == "max_tokens":
+                    logger.warning(
+                        "Model output was cut off at max_tokens=%d; the answer is incomplete",
+                        max_tokens,
+                    )
                 return text, message.usage.input_tokens, message.usage.output_tokens
             except anthropic.APIError as error:
                 last_error = error

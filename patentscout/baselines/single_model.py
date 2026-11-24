@@ -25,7 +25,7 @@ import json
 import logging
 from datetime import date, datetime, timezone
 from string import Template
-from typing import Literal, Mapping, Optional, Union
+from typing import Iterator, Literal, Mapping, Optional, Union
 
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
@@ -128,15 +128,36 @@ _Action = TypeAdapter(
 )
 
 
+def _json_objects(text: str) -> Iterator[object]:
+    """Yield each JSON value that starts at a top-level '{' in the text, in order."""
+    decoder = json.JSONDecoder()
+    index = text.find("{")
+    while index != -1:
+        try:
+            value, end = decoder.raw_decode(text, index)
+        except json.JSONDecodeError:
+            index = text.find("{", index + 1)
+            continue
+        yield value
+        index = text.find("{", end)
+
+
 def parse_action(text: str) -> Union[_Search, _ReadClaims, _CheckQuote, _Final]:
-    """Parse one action from the model's answer; raise ValueError if unusable."""
-    start, end = text.find("{"), text.rfind("}")
-    if start == -1 or end <= start:
-        raise ValueError("no JSON object in the answer")
-    try:
-        return _Action.validate_python(json.loads(text[start : end + 1]))
-    except (json.JSONDecodeError, ValidationError) as error:
-        raise ValueError(f"not a valid action ({type(error).__name__})") from error
+    """Parse the last valid action in the model's answer; raise ValueError if none.
+
+    The last one wins because a model may answer, then write a corrected answer
+    (the same rule as Comparison's parser).
+    """
+    actions = []
+    problem = "no JSON object in the answer"
+    for value in _json_objects(text):
+        try:
+            actions.append(_Action.validate_python(value))
+        except ValidationError as error:
+            problem = f"not a valid action ({type(error).__name__})"
+    if not actions:
+        raise ValueError(problem)
+    return actions[-1]
 
 
 class _Patents:
@@ -216,7 +237,9 @@ class _Session:
         prompt = self._prompt(last)
         base, problem = prompt, ""
         for _ in range(1 + self.config.invalid_output_retries):
-            text, usage = self.llm.complete(AGENT, self.system, prompt)
+            text, usage = self.llm.complete(
+                AGENT, self.system, prompt, max_tokens=self.config.single_model_max_output_tokens
+            )
             self.usage.append(usage)
             try:
                 action = parse_action(text)

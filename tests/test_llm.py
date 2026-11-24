@@ -64,8 +64,9 @@ def test_read_prompt_reads_prompts_dir(tmp_path, monkeypatch: pytest.MonkeyPatch
 class _FakeMessages:
     """Records messages.create calls; fails the first `failures` times."""
 
-    def __init__(self, failures: int) -> None:
+    def __init__(self, failures: int, stop_reason: str = "end_turn") -> None:
         self.failures = failures
+        self.stop_reason = stop_reason
         self.calls: list[dict] = []
 
     def create(self, **kwargs):
@@ -77,14 +78,16 @@ class _FakeMessages:
             raise anthropic.APIConnectionError(request=None)
         block = SimpleNamespace(type="text", text="real answer")
         usage = SimpleNamespace(input_tokens=11, output_tokens=3)
-        return SimpleNamespace(content=[block], usage=usage)
+        return SimpleNamespace(content=[block], usage=usage, stop_reason=self.stop_reason)
 
 
-def _patch_sdk(monkeypatch: pytest.MonkeyPatch, failures: int) -> _FakeMessages:
+def _patch_sdk(
+    monkeypatch: pytest.MonkeyPatch, failures: int, stop_reason: str = "end_turn"
+) -> _FakeMessages:
     """Replace anthropic.Anthropic with a client whose messages are recorded."""
     import anthropic
 
-    messages = _FakeMessages(failures)
+    messages = _FakeMessages(failures, stop_reason)
     monkeypatch.setattr(
         anthropic, "Anthropic", lambda **kwargs: SimpleNamespace(messages=messages)
     )
@@ -122,3 +125,15 @@ def test_real_mode_retries_once_then_raises(monkeypatch: pytest.MonkeyPatch) -> 
     with pytest.raises(LLMError):
         client.complete("search", "s", "u")
     assert len(failing.calls) == 2
+
+
+def test_real_mode_warns_when_output_is_cut_off(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A reply stopped by the token limit is logged, so a truncated answer is visible."""
+    messages = _patch_sdk(monkeypatch, failures=0, stop_reason="max_tokens")
+    client = LLMClient(Config(fake_llm=False, anthropic_api_key="test-key"))
+    with caplog.at_level("WARNING"):
+        client.complete("single_model", "system", "user", max_tokens=99)
+    assert messages.calls[0]["max_tokens"] == 99
+    assert "cut off at max_tokens=99" in caplog.text
