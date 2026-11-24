@@ -40,6 +40,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-20: Safety and challenge cases (Stage 4): signal scan and legal-opinion check in safety.py, 4 challenge cases (2 vague, 2 injection) with a planted patent, run_challenge_cases.py with code checks, security review doc; 35 offline tests. Not yet run on the real model.
 - 2026-11-22: Challenge cases run live once on the real model with 15 decoy patents: 4 of 4 passed; result added to docs/security_review.md.
 - 2026-11-23: Test cases (Stage 4): 3 more chemistry cases, 12463242, 12451520 and 12506147, from the first 100 candidate rows (granted 2023 or later, 3 to 20 examiner-cited patents in the collection, no other_domains, filed-on-or-after = 0, H01M); rewrites written from the abstracts only; word overlap with the claims 0.27 to 0.31, under the 0.4 limit; validate_testcases passes.
+- 2026-11-23: Challenge cases rerun live on current main (commit 231de33) with claude-haiku-5-5 and 15 decoy patents: 4 of 4 passed; model, commit and pass/fail output added to docs/security_review.md.
 
 ## Hamdan
 
