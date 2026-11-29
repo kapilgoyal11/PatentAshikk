@@ -305,5 +305,6 @@ the only AI tool the team used to build the project. Commits made with it end
 with `AI-assisted: Claude`, and each member reviewed and committed their own
 work under their own name. The proposal was researched and edited with
 Claude (Anthropic), as its AI usage disclosure says. The plain-English
-rewrites in the 30 test cases were written by the case owners themselves
-from the abstracts only, without AI.
+rewrites were written from the abstracts only, never the claims: Albarrak,
+Hamdan and Ishaan wrote theirs by hand; Karan's were drafted with Claude and
+checked by him.

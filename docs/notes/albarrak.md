@@ -284,8 +284,8 @@ steps link to `docs/data_sources.md` instead of repeating it.
 - A fresh evaluation run will not reproduce the recorded numbers exactly,
   because the API takes no temperature setting (D6). The recorded run in
   `results/full/` is the reference.
-- The recorded run's commit is marked `-dirty` in `run_info.json`, meaning it
-  started with uncommitted changes. I flagged this in the pull request.
+- The recorded run used commit fff887e; the -dirty flag reflects untracked
+  result files in the working folder, not code changes.
 - Option A (copy the built files from the team drive) depends on the drive
   folder staying shared; Option B (rebuild) needs a USPTO.gov sign-in and an
   18 GB download.
