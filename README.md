@@ -22,6 +22,7 @@ rules are in `CLAUDE.md`; choices the proposal left open are in
 6. [Where things live](#6-where-things-live)
 7. [Architecture](#7-architecture)
 8. [Results and limitations](#8-results-and-limitations)
+9. [External AI tools used](#9-external-ai-tools-used)
 
 ## 1. Setup
 
@@ -287,3 +288,22 @@ finds many more patents.
 - PatentScout is a first-pass search, not a legal opinion. Missing results do
   not prove an idea is new, and every report is a draft for a human
   reviewer.
+
+## 9. External AI tools used
+
+**Inside the system.**
+
+| Tool | Used for | Where it is set |
+|---|---|---|
+| `claude-haiku-5-5` through the Anthropic API | Every model call made by the five agents, the single-model baseline and the memorization check, including the recorded full run (D6) | `PATENTSCOUT_MODEL` in `.env`; `patentscout/config.py`; all calls go through `patentscout/llm.py` |
+| `claude-sonnet-5-5` through the Anthropic API | Only in the model cost test that chose Haiku; not used in the recorded run | `scripts/cost_test.py`, `docs/model_choice.md` |
+| `BAAI/bge-small-en-v1.5` through sentence-transformers | Local embeddings for meaning-based search (D7); runs on your machine, no key | `PATENTSCOUT_EMBEDDING_MODEL` in `.env`; `patentscout/config.py` |
+
+**To help build it.** Every team member (Siddharth, Kapil, Ishaan, Karan,
+Hamdan and Albarrak) used **Claude Code** (Anthropic) for their part. It was
+the only AI tool the team used to build the project. Commits made with it end
+with `AI-assisted: Claude`, and each member reviewed and committed their own
+work under their own name. The proposal was researched and edited with
+Claude (Anthropic), as its AI usage disclosure says. The plain-English
+rewrites in the 30 test cases were written by the case owners themselves
+from the abstracts only, without AI.
