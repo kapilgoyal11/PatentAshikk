@@ -42,7 +42,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-20: Test cases (Stage 2, first batch per D13): 3 electronics cases (12479330, 12422494, 12395094) created with new_testcase.py, replacing my first three picks after Kapil's review; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
 - 2026-11-23: Test cases (Stage 2, second batch): 7 more electronics cases (12441210, 12451706, 12431717, 12358398, 12397662, 12374925, 12362589), all 10 done; plain-English rewrites written by me from the abstracts only; validate_testcases.py passes.
 - 2026-11-23: Revised the 12422494 rewrite (overlap with the claims was 42%, limit 40%; 154 words) to 99 words in plain language, written by me from the abstract only.
-- 2026-11-23: README final pass (Stage 3, D17): setup with conda and .env, data from the shared drive or a rebuild, build index, run one case, review screen, tests, evaluation run/report, where results live, architecture, results and limitations from results/full, and every external AI tool the team used; every command checked against main; pytest passes.
+- 2026-11-28: README final pass (Stage 3, D17): setup with conda and .env, data from the shared drive or a rebuild, build index, run one case, review screen, Docker (links docs/docker.md), tests, evaluation run/report, where results live, architecture, results and limitations from results/full, and every external AI tool the team used; every command checked against main; pytest passes.
 
 ## Ishaan
 

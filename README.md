@@ -122,6 +122,21 @@ approve or override form), finished cases, and a new-case form that runs an
 invention description end to end. The reviewer checklist is in
 `docs/reviewer_checklist.md`.
 
+### Or run it in Docker
+
+The image runs the review screen, the command-line run, the index build and
+the tests with the same pinned packages. Your `.env`, the collection, the
+index and saved cases are not in the image: put the data in `./data` (or set
+`PATENTSCOUT_HOST_DATA_DIR`), and it is mounted at `/data`. Full steps,
+build options and troubleshooting are in `docs/docker.md`.
+
+```bash
+docker compose up --build        # review screen on http://localhost:8501
+docker compose run --rm patentscout python scripts/build_index.py
+docker compose run --rm patentscout python -m patentscout.run testcases/electronics/12451706.json
+docker compose run --rm -e PATENTSCOUT_FAKE_LLM=1 patentscout pytest -q
+```
+
 ## 4. Run the tests
 
 The tests run offline: a fake model, small synthetic fixtures in
@@ -179,6 +194,7 @@ from it.
 | Candidate patents the cases were chosen from | `testcases/candidates/` |
 | Evaluation harness and both baselines | `patentscout/eval/`, `patentscout/baselines/` |
 | Data sources, dates and rebuild steps | `docs/data_sources.md` |
+| Docker image and compose file, and how to use them | `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `docs/docker.md` |
 | Model choice and cost test | `docs/model_choice.md` |
 | The documented improvement (v1 failure review) | `docs/iteration_log.md` |
 | Security review and challenge results | `docs/security_review.md` |

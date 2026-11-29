@@ -270,6 +270,10 @@ steps link to `docs/data_sources.md` instead of repeating it.
   anything that needs the real data or the API key: building the collection
   and index, a real case run, the review screen with real cases, and an
   evaluation run.
+- Docker (added 2026-11-28 after Siddharth's PR #46): the README links
+  `docs/docker.md` and copies its commands, checked against the merged
+  `Dockerfile` and `docker-compose.yml` (`docker compose config` parses). I did
+  not build the image or run the container.
 - The old README's example ran a fixture case "offline". That no longer works:
   the fake model is only wired up inside the tests, so from the command line
   the case stops with `needs_review`. The new README says a real case needs
