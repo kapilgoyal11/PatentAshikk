@@ -239,3 +239,77 @@ without reading the claims, so I replaced it with 12397662.
 
 I wrote each rewrite myself from the abstract only, without reading the
 claims.
+
+## Stage 3: README and reproducibility (2026-11-23)
+
+### What I did and why, in plain English
+
+The README is the first thing a grader or a new teammate reads, and the
+rubric gives 10 points to documentation and reproducibility. I rewrote it so
+someone with a fresh clone can follow it from top to bottom: create the conda
+environment, copy `.env.example` to `.env` and fill in the key, prices, budget
+cap and `DATA_DIR`, get the patent data, build the indexes, run one case,
+open the review screen, run the tests, and run the evaluation. It also says
+where every result, prompt and test case lives, describes the five agents and
+two human checkpoints, gives the headline numbers from the full run with
+their limitations, and lists every external AI tool we used.
+
+I checked every command against the code on main rather than writing it from
+memory: the argument names in `patentscout/run.py`, `patentscout/eval/__main__.py`,
+`scripts/build_collection.py` and `scripts/build_index.py`, and the review screen's
+own instructions in `patentscout/review/app.py`. The model and embedding names
+come from `patentscout/config.py` and `results/full/run_info.json`. The data
+steps link to `docs/data_sources.md` instead of repeating it.
+
+### What I could and could not verify
+
+- Verified: `pytest` passes offline; every command's flags match the code;
+  `build_collection.py --list-files` prints the expected files.
+- Not verified here: the conda steps (no conda on my laptop; I used the repo's
+  Python 3.11 virtual environment with the same `requirements.txt`), and
+  anything that needs the real data or the API key: building the collection
+  and index, a real case run, the review screen with real cases, and an
+  evaluation run.
+- Docker (added 2026-11-28 after Siddharth's PR #46): the README links
+  `docs/docker.md` and copies its commands, checked against the merged
+  `Dockerfile` and `docker-compose.yml` (`docker compose config` parses). I did
+  not build the image or run the container.
+- The old README's example ran a fixture case "offline". That no longer works:
+  the fake model is only wired up inside the tests, so from the command line
+  the case stops with `needs_review`. The new README says a real case needs
+  the key and the index, and points to `pytest` for the offline check.
+
+### Known limitations
+
+- A fresh evaluation run will not reproduce the recorded numbers exactly,
+  because the API takes no temperature setting (D6). The recorded run in
+  `results/full/` is the reference.
+- The recorded run used commit fff887e; the -dirty flag reflects untracked
+  result files in the working folder, not code changes.
+- Option A (copy the built files from the team drive) depends on the drive
+  folder staying shared; Option B (rebuild) needs a USPTO.gov sign-in and an
+  18 GB download.
+
+### Five questions the professor could ask
+
+1. **Can someone reproduce your results without your laptop?** Yes, up to
+   model randomness. The raw data is public (PatentsView on the USPTO Open
+   Data Portal), the rebuild is scripted and deterministic (two builds give
+   identical files), the manifest records checksums, and the evaluation
+   command and every setting are in the README and `run_info.json`.
+2. **Why do fresh runs differ from the recorded numbers?** The model's output
+   varies run to run, since the API rejects temperature settings. Everything
+   exact (cutoffs, ranking, quote and citation checks, metrics) is in code,
+   and `report --run-id full` rebuilds the summary from the saved runs.
+3. **Why was electronics the weakest domain?** Every system scored 5 to 15%
+   recall there, so it is not one system's fault. We report it as a gap in
+   our collection and our electronics cases; with 10 cases we cannot pin down
+   the cause, and three cases had no cited patent found by any system.
+4. **Which AI tools did you use?** Inside the system, `claude-haiku-5-5`
+   through the Anthropic API and the local `BAAI/bge-small-en-v1.5` embedding
+   model. The README lists the tools each of us used to build it.
+5. **How do you keep keys and data out of git?** Keys only live in each
+   person's `.env`, which is git-ignored; the README and `.env.example` hold
+   placeholders only. Data, indexes and saved cases live in `DATA_DIR`
+   (`./data` is git-ignored), and the built collection is shared through the
+   team drive (D14).
