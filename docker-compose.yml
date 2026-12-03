@@ -1,4 +1,4 @@
-# PatentScout review screen in Docker. Usage: docs/docker.md.
+# PatentAshikk review screen in Docker. Usage: docs/docker.md.
 #   docker compose up --build    then open http://localhost:8501
 services:
   patentscout:

@@ -53,7 +53,7 @@ def _env_prices(name: str) -> dict[str, dict[str, float]]:
 
 @dataclass(frozen=True)
 class Config:
-    """Immutable snapshot of every PatentScout setting."""
+    """Immutable snapshot of every PatentAshikk setting."""
 
     # Model provider (D6)
     model: str = "claude-haiku-5-5"

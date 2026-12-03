@@ -71,7 +71,7 @@ def _summarize(state: CaseState, paused_for_review: bool) -> None:
 def main(argv: list[str] | None = None) -> int:
     """Run or resume one case; return a process exit code."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    parser = argparse.ArgumentParser(description="Run one PatentScout case.")
+    parser = argparse.ArgumentParser(description="Run one PatentAshikk case.")
     parser.add_argument("case_file", help="Path to a test case JSON file")
     parser.add_argument(
         "--review",

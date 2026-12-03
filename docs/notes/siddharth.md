@@ -53,7 +53,7 @@ limitations. The review screen and the sample reports will use it.
 - 2, agentic thinking: feedback loop (failed statements sent back once) and
   human oversight (flag for the reviewer, draft status).
 - 3, technical execution: errors recorded on the case, no crash, bounded calls.
-- 4, evaluation: the citation accuracy measure now applies to PatentScout,
+- 4, evaluation: the citation accuracy measure now applies to PatentAshikk,
   because the agent is no longer a stub.
 - 5, safety: no invented patents or quotes, no legal opinion, fixed
   limitations, untrusted text fenced.
@@ -120,7 +120,7 @@ limitations.
 
 ### What I built and why, in plain English
 
-The proposal promises a human in charge: nothing PatentScout produces is final
+The proposal promises a human in charge: nothing PatentAshikk produces is final
 until a reviewer approves it. The graph already pauses every case just before
 its `review` step. This stage gives the reviewer a place to see those paused
 cases and decide.
@@ -262,7 +262,7 @@ in the room. The saved runs need the night-before setup on the demo laptop.
 
 **Walkthrough.** `scripts/make_sample_reports.py --run-id <run id>` turns
 saved evaluation runs into the three sample novelty reports the proposal lists
-as a deliverable. It reads the PatentScout runs saved under
+as a deliverable. It reads the PatentAshikk runs saved under
 `DATA_DIR/eval_runs/<run id>/`, picks one run per domain from the
 plain-English phrasing, and writes `results/sample_reports/<case id>.md` plus
 a README. Each file has the report exactly as the review screen shows it, then
@@ -332,7 +332,7 @@ feature that no compared patent covers, even partly, with a verified quote.
 Before, the prompt asked the model to write those, but a statement about
 something missing has no evidence to cite, so the citation checker removed it.
 
-**Full-run result (for the slide).** Across 60 PatentScout runs (30 cases, two
+**Full-run result (for the slide).** Across 60 PatentAshikk runs (30 cases, two
 phrasings), the Report Writer fell back to the table-only report once, with a
 recorded error (case 12431717, claims phrasing). Every other run finished
 without a Report Writer error, and every statement that reached a report

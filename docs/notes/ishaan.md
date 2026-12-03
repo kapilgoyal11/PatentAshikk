@@ -172,11 +172,11 @@ abstracts only, pasted in unchanged.
 
 ### What I built and why, in plain English
 
-Version one (`results/v1`) showed PatentScout finding about half as many
+Version one (`results/v1`) showed PatentAshikk finding about half as many
 examiner-cited patents as plain keyword search (14% vs 28% on claims, 9% vs
 21% on rewrites), while every quote and citation it showed was verified. The
 failure review in `docs/iteration_log.md` goes case by case: keyword beat
-PatentScout in 6 of 20 runs, tied in 12, lost in 2. Three causes explain the
+PatentAshikk in 6 of 20 runs, tied in 12, lost in 2. Three causes explain the
 gaps; one is in my agent.
 
 **My cause: the Feature Parser paraphrased away exact terms.** Keyword
@@ -235,7 +235,7 @@ my change alone; the term counts are what isolate mine.
    had lost the exact words keyword search needs. Keyword search ran the
    whole text, exact words included. We fixed both causes (mine: keep exact
    terms; Kapil's: add a whole-invention query) and measure them in the full
-   run. PatentScout is still the only system with every quote verified.
+   run. PatentAshikk is still the only system with every quote verified.
 
 2. **How do you know your change helped, without a full rerun?**
    I isolated it: same 10 inputs, same model, same settings, only my parser
@@ -262,10 +262,10 @@ my change alone; the term counts are what isolate mine.
 
 ### Full-run result (2026-11-24)
 
-On the 10 v1 cases, PatentScout's Recall@20 went from 14% to 28% on claims
+On the 10 v1 cases, PatentAshikk's Recall@20 went from 14% to 28% on claims
 and from 9% to 22% on rewrites; keyword search stayed at 28% and 21%. Three
 fixes landed together (whole-text query, my exact-term fix, output limit), so
-the gain can't be split between them. On claims PatentScout caught up with
+the gain can't be split between them. On claims PatentAshikk caught up with
 keyword search (same count on 29 of 30 full-run cases). On rewrites it finds
 more (31 vs 26 of 154), about level with the single model (32). Two runs got
 worse (12479330 claims, 11938327 rewrite); both are listed in

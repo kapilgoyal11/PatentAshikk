@@ -4,7 +4,7 @@ Usage (on your own machine):
     python scripts/cost_test.py testcases/chemistry/A.json testcases/medical/B.json ...
     python scripts/cost_test.py <cases...> --models claude-haiku-5-5 claude-sonnet-5-5
 
-Runs the same cases through the PatentScout pipeline once per candidate model,
+Runs the same cases through the PatentAshikk pipeline once per candidate model,
 fresh each time (no saved results reused), up to the reviewer checkpoint, on
 each case's plain-English rewrite. Sums tokens, cost and seconds per case from
 the UsageRecords and writes docs/model_choice.md. Kapil reads the saved
@@ -197,7 +197,7 @@ def render_markdown(
         "",
         "| Model | Cases | Model calls | Input tokens | Output tokens | Total cost | "
         "Cost per case | Model s per case | Wall s per case | Cases with errors | Early stops | "
-        "Projected cost, 60 PatentScout runs |",
+        "Projected cost, 60 PatentAshikk runs |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for model in models:
@@ -213,7 +213,7 @@ def render_markdown(
         "",
         f"Agents that made model calls in this run: {', '.join(agents) or 'none'}. "
         "Agents still stubbed at the time of the run make no model calls, so the "
-        "full pipeline will cost more. The 60-run projection covers PatentScout only, "
+        "full pipeline will cost more. The 60-run projection covers PatentAshikk only, "
         "not the single-model baseline or the memorization check.",
         "",
         "## Per case",

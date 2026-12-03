@@ -1,13 +1,13 @@
 # Data sources
 
-Owner: Albarrak. This page says exactly which files PatentScout is built
+Owner: Albarrak. This page says exactly which files PatentAshikk is built
 from, where they came from, when they were downloaded, and how to rebuild
 everything from scratch. It feeds the "Data sources and reproducibility"
 section of the report.
 
 ## Where the data comes from
 
-PatentScout uses the **PatentsView** bulk downloads, which the U.S. Patent
+PatentAshikk uses the **PatentsView** bulk downloads, which the U.S. Patent
 and Trademark Office now hosts on the **USPTO Open Data Portal**
 (<https://data.uspto.gov/bulkdata>). We use the bulk files, not the
 PatentsView API (paused at the time of the proposal).

@@ -130,7 +130,7 @@ def test_config_snapshot_never_contains_the_api_key() -> None:
 def test_three_real_systems_end_to_end(
     tmp_path: Path, collection: list[PatentRecord], collection_by_id: dict, fixture_retriever: Retriever
 ) -> None:
-    """Keyword, single model and PatentScout on one fixture case, scored and reported."""
+    """Keyword, single model and PatentAshikk on one fixture case, scored and reported."""
     config = Config(fake_llm=True, budget_cap_usd=1.0)
 
     def single(agent: str, system: str, user: str) -> str:
@@ -191,7 +191,7 @@ def test_command_line_run_and_report(
     monkeypatch.setattr(cli, "RATINGS_FILE", tmp_path / "results" / "usefulness_ratings.csv")
 
     def systems(config: Config, retriever: Retriever) -> dict:
-        """Fake systems: PatentScout returns ranked candidates and one match."""
+        """Fake systems: PatentAshikk returns ranked candidates and one match."""
         def patentscout(state: CaseState) -> CaseState:
             return keyword.run(state, retriever=retriever, config=config)
         return {"keyword": patentscout, "patentscout": patentscout}

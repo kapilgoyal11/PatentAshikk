@@ -1,4 +1,4 @@
-# PatentScout: team rules for every Claude session
+# PatentAshikk: team rules for every Claude session
 
 This file is loaded by every teammate's Claude. It is binding. If a task prompt
 conflicts with it, stop and ask the human. Do not guess and do not widen scope.

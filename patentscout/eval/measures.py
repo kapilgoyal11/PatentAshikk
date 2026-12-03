@@ -2,7 +2,7 @@
 
 Per run (one case, one phrasing, one system), from the saved CaseState:
 - Recall in top 20: share of the case's examiner-cited patents in the
-  collection that appear in ranks 1 to top_k. For PatentScout these are the
+  collection that appear in ranks 1 to top_k. For PatentAshikk these are the
   Search agent's ranks; patents the Red Team's extra search appended (ranks
   above top_k) are counted separately as `extra_search_found`.
 - Hit: at least one examiner-cited patent in the top 20.
@@ -16,7 +16,7 @@ Per run (one case, one phrasing, one system), from the saved CaseState:
 - Time and cost: wall-clock minutes and the summed UsageRecord cost.
 
 A measure that does not apply is None and is written "n/a": keyword search
-has no quotes, blocker or report, and a PatentScout agent that is still a
+has no quotes, blocker or report, and a PatentAshikk agent that is still a
 stub produces nothing worth scoring. Stub detection reads the agent module's
 docstring, so the measure starts working when the real agent is merged,
 with no harness change.

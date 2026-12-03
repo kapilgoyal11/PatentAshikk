@@ -1,16 +1,23 @@
-# PatentScout
+# PatentAshikk
 
 A multi-agent AI system for a first-pass prior-art check. An inventor
 describes an invention in plain English; five agents (Feature Parser, Search,
 Comparison, Red Team, Report Writer) return the closest existing U.S.
 patents, a feature-by-feature comparison with quoted claim text, and a draft
 novelty report. A human reviewer approves every report. Built and tested on
-battery patents. PatentScout never gives a legal or patentability opinion.
+battery patents. PatentAshikk never gives a legal or patentability opinion.
 
 Cornell ENMGT 4405 (Applied AI for Technical Teams) final project. The full
 scope is in `docs/PatentScout_Final_Project_Proposal.pdf`; team engineering
 rules are in `CLAUDE.md`; choices the proposal left open are in
 `docs/decisions.md`.
+
+**About the name.** The project was called PatentScout during development
+and was renamed PatentAshikk before submission. Only the name changed. The
+Python package, commands, settings and Docker service keep the `patentscout`
+name (`python -m patentscout.run`, `PATENTSCOUT_*` in `.env`), the proposal
+file keeps its original name, and the agent prompts in `prompts/` are left
+exactly as they were in the recorded evaluation run.
 
 ## Contents
 
@@ -30,8 +37,8 @@ Requires Python 3.11 and conda (Miniconda or Anaconda). All dependencies are
 pinned in `requirements.txt`.
 
 ```bash
-git clone https://github.com/kapilgoyal11/PatentScout.git
-cd PatentScout
+git clone https://github.com/kapilgoyal11/PatentAshikk.git
+cd PatentAshikk
 conda create -n patentscout python=3.11
 conda activate patentscout
 pip install -r requirements.txt
@@ -62,14 +69,14 @@ it cannot run a case from the command line.
 
 ## 2. Get the patent data and build the index
 
-PatentScout searches a local collection of about 129,000 U.S. battery
+PatentAshikk searches a local collection of about 129,000 U.S. battery
 patents (scope in D1 and D2) built from the PatentsView bulk files on the
 USPTO Open Data Portal. Nothing large is in git. Every file below goes under
 `DATA_DIR`.
 
 **Option A: use the team's built files (D14).** Copy `collection.parquet`,
 `examiner_citations.parquet` and `manifest.json` from the team's shared
-drive folder "PatentScout data" into `DATA_DIR`. Then build the index.
+drive folder "PatentAshikk data" into `DATA_DIR`. Then build the index.
 
 **Option B: rebuild the collection from the raw files.** The raw downloads
 are about 18 GB and need a free USPTO.gov sign-in. `docs/data_sources.md`
@@ -164,7 +171,7 @@ python -m patentscout.eval report --run-id full
 
 `run` runs every one of the 30 cases twice (claim text and plain-English
 rewrite) on all three systems: keyword search alone, a single AI model with
-the same tools, and PatentScout. It also runs the memorization check (the
+the same tools, and PatentAshikk. It also runs the memorization check (the
 model with no tools) and the rewrite overlap check, then writes
 `results/full/`. It stops when the budget cap is reached, and rerunning the
 same run id reuses finished runs. It also exports the hand-check sheets to
@@ -248,15 +255,15 @@ the patent's claim text and with a plain-English rewrite, on three systems
 recall in the top 20: the share of examiner-cited patents inside the
 collection that a system returns in its top 20.
 
-- **Recall@20 (mean per case):** on claim text, PatentScout 32%, keyword
-  search 30%, single model 28%. On plain-English rewrites, PatentScout 22%,
+- **Recall@20 (mean per case):** on claim text, PatentAshikk 32%, keyword
+  search 30%, single model 28%. On plain-English rewrites, PatentAshikk 22%,
   single model 22%, keyword search 20%. Hit rate (at least one cited patent in
-  the top 20) on rewrites: PatentScout 53%, keyword 47%, single model 43%.
-- **Checked output:** PatentScout's quote accuracy and citation accuracy are
+  the top 20) on rewrites: PatentAshikk 53%, keyword 47%, single model 43%.
+- **Checked output:** PatentAshikk's quote accuracy and citation accuracy are
   both 100%, against 97 to 99% and 96 to 98% for the single model.
   Feature-match accuracy is 89% on a hand-checked sample of 45 matches.
 - **Cost and time:** about $0.03 to $0.04 and 2.6 to 3.3 minutes per
-  PatentScout run.
+  PatentAshikk run.
 - **Other checks:** with no search tools, the model named an examiner-cited
   patent from memory in 0 of 60 answers. All 4 challenge cases passed (vague
   input stopped early; hidden instructions did not steer the output). 41% of
@@ -270,7 +277,7 @@ collection that a system returns in its top 20.
   fixed.
 
 The differences between systems are a few points on 30 cases, so they may not
-hold on another test set. PatentScout's clearest gain over the baselines is
+hold on another test set. PatentAshikk's clearest gain over the baselines is
 that every quote and citation it shows is checked in code, not that it
 finds many more patents.
 
@@ -287,7 +294,7 @@ finds many more patents.
 - Usefulness ratings come from team members, not independent reviewers.
 - The answer key is the examiner's citations, which are not a complete list
   of relevant patents.
-- PatentScout is a first-pass search, not a legal opinion. Missing results do
+- PatentAshikk is a first-pass search, not a legal opinion. Missing results do
   not prove an idea is new, and every report is a draft for a human
   reviewer.
 

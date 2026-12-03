@@ -1,4 +1,4 @@
-# PatentScout pinned dependencies (CLAUDE.md section 2). Python 3.11.
+# PatentAshikk pinned dependencies (CLAUDE.md section 2). Python 3.11.
 # Orchestration
 langgraph==1.2.22
 langgraph-checkpoint-sqlite==3.1.3

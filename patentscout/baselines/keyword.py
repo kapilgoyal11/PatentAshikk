@@ -2,7 +2,7 @@
 
 Proposal section 5.2: "Plain keyword search over the same collection, no AI."
 The whole invention text is one BM25 query over the same collection, with the
-same filing-date filter and the same top-k as PatentScout. No language model
+same filing-date filter and the same top-k as PatentAshikk. No language model
 and no embedding model is used anywhere in it; it tests whether AI is needed
 at all.
 """

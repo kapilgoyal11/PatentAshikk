@@ -4,7 +4,7 @@
 
 ### What I built and why, in plain English
 
-The foundation is a complete skeleton of PatentScout that runs end to end
+The foundation is a complete skeleton of PatentAshikk that runs end to end
 today, on fake data, so all five teammates can build their parts in parallel
 without waiting on each other or breaking each other.
 
@@ -153,7 +153,7 @@ lazily, so keyword search never even loads it.
 **The cost test** (`scripts/cost_test.py`) runs the same cases on Haiku 5.5
 and Sonnet 5.5, fresh each time. It sums tokens, cost and seconds from the
 `UsageRecord`s and writes `docs/model_choice.md`. That file includes a
-projection of what 60 PatentScout runs would cost, which is the number you
+projection of what 60 PatentAshikk runs would cost, which is the number you
 need to set the D16 budget cap. The script refuses to run without an API key
 or with missing or zero prices, so you can't accidentally publish $0.00
 costs.
@@ -244,13 +244,13 @@ offline instead of in a demo.
 
 ### What I built and why, in plain English
 
-The proposal's central claim is a comparison: is PatentScout better than plain
+The proposal's central claim is a comparison: is PatentAshikk better than plain
 keyword search (is AI needed at all?) and better than one AI model doing
 everything (are several agents needed?). Stage 3 is the machinery that makes
 that comparison fair and checkable.
 
 **The single-model baseline** (`baselines/single_model.py`) gives one model
-the same tools PatentScout's agents use and asks it to do the whole job. The
+the same tools PatentAshikk's agents use and asks it to do the whole job. The
 model replies in JSON, one action at a time:
 - `search` uses the same combined search, with the same date filter;
 - `read_claims` reads a patent's claims, the same collection access the
@@ -288,13 +288,13 @@ run, matching the proposal's table one for one:
 - time and cost per run.
 
 Two decisions you approved shape the numbers:
-1. PatentScout's recall counts Search's ranks 1–20 only. Patents the Red
+1. PatentAshikk's recall counts Search's ranks 1–20 only. Patents the Red
    Team's extra search adds are reported in a separate column.
 2. A run that names no blocker counts as a miss.
 
 Where a measure doesn't apply, it says "n/a" instead of a number. Keyword
 search has no quotes, blocker or report. The Report Writer is still a stub,
-so citation accuracy for PatentScout waits. It turns on by itself when
+so citation accuracy for PatentAshikk waits. It turns on by itself when
 Siddharth's real agent replaces the stub, with no harness change.
 
 **The human-judged measures** (`eval/sheets.py`):
@@ -341,7 +341,7 @@ quote patent text, so they live in DATA_DIR, outside git.
 - **No sampling control.** Model output varies between fresh run ids. Reuse
   keeps one run id stable, but a new run id will give slightly different
   numbers.
-- **A shared retriever is swapped in during PatentScout runs.** To avoid
+- **A shared retriever is swapped in during PatentAshikk runs.** To avoid
   reloading the index 60 times, the harness temporarily gives the Search and
   Red Team agents the already-loaded retriever, and restores them after each
   run.
@@ -354,7 +354,7 @@ quote patent text, so they live in DATA_DIR, outside git.
    good prompt?** That's exactly what the single-model baseline tests. Same
    collection, same search tool, same date cutoff, same quote checker, scored
    by the same code. The only difference is one model doing everything versus
-   specialized agents with checks between them. If PatentScout doesn't beat
+   specialized agents with checks between them. If PatentAshikk doesn't beat
    it, the report says so. The summary shows every system side by side, per
    case and per domain.
 
@@ -428,7 +428,7 @@ errors"). Every model call used a 2,048-token output limit. The baseline's
 final answer holds features, up to 20 candidates, every match with a quote
 and the report, so on a 6 or 7 feature case it was cut off mid-JSON,
 rejected, retried, cut off again, and recorded as an error. That would make
-the baseline lose on a technicality and flatter PatentScout.
+the baseline lose on a technicality and flatter PatentAshikk.
 
 What changed:
 1. `PATENTSCOUT_SINGLE_MODEL_MAX_OUTPUT_TOKENS` (default 8192) in config;
@@ -450,7 +450,7 @@ Likely questions:
    on Haiku.
 2. *Why not raise the limit for every agent?* No agent hit it in the pilot
    and each agent's owner sets its own call. The warning shows if one does.
-3. *Is it fair to give the baseline the same parser as PatentScout?* That is
+3. *Is it fair to give the baseline the same parser as PatentAshikk?* That is
    the point: differences in results should come from the design, not from
    one system being stricter about formatting.
 
@@ -482,7 +482,7 @@ Likely questions:
 
 ### What ran
 10 cases (D13: 4 chemistry, 3 electronics, 3 medical) x 3 systems (keyword,
-single model, PatentScout) x 2 phrasings (all claims, plain-English
+single model, PatentAshikk) x 2 phrasings (all claims, plain-English
 rewrite) = 60 runs, on `claude-haiku-5-5`, commit `26b1e9a`, total cost
 $0.97 against a $5 cap. To save time the 10 cases ran as two parallel halves
 of 5 into the same run id, then one `report` command built the summary over
@@ -492,23 +492,23 @@ hand-check sheets for its own cases, so the sheets were deleted and
 regenerated from all 10 cases before anyone labelled them.
 
 ### What it found
-| Pooled recall@20 | keyword | single model | PatentScout |
+| Pooled recall@20 | keyword | single model | PatentAshikk |
 |---|---|---|---|
 | claims | 28% | 22% | 14% |
 | rewrite | 21% | 19% | 9% |
 
-- PatentScout finds about half as many examiner-cited patents as plain
+- PatentAshikk finds about half as many examiner-cited patents as plain
   keyword search, in every domain and on both phrasings.
 - Its quotes and citations are 100% verified (the single model: 95 to 98%),
   and the code checks caught and removed patent numbers named without a
   citation. Memorization check: 0 of 20 answers named a cited patent.
 - Blocker accuracy is low for every system (20 to 30%).
-- Cost per run: PatentScout about $0.04 and 3.5 minutes; keyword free.
+- Cost per run: PatentAshikk about $0.04 and 3.5 minutes; keyword free.
 
 ### Why (failure review leads)
 1. Search never queries with the invention as a whole: only each feature's
    short search terms, fused afterwards. Keyword search runs exactly the
-   query PatentScout never runs.
+   query PatentAshikk never runs.
 2. Ishaan's term check: the Feature Parser paraphrases exact formulas, codes
    and ranges (0 of 11 kept on case 12463249), which keyword search needs.
 3. Every agent used a 2,048-token output limit; Comparison dropped 12
@@ -544,7 +544,7 @@ regenerated from all 10 cases before anyone labelled them.
 
 ### Change: Search adds the whole invention text as a query (2026-11-23)
 
-What v1 showed: PatentScout found 13 of 116 cited patents in its top 20
+What v1 showed: PatentAshikk found 13 of 116 cited patents in its top 20
 (claims and rewrite runs together), plain keyword search 28. Search only
 ever queried each feature's short search terms, never the description as a
 whole, which is the one query keyword search runs.
@@ -562,7 +562,7 @@ What changed:
    have triggered query rewrites and the D11b early stop in most cases.
 
 Evidence (free check, no model calls): Search rerun on the features saved
-by all 20 v1 PatentScout runs, before and after, on the real index.
+by all 20 v1 PatentAshikk runs, before and after, on the real index.
 | | cited in top 20 (of 116) | features uncovered |
 |---|---|---|
 | v1 as run | 13 | 0 |
@@ -578,7 +578,7 @@ model), under Haiku's 100,000-token price tier, so the v1 cost of $0.97 is
 exact.
 
 Likely questions:
-1. *Isn't PatentScout now just keyword search?* On recall it now matches
+1. *Isn't PatentAshikk now just keyword search?* On recall it now matches
    keyword search instead of trailing it by half; on top it adds per-feature
    coverage, a verified-quote comparison, a blocker and a cited report.
 2. *Why 0.5 and not a tuned value?* Tuning on these 10 cases would overfit
@@ -619,10 +619,10 @@ What happened during the run, all handled:
 |---|---|
 | Recall in top 20, plus cited patents outside the collection | value for every run; 55 of 209 cited patents are outside the collection |
 | Hit rate | value for every run |
-| Quote accuracy | value for single model and PatentScout; n/a for keyword search (no quotes) |
-| Feature-match accuracy | from the 45-row hand-labelled sample (PatentScout only: it is the Comparison agent's measure) |
-| Blocker accuracy | value for single model and PatentScout; n/a for keyword search (no blocker) |
-| Citation accuracy | value for single model and PatentScout; n/a for keyword search (no report) |
+| Quote accuracy | value for single model and PatentAshikk; n/a for keyword search (no quotes) |
+| Feature-match accuracy | from the 45-row hand-labelled sample (PatentAshikk only: it is the Comparison agent's measure) |
+| Blocker accuracy | value for single model and PatentAshikk; n/a for keyword search (no blocker) |
+| Citation accuracy | value for single model and PatentAshikk; n/a for keyword search (no report) |
 | Valid misses | from the 150-row hand-checked sample |
 | Time and cost per report | value for every run |
 | Report usefulness | 1 to 5 ratings of 3 sample reports, from team members (see limitations) |
@@ -633,7 +633,7 @@ planted instructions changed nothing).
 
 ### What the numbers show
 Pooled recall@20 over the 154 cited patents inside the collection:
-| | keyword | single model | PatentScout |
+| | keyword | single model | PatentAshikk |
 |---|---|---|---|
 | claims: cited found | 40 (26%) | 37 (24%) | 42 (27%) |
 | rewrite: cited found | 26 (17%) | 32 (21%) | 31 (20%) |
@@ -643,10 +643,10 @@ Pooled recall@20 over the 154 cited patents inside the collection:
 | blocker accuracy claims / rewrite | n/a | 40% / 27% | 33% / 33% |
 | minutes / cost per run (claims) | 0.01 / $0 | 0.38 / $0.009 | 3.27 / $0.038 |
 
-1. **Finding patents: PatentScout matches the baselines, it does not beat
+1. **Finding patents: PatentAshikk matches the baselines, it does not beat
    them.** The differences are 1 to 5 patents out of 154, within what one
    fresh run can change.
-2. **On claim text PatentScout is effectively keyword search.** It found
+2. **On claim text PatentAshikk is effectively keyword search.** It found
    the same number of cited patents as keyword search on 29 of 30 cases
    (two more on the other, 12355112). The whole-invention query added in PR #32 is
    what brings those patents in, and claim text is exactly what keyword
@@ -659,14 +659,14 @@ Pooled recall@20 over the 154 cited patents inside the collection:
    quote and every citation is verified (100%); the single model's
    unverified output had 1 to 4% wrong quotes and citations.
 5. **Where it loses.** The single model names the examiner's patent as the
-   blocker more often on claims (40% vs 33%, 12 vs 10 cases); PatentScout is
+   blocker more often on claims (40% vs 33%, 12 vs 10 cases); PatentAshikk is
    better on rewrites (33% vs 27%). The single model also has higher recall
-   on chemistry claims (47% vs 37%). PatentScout costs about 4 times the
+   on chemistry claims (47% vs 37%). PatentAshikk costs about 4 times the
    single model and takes 3 minutes instead of 20 seconds.
-6. **Before and after, same 10 v1 cases.** PatentScout recall 14% to 28%
+6. **Before and after, same 10 v1 cases.** PatentAshikk recall 14% to 28%
    (claims) and 9% to 22% (rewrite); keyword search unchanged (28%, 21%),
    so the cases did not get easier. The honest reading of point 2: the
-   fixes brought PatentScout up to keyword level, they did not take it
+   fixes brought PatentAshikk up to keyword level, they did not take it
    past it. The fixes landed together, so the gain cannot be split exactly
    between them; the free Search check in the previous section attributes
    most of it to the whole-invention query.
@@ -678,7 +678,7 @@ Pooled recall@20 over the 154 cited patents inside the collection:
    as designed, nothing crashed.
 9. **Hand-checked measures.** Feature-match accuracy 89% (40 of 45 sampled
    Comparison verdicts judged correct). Valid misses 41% (62 of 150 sampled
-   patents that PatentScout found and the examiner did not cite were judged
+   patents that PatentAshikk found and the examiner did not cite were judged
    relevant), so recall against examiner citations alone understates how
    useful the results are. Report usefulness 3.7 of 5 (15 ratings: 5 team
    members x 3 reports; chemistry 4.0, medical 3.8, electronics 3.4).
@@ -700,7 +700,7 @@ All of this is limited to these 30 cases.
   agreeing with the system; the sheets record the reviewer for every row.
 - Usefulness ratings come from team members, not from classmates or a
   patent professional as the proposal planned, so they are not independent;
-  and the three rated reports are the best PatentScout run per domain, so
+  and the three rated reports are the best PatentAshikk run per domain, so
   an average report would likely rate lower.
 - v1 ran on November 23, three days after the proposal's November 20 date;
   the documented change still came before the full run.
@@ -708,7 +708,7 @@ All of this is limited to these 30 cases.
   tuned; a different share could trade claims recall for feature coverage.
 
 ### Five likely questions
-1. *Is PatentScout better than keyword search?* Not at finding patents
+1. *Is PatentAshikk better than keyword search?* Not at finding patents
    from claim text: there it finds the same ones. On plain-English input it
    finds a few more, and it is the only system that verifies every quote and
    citation, compares feature by feature, names a blocker and writes a
@@ -718,7 +718,7 @@ All of this is limited to these 30 cases.
    And on plain-English input, which is how inventors write, it finds less.
 3. *Why does the single model beat you on blocker accuracy?* On claims it
    is 12 vs 10 cases out of 30, a small gap that could change on a rerun;
-   on rewrites PatentScout is ahead by the same margin. Neither is good
+   on rewrites PatentAshikk is ahead by the same margin. Neither is good
    enough to trust without the reviewer, which is why a human approves
    every report.
 4. *Did fixing the system on the v1 cases bias the result?* The fixes

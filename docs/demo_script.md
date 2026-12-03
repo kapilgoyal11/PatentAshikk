@@ -19,7 +19,7 @@ below happens on that laptop.
 | Show the finished live case and approve it | 0:30 |
 | **Total demo slot** | **about 3:30** |
 
-A real PatentScout case takes about 3 to 4 minutes on the model (v1 average:
+A real PatentAshikk case takes about 3 to 4 minutes on the model (v1 average:
 3.1 to 3.8 minutes per run, see `results/v1/summary.md`), plus the time to
 load the search index the first time. That is too long to watch, so the demo
 **starts the live run first and walks through a saved copy of the same case
@@ -31,7 +31,7 @@ Pick from the full-run results, `results/<full run id>/per_case.csv`. Use the
 `rewrite` phrasing (plain English, the realistic input) and the `patentscout`
 system. A good demo case:
 
-- has `hit` = True and `blocker_hit` = True: PatentScout found an
+- has `hit` = True and `blocker_hit` = True: PatentAshikk found an
   examiner-cited patent and named one as the likeliest blocker;
 - did not stop early, so it has a report (`statements_total` above 0);
 - has `errors` = 0;
@@ -42,7 +42,7 @@ Write the case id here once chosen: **Demo case: ________**
 
 Until the full run, the working choice is **12059569** (medical, Hamdan's
 domain: an implant that signals errors through its charging coil). In v1 it was
-the only case where PatentScout found 4 of 5 examiner-cited patents and named a
+the only case where PatentAshikk found 4 of 5 examiner-cited patents and named a
 cited patent as the blocker (claims phrasing). Replace it if the full run gives
 a better rewrite-phrasing case.
 
@@ -133,7 +133,7 @@ supported by an explanation of its operation".
   so the time goes to explaining, not waiting.
 - **Is the saved run cherry-picked?** It is a run of the same input made the
   night before, and the evaluation reports every case, including the ones
-  where PatentScout does worse than keyword search.
+  where PatentAshikk does worse than keyword search.
 - **What does it cost?** About 4 cents per case on claude-haiku-5-5 (v1).
 - **What if the model makes up a patent?** It cannot cite one: code builds the
   list of citable evidence from quotes it has already verified.

@@ -70,7 +70,7 @@ def _rows(path: Path) -> list[dict]:
 
 
 def test_feature_sheets_sample_per_domain_one_file_per_owner(tmp_path: Path, collection_by_id: dict) -> None:
-    """Chemistry has 8 matches, medical 2: sample 3 per domain, split by case owner, PatentScout only."""
+    """Chemistry has 8 matches, medical 2: sample 3 per domain, split by case owner, PatentAshikk only."""
     written = export_feature_sheets(RECORDS, CASES, _getter(collection_by_id), 3, 7, tmp_path)
     names = {p.name for p in written}
     assert "feature_match_Hamdan.csv" in names
