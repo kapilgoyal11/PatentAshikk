@@ -64,6 +64,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Test cases (Stage 4): revised the rewrites for 12327850, 12327849 and 12347881 (taken over from Ishaan, who owns the cases) to bring them under the 40% overlap limit; written from the abstracts only; overlap with the claims is now 0.26, 0.29 and 0.14; only plain_english_rewrite changed; validate_testcases passes.
 - 2026-11-23: Safety review (known limitation): documented the false-positive log warning when "act as" appears inside a normal feature (log only, no result changes) in docs/security_review.md and my notes; safety.py not changed before the live demo; also updated my notes now that the challenge cases have run on the real model.
 - 2026-12-03: Architecture diagram (professor's request): docs/architecture.png shows the five agents, the two human checkpoints, what code checks at each step and the shared plumbing, matching README section 7 and CLAUDE.md sections 4 and 6; image only, no code or README change.
+- 2026-12-03: Architecture diagram: title changed to the team's project name, PatentAshikk; image only.
 
 ## Hamdan
 
