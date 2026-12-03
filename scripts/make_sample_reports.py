@@ -5,7 +5,7 @@ Usage:
         [--phrasing rewrite] [--out results/sample_reports]
 
 The proposal lists three sample novelty reports as a deliverable, one per
-domain. This script reads the PatentScout runs the evaluation saved under
+domain. This script reads the PatentAshikk runs the evaluation saved under
 DATA_DIR/eval_runs/<run id>/runs/patentscout/ and writes:
 
 - results/sample_reports/<case id>.md: the report exactly as the review screen

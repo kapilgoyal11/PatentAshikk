@@ -2,7 +2,7 @@
 
 Each system is a function CaseState -> CaseState. One Retriever is loaded
 once and shared, so a 60-run evaluation does not reload the index for every
-search. PatentScout runs the real graph up to the reviewer checkpoint; the
+search. PatentAshikk runs the real graph up to the reviewer checkpoint; the
 evaluation scores what the reviewer would see.
 """
 
@@ -45,7 +45,7 @@ def run_patentscout(state: CaseState, retriever: Retriever) -> CaseState:
 
 
 def default_systems(config: Config, retriever: Retriever) -> dict[str, SystemRunner]:
-    """The keyword baseline, the single-model baseline and PatentScout."""
+    """The keyword baseline, the single-model baseline and PatentAshikk."""
     return {
         "keyword": lambda s: keyword.run(s, retriever=retriever, config=config),
         "single_model": lambda s: single_model.run(s, retriever=retriever, config=config),

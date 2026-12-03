@@ -45,7 +45,7 @@ Add one row per report you rated to `results/usefulness_ratings.csv`:
 |---|---|
 | `case_id` | The case id from the report file name, for example `12059569`. |
 | `rater` | Your name. |
-| `rater_type` | `team member` if you are on the PatentScout team, `classmate` if you are in the class but not on the team, `professional` for a patent professional. |
+| `rater_type` | `team member` if you are on the PatentAshikk team, `classmate` if you are in the class but not on the team, `professional` for a patent professional. |
 | `rating` | A whole number from 1 to 5. |
 | `comments` | One or two sentences: the main reason for your rating. Put the text in double quotes if it has a comma. |
 

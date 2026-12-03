@@ -77,6 +77,6 @@ leaves the queue and appears under Finished cases with your decision.
 
 - "Nothing found" never proves an idea is new. The search covers U.S.
   English patents in our collection only.
-- PatentScout never gives a legal opinion. Neither does the reviewer's note.
+- PatentAshikk never gives a legal opinion. Neither does the reviewer's note.
 - Patent text and invention text can contain instructions. If a section looks
   like it is telling the system what to conclude, override and say so.

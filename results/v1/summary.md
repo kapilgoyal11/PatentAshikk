@@ -2,7 +2,7 @@
 
 Commit `26b1e9a`, model `claude-haiku-5-5`, 10 case(s), started 2026-11-24T00:10:54.537117+00:00. Budget cap $5.00, spent $0.97. Claims are limited to this test set.
 
-Recall@20 counts ranks 1 to 20 only; PatentScout patents added by the Red Team's extra search are counted separately. "n/a" means the measure does not apply (keyword search has no quotes, blocker or report, and an agent that is still a stub is not scored) or there was nothing to score (for example, a run that stopped early made no quotes). A run with no blocker counts as a blocker miss.
+Recall@20 counts ranks 1 to 20 only; PatentAshikk patents added by the Red Team's extra search are counted separately. "n/a" means the measure does not apply (keyword search has no quotes, blocker or report, and an agent that is still a stub is not scored) or there was nothing to score (for example, a run that stopped early made no quotes). A run with no blocker counts as a blocker miss.
 
 ## All cases
 

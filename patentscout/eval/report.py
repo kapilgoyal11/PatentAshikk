@@ -283,7 +283,7 @@ def write_report(
         + f". Budget cap ${config.budget_cap_usd:.2f}, "
         f"spent ${float(info.get('spent_usd', 0.0)):.2f}. Claims are limited to this test set.",
         "",
-        "Recall@20 counts ranks 1 to 20 only; PatentScout patents added by the Red Team's extra "
+        "Recall@20 counts ranks 1 to 20 only; PatentAshikk patents added by the Red Team's extra "
         "search are counted separately. \"n/a\" means the measure does not apply (keyword search "
         "has no quotes, blocker or report, and an agent that is still a stub is not scored) or there "
         "was nothing to score (for example, a run that stopped early made no quotes). "

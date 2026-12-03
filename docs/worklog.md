@@ -35,6 +35,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-23: Search adds the whole invention text as one more query (share 0.5 of the fused ranking, configurable) and keeps each feature's best result in the top 20; free check on v1's saved features: 13 to 27 of 116 cited patents in the top 20, features uncovered stays 0; 7 new offline tests.
 
 - 2026-11-23: Full evaluation (Stage 4): all 30 cases x 2 phrasings x 3 systems, 180 runs finished, $2.54 of an $8 cap; results/full/ with per-case and per-domain results, outside-collection count, memorization, overlap, challenge cases, hand-check measures and recorded errors; 27 runs hit by the API credit outage deleted and rerun; notes cover the measures audit and where PatentScout does not beat a baseline.
+- 2026-12-03: Renamed the project from PatentScout to PatentAshikk in every visible place (README, docs, notes, review screen title, docstrings, Docker and config comments) and the GitHub repository; package, commands, settings, prompts, the proposal file and earlier worklog lines keep their original names.
 
 ## Albarrak
 

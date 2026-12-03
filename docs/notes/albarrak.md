@@ -4,7 +4,7 @@
 
 ### What I built and why, in plain English
 
-PatentScout can only find patents that are in its own local collection, and
+PatentAshikk can only find patents that are in its own local collection, and
 it can only be graded against an answer key: the earlier patents a patent
 examiner cited. My stage builds both, from public data, in a way anyone can
 repeat.

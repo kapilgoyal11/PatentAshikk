@@ -104,7 +104,7 @@ def _review(state: CaseState) -> dict[str, Any]:
 
 
 def build_graph(checkpointer: Any = None):
-    """Compile the PatentScout graph with the interrupt before review."""
+    """Compile the PatentAshikk graph with the interrupt before review."""
     builder = StateGraph(CaseState)
     builder.add_node("feature_parser", _guarded("feature_parser", feature_parser))
     builder.add_node("search", _guarded("search", search))

@@ -20,19 +20,19 @@ claim below points to a run id, a case id, or a file in `results/`.
 
 Headline (pooled Recall@20 over the 58 cited patents inside the collection):
 
-| Phrasing | Keyword | Single model | PatentScout |
+| Phrasing | Keyword | Single model | PatentAshikk |
 |---|---|---|---|
 | claims | 28% | 22% | 14% |
 | rewrite | 21% | 19% | 9% |
 
-PatentScout's quotes and citations were 100% verified (single model 95–98%),
+PatentAshikk's quotes and citations were 100% verified (single model 95–98%),
 and the memorization check found 0 of 20 answers naming a cited patent.
 
 ## 2. Lead from the 2-case pilot (before v1)
 
 Kapil's 2-case pilot (2026-11-23) had plain keyword search ahead of
-PatentScout on recall, most sharply for chemistry on the claims text
-(keyword 67%, PatentScout 0%). Hypothesis to test, not a result: the Feature
+PatentAshikk on recall, most sharply for chemistry on the claims text
+(keyword 67%, PatentAshikk 0%). Hypothesis to test, not a result: the Feature
 Parser paraphrases precise claim wording, so exact terms that keyword search
 depends on (chemical names, numbers, ranges) are lost from the search terms.
 
@@ -94,7 +94,7 @@ the reviewer. Fix needed outside my files: a Feature Parser output limit in
 
 ## 3. Failure review
 
-A failure is any run where PatentScout missed an examiner-cited patent in the
+A failure is any run where PatentAshikk missed an examiner-cited patent in the
 collection, or a quote or citation failed. Each one is traced to one stage:
 
 - **features**: a cited patent's key idea has no feature, or a feature merges or splits ideas badly;
@@ -109,7 +109,7 @@ search, or data, not by Comparison.
 
 ### 3.1 Per case: Recall@20 (from `results/v1/summary.md`)
 
-| Case | Domain | Cited in / outside collection | Keyword (claims) | PatentScout (claims) | Keyword (rewrite) | PatentScout (rewrite) | Formulas and codes in the claims kept in search terms (v1 parser) |
+| Case | Domain | Cited in / outside collection | Keyword (claims) | PatentAshikk (claims) | Keyword (rewrite) | PatentAshikk (rewrite) | Formulas and codes in the claims kept in search terms (v1 parser) |
 |---|---|---|---|---|---|---|---|
 | 12322836 | chemistry | 5 / 0 | 80% | 20% | 80% | **0%** | 0 of 1 |
 | 12347881 | chemistry | 12 / 4 | 0% | 0% | 0% | 8% | none in input |
@@ -127,24 +127,24 @@ same input with the v1 Feature Parser (one run per case, section 5.2).
 
 ### 3.2 What failed, how often, and where
 
-**A. Keyword search found cited patents that PatentScout missed: 6 of 20
+**A. Keyword search found cited patents that PatentAshikk missed: 6 of 20
 runs** (claims: 12322836, 12463249, 12395094, 12143776; rewrite: 12322836,
-12059569). PatentScout found more than keyword in 2 runs (12479330 claims,
+12059569). PatentAshikk found more than keyword in 2 runs (12479330 claims,
 12347881 rewrite). In the other 12 the two tied.
 
 | Cause | Evidence | Runs it can explain | Owner |
 |---|---|---|---|
-| **A1. Search terms lose exact identifiers** (Feature Parser) | v1 parser kept 1 of 24 formulas and codes and 13 of 194 numbers from the claims across the 10 cases (section 5.2); on 12463249 claims, keyword 67% vs PatentScout 0% with 0 of 11 formulas kept | claims runs with formulas or codes: 12322836, 12463249 (chemistry); does not explain the rewrite gaps (rewrites have almost no identifiers) | Ishaan (this PR) |
-| **A2. Search never queries the invention as a whole** | Keyword search runs the whole input as one query; PatentScout only runs each feature's short terms and fuses afterwards (Kapil's v1 notes). Plausible for every gap, including the rewrite gaps on 12322836 and 12059569, where no identifiers were lost | all 6 | Kapil (Search) |
+| **A1. Search terms lose exact identifiers** (Feature Parser) | v1 parser kept 1 of 24 formulas and codes and 13 of 194 numbers from the claims across the 10 cases (section 5.2); on 12463249 claims, keyword 67% vs PatentAshikk 0% with 0 of 11 formulas kept | claims runs with formulas or codes: 12322836, 12463249 (chemistry); does not explain the rewrite gaps (rewrites have almost no identifiers) | Ishaan (this PR) |
+| **A2. Search never queries the invention as a whole** | Keyword search runs the whole input as one query; PatentAshikk only runs each feature's short terms and fuses afterwards (Kapil's v1 notes). Plausible for every gap, including the rewrite gaps on 12322836 and 12059569, where no identifiers were lost | all 6 | Kapil (Search) |
 | **A3. Rewrite too close to the claims** | Overlap check flagged 12347881 (59%), 12143776 (46%), 12422494 (42%) | test validity of 3 rewrite runs, not a system miss | Rewrite owners |
 
 **B. No system found any cited patent: 2 cases on claims** (12422494,
-12506142) and 3 on rewrites (12143776, 12422494, 12506142). Not a PatentScout-specific
+12506142) and 3 on rewrites (12143776, 12422494, 12506142). Not a PatentAshikk-specific
 failure; the v1 summaries do not show why (data or a hard case). 26 of the
 84 cited patents are outside the collection and can never be found; those
 are excluded from recall.
 
-**C. By domain** (PatentScout vs keyword, claims): chemistry 5% vs 37%,
+**C. By domain** (PatentAshikk vs keyword, claims): chemistry 5% vs 37%,
 electronics 16% vs 31%, medical 27% vs 31%. The gap is largest in chemistry,
 where the claims carry the most formulas and codes, which fits cause A1.
 
@@ -155,7 +155,7 @@ first one.
 
 ### 3.3 Quote and citation failures
 
-- **Quote accuracy 100% and citation accuracy 100%** for PatentScout on both
+- **Quote accuracy 100% and citation accuracy 100%** for PatentAshikk on both
   phrasings: no quote or citation was shown unverified.
 - **Comparison dropped patents in 5 runs** (12395094 rewrite, 12463249 both,
   12479330 rewrite, 12506142 claims), recorded as "Invalid model output ...
@@ -216,10 +216,10 @@ it alone.
 
 | Phrasing | System | v1 | Full run |
 |---|---|---|---|
-| claims | PatentScout | 14% (8 of 58) | **28% (16 of 58)** |
+| claims | PatentAshikk | 14% (8 of 58) | **28% (16 of 58)** |
 | claims | Keyword | 28% (16 of 58) | 28% (16 of 58) |
 | claims | Single model | 22% (13 of 58) | 22% (13 of 58) |
-| rewrite | PatentScout | 9% (5 of 58) | **22% (13 of 58)** |
+| rewrite | PatentAshikk | 9% (5 of 58) | **22% (13 of 58)** |
 | rewrite | Keyword | 21% (12 of 58) | 21% (12 of 58) |
 | rewrite | Single model | 19% (11 of 58) | 19% (11 of 58) |
 
@@ -229,16 +229,16 @@ was rerun fresh (its costs and times differ) and happened to find the same
 counts.
 
 **What the gain means:**
-- **Claims text: PatentScout caught up with keyword search; it did not beat
+- **Claims text: PatentAshikk caught up with keyword search; it did not beat
   it.** On the 10 shared cases both find 16 of 58. Across all 30 full-run
   cases they find the same number of cited patents on 29 of 30 cases (42 vs
   40 of 154 overall).
-- **Rewrites: PatentScout finds more than keyword search.** It finds 13 vs 12
+- **Rewrites: PatentAshikk finds more than keyword search.** It finds 13 vs 12
   of 58 on the 10 shared cases, and 31 vs 26 of 154 on all 30 cases. The
   single-model baseline finds 32 of 154 on rewrites across all 30, about the
-  same as PatentScout.
+  same as PatentAshikk.
 
-**Per case, PatentScout** (cited patents found / in collection; keyword in brackets):
+**Per case, PatentAshikk** (cited patents found / in collection; keyword in brackets):
 
 | Case | Domain | Phrasing | v1 | Full run | Hit v1 → full | Change |
 |---|---|---|---|---|---|---|
@@ -267,7 +267,7 @@ counts.
 v1 overlap check), so these three rewrite rows don't compare like for like.
 
 **Cases that got worse:**
-- **12479330 claims (electronics): 2 → 1 of 7.** PatentScout now matches
+- **12479330 claims (electronics): 2 → 1 of 7.** PatentAshikk now matches
   keyword search (1) instead of beating it. This case has formulas or codes
   in its claims (section 3.1), so the new exact-term queries, together with
   the whole-text query, which carries half the ranking weight
@@ -282,7 +282,7 @@ v1 overlap check), so these three rewrite rows don't compare like for like.
   summaries.
 
 Seven runs improved, 2 got worse, and 11 stayed the same. Every gain brought
-PatentScout up to keyword search's count, or above it on one rewrite. The
+PatentAshikk up to keyword search's count, or above it on one rewrite. The
 largest gains (12322836 and 12059569 rewrites, +4 each) are rewrites, where
 no identifiers were lost (section 3.2). So the whole-text query (fix 1) is
 the likelier source of those, and the claims-text gains on cases with

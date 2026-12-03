@@ -4,10 +4,10 @@ Proposal section 5.2: "One model given the same tools and asked to do the
 whole job." It tests whether multiple agents are needed.
 
 One model works through a capped loop of JSON actions:
-- `search`: the same combined search PatentScout uses, with the date filter.
+- `search`: the same combined search PatentAshikk uses, with the date filter.
 - `read_claims`: the claim text of one patent in the collection, which
-  PatentScout's Comparison agent also reads.
-- `check_quote`: the same quote checker PatentScout uses.
+  PatentAshikk's Comparison agent also reads.
+- `check_quote`: the same quote checker PatentAshikk uses.
 - `final`: features, up to 20 ranked candidates, feature matches with quotes,
   the likely blocker, and report statements with citations.
 
@@ -15,7 +15,7 @@ Code, not the model, runs every tool, enforces the cutoff, checks every quote
 and drops any patent number that is not in the collection or was filed on or
 after the cutoff (CLAUDE.md sections 6.2 to 6.4). Each dropped number is
 recorded as an error so the evaluation can count it. The final answer is
-mapped into the same CaseState fields PatentScout fills, so one set of
+mapped into the same CaseState fields PatentAshikk fills, so one set of
 measures scores both systems.
 """
 

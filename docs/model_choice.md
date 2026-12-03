@@ -13,12 +13,12 @@ Source and date of these prices: Anthropic API pricing page (platform.claude.com
 
 ## Totals per model
 
-| Model | Cases | Model calls | Input tokens | Output tokens | Total cost | Cost per case | Model s per case | Wall s per case | Cases with errors | Early stops | Projected cost, 60 PatentScout runs |
+| Model | Cases | Model calls | Input tokens | Output tokens | Total cost | Cost per case | Model s per case | Wall s per case | Cases with errors | Early stops | Projected cost, 60 PatentAshikk runs |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `claude-haiku-5-5` | 2 | 82 | 238998 | 66105 | $0.0570 | $0.0285 | 150.1 | 158.8 | 0 | 0 | $1.71 |
 | `claude-sonnet-5-5` | 2 | 86 | 271194 | 29500 | $0.8374 | $0.4187 | 149.1 | 156.3 | 2 | 0 | $25.12 |
 
-Agents that made model calls in this run: comparison, feature_parser, red_team, report_writer. Agents still stubbed at the time of the run make no model calls, so the full pipeline will cost more. The 60-run projection covers PatentScout only, not the single-model baseline or the memorization check.
+Agents that made model calls in this run: comparison, feature_parser, red_team, report_writer. Agents still stubbed at the time of the run make no model calls, so the full pipeline will cost more. The 60-run projection covers PatentAshikk only, not the single-model baseline or the memorization check.
 
 ## Per case
 

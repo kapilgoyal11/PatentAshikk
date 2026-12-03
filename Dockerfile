@@ -1,4 +1,4 @@
-# PatentScout in a container: the review screen, the run command and the tests.
+# PatentAshikk in a container: the review screen, the run command and the tests.
 # Owner: Siddharth. Setup and use: docs/docker.md.
 #
 # Build:  docker build -t patentscout .

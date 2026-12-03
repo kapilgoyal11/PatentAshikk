@@ -1,4 +1,4 @@
-# Running PatentScout in Docker
+# Running PatentAshikk in Docker
 
 Owner: Siddharth. The container runs the review screen, the command-line run,
 the index build and the tests, with the same code and pinned packages as a

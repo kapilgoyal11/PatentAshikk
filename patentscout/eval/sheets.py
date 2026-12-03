@@ -1,9 +1,9 @@
 """Hand-check sheets and the ratings file (proposal section 5.2). Owner: Kapil.
 
 Three measures need people, not code, to judge them:
-- Feature-match accuracy: a seeded sample of PatentScout's feature-to-patent
+- Feature-match accuracy: a seeded sample of PatentAshikk's feature-to-patent
   matches per domain, labelled correct or incorrect by the case owner.
-- Valid misses: a seeded sample, per case, of patents PatentScout put in its
+- Valid misses: a seeded sample, per case, of patents PatentAshikk put in its
   top 20 that the examiner did not cite, labelled relevant yes or no.
 - Report usefulness: Siddharth's 1-5 ratings in results/usefulness_ratings.csv.
 
@@ -69,7 +69,7 @@ def _write(directory: Path, kind: str, columns: list[str], rows_by_owner: Mappin
 
 
 def _done_patentscout(records: Sequence[RunRecord]) -> list[tuple[RunRecord, CaseState]]:
-    """PatentScout runs that finished, with their states, in a fixed order."""
+    """PatentAshikk runs that finished, with their states, in a fixed order."""
     done = [(r, r.state) for r in records if r.system == "patentscout" and r.status == "done" and r.state]
     return sorted(done, key=lambda pair: (pair[0].case_id, pair[0].phrasing))
 
@@ -90,7 +90,7 @@ def export_feature_sheets(
     seed: int,
     directory: Path,
 ) -> list[Path]:
-    """Sample PatentScout's feature matches per domain and write one sheet per owner."""
+    """Sample PatentAshikk's feature matches per domain and write one sheet per owner."""
     pool: dict[str, list[tuple[RunRecord, CaseState, FeatureMatch]]] = defaultdict(list)
     for record, state in _done_patentscout(records):
         for match in state.matches:

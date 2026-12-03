@@ -43,7 +43,7 @@ def case(case_id: str, domain: str, cited: list[str]) -> TestCase:
 
 
 def state(case_id: str, candidates: list[str], statements: int = 1, errors: int = 0, early: bool = False) -> CaseState:
-    """A finished PatentScout state with the given candidates and report size."""
+    """A finished PatentAshikk state with the given candidates and report size."""
     quote = "a battery comprising a thermal cutoff"
     return CaseState(
         case_id=case_id,
@@ -86,7 +86,7 @@ def save(config: Config, record: RunRecord) -> None:
 
 
 def done(s: CaseState, phrasing: str = "rewrite") -> RunRecord:
-    """A finished PatentScout run record."""
+    """A finished PatentAshikk run record."""
     return RunRecord(case_id=s.case_id, phrasing=phrasing, system="patentscout",
                      status="done", seconds=180.0, cost=0.04, state=s)
 

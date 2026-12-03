@@ -111,8 +111,8 @@ def _new_case_page(desk: ReviewDesk) -> None:
 
 def main() -> None:
     """Draw the review screen."""
-    st.set_page_config(page_title="PatentScout review", layout="wide")
-    st.title("PatentScout review")
+    st.set_page_config(page_title="PatentAshikk review", layout="wide")
+    st.title("PatentAshikk review")
     desk = _desk()
     candidate_limit = load_config().top_k
     page = st.sidebar.radio("Page", ["Review queue", "Finished cases", "New case"])
