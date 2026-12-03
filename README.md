@@ -206,6 +206,8 @@ Ownership of every path is in `CLAUDE.md` section 3.
 
 ## 7. Architecture
 
+![PatentScout architecture](docs/architecture.png)
+
 ```
 invention text
   -> Feature Parser -> Search -> Comparison -> Red Team -> Report Writer -> Reviewer -> final report
