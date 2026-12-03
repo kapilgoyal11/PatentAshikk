@@ -213,7 +213,7 @@ Ownership of every path is in `CLAUDE.md` section 3.
 
 ## 7. Architecture
 
-![PatentScout architecture](docs/architecture.png)
+![PatentAshikk architecture](docs/architecture.png)
 
 ```
 invention text
