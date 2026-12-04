@@ -127,8 +127,9 @@ Example: `docker build --build-arg PRELOAD_EMBEDDING_MODEL=0 -t patentscout .`
 - The image is large (a few GB) because of PyTorch and the embedding model.
 - The data is not inside the image, so the container is not a one-file
   hand-off: whoever runs it also needs the collection and index.
-- Checked on Linux x86_64 with a Python 3.11 base equivalent to
-  `python:3.11-slim`: the image builds, all tests pass inside it, the review
-  screen loads, and saved cases are written to the mounted folder. All
-  packages publish Linux arm64 wheels, so Apple Silicon Macs should build
-  natively, but that build has not been run yet.
+- Checked on a Mac with Apple Silicon (2026-12-04): the default build
+  (`python:3.11-slim`, CPU-only PyTorch, model download) took about 90
+  seconds, and with the team's data folder mounted the review screen showed
+  the saved cases in Finished cases and Review queue. Also checked on Linux
+  x86_64 with an equivalent Python 3.11 base: the image builds and all tests
+  pass inside it. Windows was not tried.

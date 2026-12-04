@@ -380,11 +380,15 @@ folder, and a `checkpoints.db` with one approved and one waiting case opened
 in Finished cases and Review queue with no API key and no index. Offline
 checks in `tests/test_docker_files.py` keep the files in line with the rules.
 
+**Also checked on my Mac (Apple Silicon, 2026-12-04).** The default build
+(Docker Hub `python:3.11-slim`, PyTorch CPU index, model download) finished
+in about 90 seconds, and with my data folder mounted the screen showed my
+approved case in Finished cases and a waiting case in Review queue. This is
+the same data that goes into the graders' zip.
+
 **Known limitations.** The data is not in the image, so a grader also needs
-the data zip. The image is a few GB because of PyTorch. The default build
-(Docker Hub base, PyTorch CPU index, model download) and an Apple Silicon
-build were not run by me in the sandbox. On Linux the data folder must be
-writable by user id 1000.
+the data zip. The image is a few GB because of PyTorch. Windows was not
+tried. On Linux the data folder must be writable by user id 1000.
 
 **Five questions.**
 1. **Why not put the data in the image?** The team rule (CLAUDE.md section 9)
