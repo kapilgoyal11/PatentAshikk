@@ -44,3 +44,18 @@ def test_data_lives_in_a_mounted_folder() -> None:
 def test_container_does_not_run_as_root() -> None:
     """The review screen runs as an ordinary user."""
     assert re.search(r"^USER patentscout$", DOCKERFILE, re.M)
+
+
+def test_torch_install_falls_back_to_pypi() -> None:
+    """If the CPU index has no wheel for this machine, the build still installs PyTorch."""
+    install = DOCKERFILE[DOCKERFILE.index('RUN pip install --index-url "${TORCH_INDEX_URL}"') :]
+    assert '|| pip install "torch==${TORCH_VERSION}"' in install.split("COPY requirements.txt")[0]
+
+
+def test_grader_quick_start_matches_the_repository() -> None:
+    """The quick start copies a real .env.example, unzips into the mounted folder and uses compose."""
+    guide = (ROOT / "docs" / "docker.md").read_text(encoding="utf-8")
+    start = guide[guide.index("## Quick start for graders") : guide.index("## What is in the image")]
+    assert (ROOT / ".env.example").exists() and "cp .env.example .env" in start
+    assert "-d data/" in start and "./data" in COMPOSE
+    assert "docker compose up --build" in start and "http://localhost:8501" in start
