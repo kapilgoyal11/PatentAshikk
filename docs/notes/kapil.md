@@ -729,3 +729,19 @@ All of this is limited to these 30 cases.
 5. *Are the costs real?* They are summed from every call's token counts at
    Haiku 5.5's price for prompts up to 100,000 tokens; the largest prompt
    measured was 24,910 tokens, so no call reaches the higher price tier.
+
+## Generated graph diagram (2026-12-04)
+
+`python scripts/draw_graph.py` writes `docs/langgraph.md`: the agent graph
+as LangGraph compiles it, drawn as a Mermaid flowchart that GitHub shows as
+a picture. It reads the nodes, edges and the interrupt from
+`build_graph()`, so nothing in it is drawn by hand. It needs no model, data
+or key. `tests/test_draw_graph.py` checks the structure (five agents in
+order, early-stop routes from the first four, the pause before the
+reviewer) and that the committed page matches what the script writes now,
+so the page cannot drift from the code.
+
+Likely question: *How do we know the architecture diagram matches the
+code?* The generated page comes from the compiled graph itself, and a test
+fails if the two differ; Karan's `docs/architecture.png` shows the same
+routes plus what each step checks in code.
