@@ -29,7 +29,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN pip install --index-url "${TORCH_INDEX_URL}" "torch==${TORCH_VERSION}"
+# Falls back to PyPI if the CPU index has no wheel of this version for this
+# machine (on arm64, the PyPI wheel is CPU-only anyway).
+RUN pip install --index-url "${TORCH_INDEX_URL}" "torch==${TORCH_VERSION}" \
+    || pip install "torch==${TORCH_VERSION}"
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 

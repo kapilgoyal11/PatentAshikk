@@ -352,3 +352,64 @@ only, and the section says it does not show the features are new.
    comparison rows instead (33 statements, all cited), recorded the error,
    and the case went to the reviewer as normal; nothing crashed.
 5. **What if there are no features?** The section is left out.
+
+## Stage 4: Docker container and final demo script (2026-12-04)
+
+### 4a. Docker container
+
+**Walkthrough.** The professor asked to run the system on his own machine, so
+`Dockerfile`, `docker-compose.yml` and `.dockerignore` package it. The image
+holds Python 3.11, the pinned packages, CPU-only PyTorch, the code and the
+embedding model used by search (downloaded at build time, so search works
+offline). It does not hold the API key, the patent collection, the index or
+saved cases: those stay in `./data` on the host and are mounted at `/data`, so
+nothing secret or large is baked in and saved cases survive restarts.
+`docker compose up --build` opens the review screen on http://localhost:8501.
+`docs/docker.md` starts with a quick start for graders: clone, copy
+`.env.example`, unzip the team's data zip (collection, index and a
+`checkpoints.db` with saved cases) into `./data`, run compose. Saved cases open
+and can be approved without an API key or internet; a new case needs a key.
+If the PyTorch CPU index has no wheel for the machine, the build falls back to
+PyPI.
+
+**How it was checked.** The image was built here on Linux x86_64 with a
+Python 3.11 base equivalent to `python:3.11-slim` (this sandbox cannot reach
+Docker Hub, Hugging Face or the PyTorch index). Inside it: all tests passed,
+the user is not root, the review screen loads, cases are saved to the mounted
+folder, and a `checkpoints.db` with one approved and one waiting case opened
+in Finished cases and Review queue with no API key and no index. Offline
+checks in `tests/test_docker_files.py` keep the files in line with the rules.
+
+**Also checked on my Mac (Apple Silicon, 2026-12-04).** The default build
+(Docker Hub `python:3.11-slim`, PyTorch CPU index, model download) finished
+in about 90 seconds, and with my data folder mounted the screen showed my
+approved case in Finished cases and a waiting case in Review queue. This is
+the same data that goes into the graders' zip.
+
+**Known limitations.** The data is not in the image, so a grader also needs
+the data zip. The image is a few GB because of PyTorch. Windows was not
+tried. On Linux the data folder must be writable by user id 1000.
+
+**Five questions.**
+1. **Why not put the data in the image?** The team rule (CLAUDE.md section 9)
+   keeps patent data and indexes out of git and images; it is also about
+   250 MB that changes separately from the code.
+2. **Why CPU-only PyTorch?** Search only embeds short queries; the default
+   Linux wheel adds about 3 GB of GPU libraries nobody uses.
+3. **Can the grader use it without an API key?** Yes, to open, read and
+   approve the saved cases. Running a new case calls the model, so it needs a
+   key; without one the run is recorded as failed, not a crash.
+4. **Why bake the embedding model into the image?** So the first search does
+   not depend on Hugging Face being reachable from the grader's network.
+5. **Why does it run as a normal user?** Least privilege: the screen never
+   needs root, and files it writes to `./data` are not root-owned.
+
+### 4b. Final demo script
+
+`docs/demo_script.md` now records the demo as it was run: on my laptop, with
+me presenting, case 12059569 with cutoff 2023-02-20, two saved backup runs,
+two browser tabs (a click in the tab running a case stops it), the Enter-key
+catch on the New case form, and no recorded video (the professor said one is
+not required). What I learned running it: test the full setup on the demo
+laptop the night before; an API workspace limit stopped every new run at
+3am, and the saved runs were the only thing that still worked.

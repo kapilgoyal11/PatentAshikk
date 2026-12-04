@@ -1,14 +1,15 @@
 # Live demo script
 
-The live demo is worth 10 of the 20 presentation points (rubric 7). It shows
-one invention going through the whole system: features, search, comparison
-table with verified quotes, Red Team blocker, cited report, and a reviewer
-approving it on the review screen. This script is the plan for that, plus
-what to do when the live run fails.
+Owner: Siddharth. The live demo is worth 10 of the 20 presentation points
+(rubric 7). It shows one invention going through the whole system: features,
+search, comparison table with verified quotes, Red Team blocker, cited report,
+and a reviewer approving it on the review screen. This is the script used for
+the presentation, with what to do when something fails.
 
-The demo runs on **one laptop** (Kapil's, unless the team picks another) that
-has the built collection, the indexes and the API key in `.env`. Every step
-below happens on that laptop.
+The demo runs on one laptop (Siddharth's) that has the collection, the index
+and the API key in `.env`, and Siddharth presents it. Kapil and Ishaan present
+the slides. There is no recorded backup video: the professor said one is not
+required, and the saved runs below are the backup.
 
 ## Timing
 
@@ -16,115 +17,108 @@ below happens on that laptop.
 |---|---|
 | Start the live run, explain the input | 0:30 |
 | Walk through the saved case while the live run works | 2:30 |
-| Show the finished live case and approve it | 0:30 |
-| **Total demo slot** | **about 3:30** |
+| Approve, show the finished case, come back to the live run | 1:00 |
+| **Total demo slot** | **about 4:00** |
 
-A real PatentAshikk case takes about 3 to 4 minutes on the model (v1 average:
-3.1 to 3.8 minutes per run, see `results/v1/summary.md`), plus the time to
-load the search index the first time. That is too long to watch, so the demo
-**starts the live run first and walks through a saved copy of the same case
-while it runs**. Both are real runs of the same system on the same input.
+A real case takes about 3 minutes on the model (full run: 2.9 minutes on
+average, 1.4 to 4.5), and the first run after starting the screen also loads
+the index and the embedding model. That is too long to watch, so the demo
+starts the live run first and walks through a saved run of the same input
+while it works. Both are real runs of the same system on the same input.
 
-## 1. Choose the demo case (after the full run)
+## 1. The demo case
 
-Pick from the full-run results, `results/<full run id>/per_case.csv`. Use the
-`rewrite` phrasing (plain English, the realistic input) and the `patentscout`
-system. A good demo case:
+**Demo case: 12059569** (medical: an implant that tells its external charger
+when something inside it fails, by signalling through the charging coil).
+Search cutoff: **2023-02-20**, the patent's filing date.
 
-- has `hit` = True and `blocker_hit` = True: PatentAshikk found an
-  examiner-cited patent and named one as the likeliest blocker;
-- did not stop early, so it has a report (`statements_total` above 0);
-- has `errors` = 0;
-- is short enough to read out: open the case file and check the rewrite is
-  under about 120 words.
+Chosen from `results/full/per_case.csv` (system `patentscout`, rewrite
+phrasing) because it found 4 of the 5 examiner-cited patents, named a cited
+patent as the likeliest blocker, wrote a report with 6 cited statements, had
+no errors and took 2.3 minutes. The rewrite is short enough to read out.
 
-Write the case id here once chosen: **Demo case: ________**
-
-Until the full run, the working choice is **12059569** (medical, Hamdan's
-domain: an implant that signals errors through its charging coil). In v1 it was
-the only case where PatentAshikk found 4 of 5 examiner-cited patents and named a
-cited patent as the blocker (claims phrasing). Replace it if the full run gives
-a better rewrite-phrasing case.
-
-Write down two numbers for the case from the full run, to say out loud:
-recall@20 and the blocker patent.
+Why the cutoff: it is how the evaluation works (only patents filed before the
+test patent count). With today's date the system finds the real patent, which
+covers every feature, and stops early at checkpoint 1 with no report to show.
 
 ## 2. Prepare the night before (about 30 minutes)
 
-On the demo laptop:
+On the demo laptop, from the repository root:
 
-1. Pull the latest `main` and install the requirements.
-2. Check `.env`: `ANTHROPIC_API_KEY`, `PATENTSCOUT_MODEL=claude-haiku-5-5`,
-   `DATA_DIR` pointing at the collection and indexes.
-3. Start the screen from the repository root:
+1. Pull the latest `main`, activate the virtual environment, check `.env`
+   (`ANTHROPIC_API_KEY`, `PATENTSCOUT_MODEL_PRICES`, `DATA_DIR=./data`), and
+   check that `data/` holds `collection.parquet` and `index/`.
+2. Start the screen:
    `python -m streamlit run patentscout/review/app.py --client.toolbarMode minimal`.
-   Use `python -m`: plain `streamlit run` fails with "No module named patentscout".
-   The toolbar flag hides Streamlit's Deploy button on the projector. The first
-   new case downloads the embedding model used by search once, so do this step
-   with internet the night before. Opening and approving saved cases needs only
-   `DATA_DIR/checkpoints.db`, not the internet.
-4. **Create two backup copies of the demo case.** On the New case page, paste
-   the demo case's `plain_english_rewrite` and set "Search only patents filed
-   before" to the case's `filing_date`. Run it twice, with case ids
-   `DEMO-BACKUP-1` and `DEMO-BACKUP-2`. Do not decide either one. They stay in
-   the review queue as saved, paused cases.
-5. **Time a full rehearsal**: run it a third time as `DEMO-REHEARSAL`, time it,
-   open it, approve it. If it takes more than 5 minutes, tell the team; the
-   plan below still works but the wait at the end is longer.
+   Use `python -m`: plain `streamlit run` fails with "No module named
+   patentscout". The toolbar flag hides Streamlit's Deploy button. Leave this
+   Terminal window open; stop it with Control+C (not Command+C).
+3. To start from an empty queue, stop the screen and delete
+   `data/checkpoints.db`, `data/checkpoints.db-shm` and `data/checkpoints.db-wal`.
+   This deletes every saved case, so do it before step 4, never after.
+4. **Save two backup runs.** On **New case**, run the demo case twice, as
+   `DEMO-BACKUP-1` and `DEMO-BACKUP-2`. Do not decide either one; they stay in
+   the review queue. The first run also downloads the embedding model, so do
+   this with internet.
+5. **Rehearse once**: run it a third time as `DEMO-REHEARSAL`, time it, and do
+   the whole walkthrough in section 4 on it, including the approval.
 6. Open `DEMO-BACKUP-1` and check every section reads well: features make
    sense, the comparison table has quotes, the Red Team names a blocker, the
-   report has cited statements. If not, pick another case.
-7. Put the demo case's rewrite text in a plain text file on the desktop for
-   copy and paste.
+   report has cited statements.
+7. Put the demo text in a note on the desktop for copy and paste.
 
-Why the filing-date cutoff: it is how the evaluation works (only patents filed
-before the test patent count). With today's date, the system would find the
-granted patent itself, which covers every feature, and stop early with no
-report to show.
+Two things that catch people on the New case form:
+
+- **Enter submits the form.** Pressing Enter in the case id or date box runs
+  the case at once, usually with an empty description ("The invention
+  description is empty"). Move between boxes with the mouse, pick the date
+  with the calendar, and click **Run**.
+- **Clicking in a tab stops its run.** Streamlit stops a run when anything is
+  clicked in the same browser tab. Start the live run in one tab and do
+  everything else in a second tab.
 
 ## 3. On the day
 
 Before the presentation starts:
 
-- Laptop on power, notifications off, connected to the projector, screen
+- Laptop on power, Do Not Disturb on, connected to the projector, screen
   mirrored.
-- Screen already running, browser zoomed to about 125%.
-- Desktop text file with the rewrite open.
-- Recorded backup video (section 5) open in another window, paused at the start.
+- Screen already running. Two browser tabs on http://localhost:8501, zoomed to
+  about 125%: **Tab 1** on **New case** with the case id `DEMO-LIVE` and the
+  text pasted (date not yet set), **Tab 2** on **Review queue**.
+- Desktop note with the demo text open.
 
 ## 4. The demo, step by step
 
-Each agent owner says one or two sentences while their part is on screen.
+Siddharth clicks and speaks. The lines are a guide, not a script to read.
 
-| # | On screen | Who speaks | What to say |
-|---|---|---|---|
-| 1 | **New case** page. Paste the rewrite, set the cutoff to the filing date, case id `DEMO-LIVE`, click Run. | Siddharth | "An inventor describes an idea in plain English. We only let the system search patents filed before this date, so it cannot just find the real patent. This takes about three minutes, so let's look at a saved run of the same input while it works." |
-| 2 | **Review queue**, open `DEMO-BACKUP-1`. Expand **Invention**. | Siddharth | "Every case stops here for a person to review. Nothing is final until a reviewer approves it." |
-| 3 | Expand **Features**. | Ishaan | What the Feature Parser pulled out, and that exact terms, codes and ranges are kept for search. |
-| 4 | Expand **Top candidates**. | Kapil | Keyword plus meaning-based search over 128,999 battery patents, a search with the whole invention plus one per feature, filing-date filter applied in code. |
-| 5 | Expand **Comparison table**. Point at one quote. | Hamdan | Every quote is checked word for word against the claim text in code; a quote that fails is sent back once, then dropped. |
-| 6 | Expand **Red Team finding**. | Karan | The patent most likely to block the idea, and why; untrusted patent text is fenced so it cannot give the model instructions. |
-| 7 | Expand **Draft report**. Point at one citation. | Siddharth | Every statement cites a verified quote; the model only picks evidence labels, code fills in the patent and quote; no legal opinion; fixed limitations text. |
-| 8 | Back to **Review queue**, open `DEMO-LIVE` if finished. Fill the decision form: name, Approve, a short note. Save. | Siddharth | "The reviewer approves. The case completes and the report is marked approved." Show it under **Finished cases**. |
-| 9 | If `DEMO-LIVE` is not finished yet, approve `DEMO-BACKUP-1` instead, then come back to `DEMO-LIVE` at the end of the talk or in Q&A. | Siddharth | "The live run is still going; here is the same decision on the saved run." |
+| # | On screen | What to say |
+|---|---|---|
+| 1 | **Tab 1, New case.** Pick 2023/02/20 in the calendar, click **Run**. | "An inventor describes an idea in plain English: an implant that tells its charger when something inside has failed. We only let the system search patents filed before this date, so it cannot just find the real patent. A run takes about three minutes, so let's look at a run of the same input from last night." |
+| 2 | **Tab 2, Review queue.** Pick `DEMO-BACKUP-1` in **Case**. Close **Draft report** for now. | "Every case stops here, in front of a person. Nothing is final until a reviewer approves it." |
+| 3 | Open **Features**. | "The Feature Parser breaks the idea into numbered features, each with search terms, keeping exact terms and numbers as written." |
+| 4 | Open **Top candidates**. | "Search uses keyword and meaning-based search over 128,999 U.S. battery patents, once with the whole idea and once per feature. The date filter is applied in code. These are the top 20." |
+| 5 | Open **Comparison table**, point at one quote. | "For each patent: which features its claims cover, fully, partly or not at all, with the exact claim text. Code checks every quote word for word against the patent; a quote that fails is sent back once, then dropped." |
+| 6 | Open **Red Team finding**. | "One agent argues against the idea: the single patent most likely to block it, and why, and whether it covers every feature." |
+| 7 | Open **Draft report**, point at one citation. | "Every statement cites a checked quote. The model only picks which evidence to cite; code attaches the patent and the quote. Code also lists any feature no patent matched. No legal opinion, and every report ends with the same limitations." |
+| 8 | Scroll to **Decision**: name, **approve**, a short note, **Save decision**. | "The reviewer approves. Who decided, when and why are saved, and the report is marked approved." |
+| 9 | Sidebar, **Finished cases**, pick `DEMO-BACKUP-1`, open **Reviewer decision**. | "And here it is, finished, with the decision on record." |
+| 10 | Sidebar, **Review queue**. If `DEMO-LIVE` is there, open it. | "And this is the live run from a few minutes ago, waiting for a reviewer." If it is not there yet: "The live run is still going in the other tab; we'll show it in questions." |
 
-Albarrak introduces the data before the demo (where the 128,999 patents and
-the examiner citations come from), so it is not repeated here.
+Closing line: "Plain-English idea in; the closest patents, the exact sentences
+that overlap, the likeliest blocker and a cited report out; and a person signs
+off on every report."
 
 ## 5. If something fails
 
 | Problem | Do this |
 |---|---|
-| The live run shows an error on the New case page, or ends as "Needs attention" | Say so plainly ("the model call failed, which the system records instead of crashing"), open it to show the error in the queue, then continue the walkthrough on `DEMO-BACKUP-1`. A visible, handled failure is itself evidence for rubric 3. |
-| The live run is still going at the end | Continue on `DEMO-BACKUP-1`, approve it, and mention the live run will be in the queue for Q&A. |
-| The screen will not start or the laptop freezes | Play the recorded backup video and narrate over it. |
-| No internet in the room | The saved backups do not need the internet. Skip step 1, say the live run needs the model API, and walk through `DEMO-BACKUP-1`. |
+| The live run shows a red error, or ends as "Needs attention" | Say so plainly ("the model call failed; the system records that instead of crashing and sends the case to the reviewer"), show it in the queue, then carry on with `DEMO-BACKUP-1`. A visible, handled failure is itself evidence for rubric 3. |
+| The error says the API usage limit was reached | Same as above. Every new run will fail until the workspace owner raises the limit; the saved runs still open and can be approved. |
+| The live run is still going at the end | Approve `DEMO-BACKUP-1` and say the live run will be in the queue for questions. |
+| No internet in the room | Skip step 1 and say the live run needs the model API. The saved runs do not need the internet. |
 | `DEMO-BACKUP-1` was approved by mistake | Use `DEMO-BACKUP-2`. |
-
-**Recorded backup video:** record the rehearsal in step 2.5 (screen recording,
-no audio needed) from clicking Run to the approval. Speed it up in editing if
-needed. Keep it under 3 minutes. The rubric accepts "a recorded demonstration
-supported by an explanation of its operation".
+| The screen will not start | Check that the Terminal prompt shows `(.venv)` and that you are in the repository folder, then run the start command again. |
 
 ## 6. Likely questions during the demo
 
@@ -132,8 +126,12 @@ supported by an explanation of its operation".
   of real model calls; we start it live and show a saved run of the same input
   so the time goes to explaining, not waiting.
 - **Is the saved run cherry-picked?** It is a run of the same input made the
-  night before, and the evaluation reports every case, including the ones
-  where PatentAshikk does worse than keyword search.
-- **What does it cost?** About 4 cents per case on claude-haiku-5-5 (v1).
+  night before, and the evaluation reports every case, including the weak
+  ones.
+- **What does it cost?** About 3 to 4 cents per case on claude-haiku-5-5 (full
+  run, `results/full/summary.md`).
 - **What if the model makes up a patent?** It cannot cite one: code builds the
   list of citable evidence from quotes it has already verified.
+- **Who approves in real use?** Someone who knows patents, such as a patent
+  agent or attorney, before the inventor relies on the report. They approve,
+  or override with a written reason.

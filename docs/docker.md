@@ -4,6 +4,44 @@ Owner: Siddharth. The container runs the review screen, the command-line run,
 the index build and the tests, with the same code and pinned packages as a
 local install. Files: `Dockerfile`, `docker-compose.yml`, `.dockerignore`.
 
+## Quick start for graders
+
+This runs the review screen on your own machine with the team's data and saved
+cases. You need Docker Desktop (Mac or Windows) or Docker Engine (Linux), the
+repository, and the team's data zip (`patentashikk_data.zip`, shared with the
+course staff by the team; it holds `collection.parquet`, `index/` and
+`checkpoints.db`).
+
+```bash
+git clone https://github.com/kapilgoyal11/PatentAshikk.git
+cd PatentAshikk
+cp .env.example .env
+mkdir -p data
+unzip ~/Downloads/patentashikk_data.zip -d data/
+docker compose up --build
+```
+
+On Windows (PowerShell), use `Copy-Item .env.example .env`,
+`New-Item -ItemType Directory -Force data` and
+`Expand-Archive $HOME\Downloads\patentashikk_data.zip -DestinationPath data`
+for the three middle lines. Then open http://localhost:8501.
+
+- **Finished cases** shows cases the team ran and approved, with every agent's
+  output: features, top patents, comparison table with checked quotes, Red
+  Team finding, the cited report and the reviewer's decision.
+- **Review queue** shows saved cases still waiting for a decision. You can
+  approve or override one there.
+- **New case** runs a new invention through all five agents. It needs an
+  Anthropic API key: put it in `.env` as `ANTHROPIC_API_KEY=...`, stop the
+  screen with Ctrl+C and run `docker compose up` again. A run takes about
+  3 minutes. Without a key the run is recorded as failed and lands in the
+  review queue as "Needs attention"; nothing crashes.
+
+The first `docker compose up --build` takes several minutes (it downloads
+Python packages, CPU-only PyTorch and the search model). Later starts take
+seconds. Without the data zip, the screen opens with an empty queue and the
+tests still run (see "Other commands" below).
+
 ## What is in the image, and what is not
 
 In the image: Python 3.11, the packages in `requirements.txt`, CPU-only
@@ -89,8 +127,9 @@ Example: `docker build --build-arg PRELOAD_EMBEDDING_MODEL=0 -t patentscout .`
 - The image is large (a few GB) because of PyTorch and the embedding model.
 - The data is not inside the image, so the container is not a one-file
   hand-off: whoever runs it also needs the collection and index.
-- Checked on Linux x86_64 with a Python 3.11 base equivalent to
-  `python:3.11-slim`: the image builds, all tests pass inside it, the review
-  screen loads, and saved cases are written to the mounted folder. All
-  packages publish Linux arm64 wheels, so Apple Silicon Macs should build
-  natively, but that build has not been run yet.
+- Checked on a Mac with Apple Silicon (2026-12-04): the default build
+  (`python:3.11-slim`, CPU-only PyTorch, model download) took about 90
+  seconds, and with the team's data folder mounted the review screen showed
+  the saved cases in Finished cases and Review queue. Also checked on Linux
+  x86_64 with an equivalent Python 3.11 base: the image builds and all tests
+  pass inside it. Windows was not tried.
