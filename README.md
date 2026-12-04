@@ -9,7 +9,7 @@ patents, a feature-by-feature comparison with quoted claim text, and a draft
 novelty report. A human reviewer approves every report. Built and tested on
 battery patents. PatentAshikk never gives a legal or patentability opinion.
 
-Cornell ENMGT 4405 (Applied AI for Technical Teams) final project. The full
+Cornell ENMGT 5405 (Applied AI for Technical Teams) final project. The full
 scope is in `docs/PatentScout_Final_Project_Proposal.pdf`; team engineering
 rules are in `CLAUDE.md`; choices the proposal left open are in
 `docs/decisions.md`.
