@@ -1,5 +1,7 @@
 # PatentAshikk
 
+> **For graders:** To run it: [docs/docker.md](docs/docker.md#quick-start-for-graders) (quick start, no API key needed for saved cases). Data zip: shared with the instructor by email.
+
 A multi-agent AI system for a first-pass prior-art check. An inventor
 describes an invention in plain English; five agents (Feature Parser, Search,
 Comparison, Red Team, Report Writer) return the closest existing U.S.
@@ -7,7 +9,7 @@ patents, a feature-by-feature comparison with quoted claim text, and a draft
 novelty report. A human reviewer approves every report. Built and tested on
 battery patents. PatentAshikk never gives a legal or patentability opinion.
 
-Cornell ENMGT 4405 (Applied AI for Technical Teams) final project. The full
+Cornell ENMGT 5405 (Applied AI for Technical Teams) final project. The full
 scope is in `docs/PatentScout_Final_Project_Proposal.pdf`; team engineering
 rules are in `CLAUDE.md`; choices the proposal left open are in
 `docs/decisions.md`.
@@ -214,6 +216,8 @@ Ownership of every path is in `CLAUDE.md` section 3.
 ## 7. Architecture
 
 ![PatentAshikk architecture](docs/architecture.png)
+
+Generated from the code: [docs/langgraph.md](docs/langgraph.md).
 
 ```
 invention text
