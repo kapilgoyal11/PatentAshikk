@@ -15,6 +15,7 @@ One dated line per pull request, under your own name. Append only.
 - 2026-11-24: Docker container (professor's request): Dockerfile (Python 3.11, CPU-only PyTorch, embedding model baked in, non-root user), docker-compose.yml (review screen on 8501, data folder mounted at /data, key from .env), .dockerignore, docs/docker.md; 5 offline checks. Built and checked: tests pass inside the image and the review screen loads.
 - 2026-12-04: Docker for graders: quick start in docs/docker.md (clone, unzip the team's data zip, docker compose up; saved cases open without an API key), PyTorch install falls back to PyPI; demo_script.md updated to the demo as run (my laptop, case 12059569, two tabs, no video); Stage 4 notes; 2 more offline checks.
 - 2026-12-04: README graders line: the data zip link is in the Canvas submission comment (it was not emailed). One-line fix to Albarrak's file, agreed with Siddharth.
+- 2026-12-04: README graders line: the data zip link is in Section 7 of the technical report (Canvas has no comment box).
 
 ## Kapil
 

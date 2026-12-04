@@ -1,6 +1,6 @@
 # PatentAshikk
 
-> **For graders:** To run it: [docs/docker.md](docs/docker.md#quick-start-for-graders) (quick start, no API key needed for saved cases). Data zip (collection, search index and saved cases): the link is in our Canvas submission comment.
+> **For graders:** To run it: [docs/docker.md](docs/docker.md#quick-start-for-graders) (quick start, no API key needed for saved cases). Data zip (collection, search index and saved cases): the link is in Section 7 ("Running it") of our technical report.
 
 A multi-agent AI system for a first-pass prior-art check. An inventor
 describes an invention in plain English; five agents (Feature Parser, Search,
